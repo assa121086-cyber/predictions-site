@@ -164,6 +164,22 @@ async function cleanupAcl(report){
     await supaDelete(`matches?id=${inList(deletable.slice(i,i+50))}`);
   report.cleaned_acl = deletable.length;
 }
+// آسيا النخبة وآسيا 2: ESPN يسمّي المرحلة كلها league-stage/group-stage من
+// سبتمبر إلى فبراير، فلو بقيت كما هي فتحت التوقعات كلها من أول الموسم.
+// نقسّمها جولات زمنية: فاصل أكثر من 5 أيام بين مباراتين متتاليتين = جولة
+// جديدة، مرقّمة من أول الموسم (النخبة 1..8 وآسيا 2 مجموعاتها 1..6)،
+// فتفتح توقعات كل جولة قبل أول مباراة فيها بيوم مثل بقية البطولات.
+// أدوار خروج المغلوب (الذهاب/الإياب إلخ) تبقى كما هي دون مساس.
+// نفس المنطق مكرر في app.js (normalizeAsiaRounds) — حدّثهما معًا.
+function assignAsiaRounds(rows){
+  let round=0, prev=null;
+  for(const m of rows){ // rows مرتبة زمنيًا ومفلترة أصلًا (سعودي/التعاون فقط)
+    if(!/(league|group)[- ]stage$/i.test(m.round_label||'')) continue;
+    if(prev===null || +new Date(m.kickoff)-prev > 5*86400e3) round++;
+    prev=+new Date(m.kickoff);
+    m.round_sort=round; m.round_label=`الجولة ${round}`;
+  }
+}
 export default async function handler(req, res){
   if(!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY)
     return res.status(500).json({ error:'متغيرات SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY غير مضبوطة بالخادم' });
@@ -182,6 +198,8 @@ export default async function handler(req, res){
         .sort((a,b)=>new Date(a.kickoff)-new Date(b.kickoff));
       if(comp.key==='league'){ // ESPN لا ينشر رقم الجولة: 9 مباريات بكل جولة زمنيًا
         rows.forEach((m,i)=>{ m.round_sort=Math.floor(i/9)+1; m.round_label=`الجولة ${m.round_sort}`; });
+      }else{ // آسيا النخبة وآسيا 2: تقسيم مرحلة الدوري/المجموعات إلى جولات مرقّمة
+        assignAsiaRounds(rows);
       }
       rows = rows.map(({_home,_away,...m})=>m);
       for(const m of rows){ if(m.home_logo) logoMap[normTeam(m.home_team)]=m.home_logo;
