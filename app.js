@@ -1,0 +1,242 @@
+const COMPS = {league:'دوري روشن',super:'السوبر السعودي',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'كأس الخليج'};
+const $ = s => document.querySelector(s);
+const cfg = window.SITE_CONFIG || {};
+const demo = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
+const sb = demo ? null : window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+let user=null, profile=null, matches=[], standings=[], myPreds={}, comp='league', standComp='league', starMode='month';
+
+// وضع تجريبي محلي فقط قبل ربط Supabase: حسابات وتوقعات بـlocalStorage للاختبار.
+const demoDB = {
+  get(){ try{return JSON.parse(localStorage.getItem('demoDB'))||{users:{},preds:{}}}catch{return{users:{},preds:{}}} },
+  set(d){ localStorage.setItem('demoDB',JSON.stringify(d)) }
+};
+const DEMO_MATCHES = [
+  {id:'demo1',competition:'league',round_label:'الجولة 17',round_sort:17,home_team:'النصر',away_team:'الهلال',home_logo:'',away_logo:'',home_saudi:true,away_saudi:true,kickoff:new Date(Date.now()+20*3600e3).toISOString(),status:'scheduled',home_score:null,away_score:null,minute:null},
+  {id:'demo2',competition:'super',round_label:'نصف النهائي',round_sort:1,home_team:'القادسية',away_team:'الأهلي',home_logo:'',away_logo:'',home_saudi:true,away_saudi:true,kickoff:new Date(Date.now()-3600e3).toISOString(),status:'finished',home_score:2,away_score:1,minute:null},
+];
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtDate(iso){return new Intl.DateTimeFormat('ar-SA',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(iso))}
+function opensAt(m){ const same=matches.filter(x=>x.competition===m.competition&&x.round_label===m.round_label);
+  return Math.min(...same.map(x=>+new Date(x.kickoff))) - 86400e3; }
+function predState(m){ const now=Date.now();
+  if(now>=+new Date(m.kickoff)||m.status!=='scheduled') return 'locked';
+  if(now<opensAt(m)) return 'notyet'; return 'open'; }
+function points(p,m){ if(!p||m.status!=='finished'||m.home_score==null) return null;
+  let pts = (p.home_goals===m.home_score&&p.away_goals===m.away_score)?3
+    : (Math.sign(p.home_goals-p.away_goals)===Math.sign(m.home_score-m.away_score)?1:0);
+  return p.is_joker?pts*2:pts; }
+
+// ---------- الحسابات ----------
+let signup=false;
+$('#authToggle').onclick=()=>{ signup=!signup;
+  $('#authTitle').textContent=signup?'إنشاء حساب جديد':'تسجيل الدخول';
+  $('#authBtn').textContent=signup?'إنشاء الحساب':'دخول';
+  $('#nameRow').hidden=!signup;
+  $('#authToggle').textContent=signup?'عندك حساب؟ سجل دخولك':'ما عندك حساب؟ أنشئ حساب جديد'; };
+$('#authBtn').onclick=async()=>{
+  const email=$('#email').value.trim(), password=$('#password').value, name=$('#name').value.trim();
+  $('#authMsg').textContent='';
+  try{
+    if(demo){
+      const d=demoDB.get();
+      if(signup){ if(!name) throw new Error('اكتب اسمك'); if(d.users[email]) throw new Error('الحساب موجود، سجل دخولك');
+        d.users[email]={name,password}; demoDB.set(d); }
+      else if(!d.users[email]||d.users[email].password!==password) throw new Error('الإيميل أو كلمة المرور غير صحيحة');
+      user={id:email,email}; profile={display_name:d.users[email].name};
+      localStorage.setItem('demoUser',email);
+    }else if(signup){
+      if(!name) throw new Error('اكتب اسمك');
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name}}});
+      if(error) throw error;
+      if(!data.session){ $('#authMsg').textContent='تم إنشاء الحساب، أكد إيميلك من الرسالة اللي وصلتك ثم سجل دخولك.'; return; }
+      user=data.user;
+      await sb.from('profiles').upsert({id:user.id,display_name:name});
+    }else{
+      const {data,error}=await sb.auth.signInWithPassword({email,password});
+      if(error) throw error; user=data.user;
+    }
+    await enter();
+  }catch(e){ $('#authMsg').textContent=e.message||'صار خطأ، حاول مرة ثانية'; }
+};
+$('#logout').onclick=async()=>{ if(demo){localStorage.removeItem('demoUser')}else{await sb.auth.signOut()} location.reload(); };
+$('#saveName').onclick=async()=>{
+  const name=$('#accName').value.trim(); if(!name) return;
+  if(demo){ const d=demoDB.get(); d.users[user.id].name=name; demoDB.set(d); }
+  else { const {error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id); if(error) return alert(error.message); }
+  profile.display_name=name; $('#hello').textContent='أهلًا '+name+' 👋'; alert('انحفظ اسمك ✅');
+};
+
+async function enter(){
+  if(!demo){
+    let {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
+    if(!data){ const name=user.user_metadata?.display_name||user.email.split('@')[0];
+      await sb.from('profiles').insert({id:user.id,display_name:name}); data={display_name:name}; }
+    profile=data;
+  }
+  $('#auth').hidden=true; $('#bottom').hidden=false;
+  $('#hello').textContent='أهلًا '+profile.display_name+' 👋';
+  $('#accName').value=profile.display_name;
+  buildChips(); await loadData(); showPage('matches');
+  setInterval(loadData, 30000); // نتيجة ودقيقة مباشرة بدون إعادة تحميل
+}
+
+async function loadData(){
+  if(demo){
+    matches=DEMO_MATCHES; standings=[];
+    const d=demoDB.get(); myPreds=d.preds[user.id]||{};
+    $('#syncInfo').textContent='وضع تجريبي محلي — اربط Supabase من config.js عشان تنحفظ الحسابات والتوقعات فعليًا.';
+  }else{
+    // مزامنة خفيفة: مرة كل 10 دقائق من أي زائر، والخادم يجلب من ESPN/TheSportsDB
+    const last=+localStorage.getItem('lastSync')||0;
+    if(Date.now()-last>600e3){ localStorage.setItem('lastSync',Date.now());
+      fetch('/api/sync').catch(()=>{}); }
+    const [m,s,p]=await Promise.all([
+      sb.from('matches').select('*').order('kickoff').limit(2000),
+      sb.from('standings').select('*').order('position'),
+      sb.from('predictions').select('*').eq('user_id',user.id)]);
+    matches=m.data||[]; standings=s.data||[];
+    myPreds=Object.fromEntries((p.data||[]).map(x=>[x.match_id,x]));
+    $('#syncInfo').textContent='آخر تحديث: '+new Intl.DateTimeFormat('ar-SA',{timeZone:'Asia/Riyadh',hour:'numeric',minute:'2-digit',second:'2-digit'}).format(new Date());
+  }
+  renderMatches(); renderStandings(); renderAccount();
+}
+
+// ---------- التنقل ----------
+function showPage(p){ document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='page-'+p);
+  document.querySelectorAll('#bottom button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+  if(p==='stars') renderStars(); }
+document.querySelectorAll('#bottom button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+function buildChips(){
+  $('#compFilter').innerHTML=Object.entries(COMPS).map(([k,v])=>
+    `<button class="chip ${k===comp?'on':''}" data-comp="${k}">${v}</button>`).join('');
+  $('#standFilter').innerHTML=Object.entries(COMPS).map(([k,v])=>
+    `<button class="chip ${k===standComp?'on':''}" data-scomp="${k}">${v}</button>`).join('');
+  document.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>{comp=b.dataset.comp;buildChips();renderMatches();});
+  document.querySelectorAll('[data-scomp]').forEach(b=>b.onclick=()=>{standComp=b.dataset.scomp;buildChips();renderStandings();});
+}
+
+// ---------- المباريات والتوقع ----------
+function renderMatches(){
+  const list=matches.filter(m=>m.competition===comp);
+  if(!list.length){ $('#matches').innerHTML='<p class="empty">ما فيه مباريات منشورة لهذي البطولة بعد.'+
+    (comp==='gulf'?' كأس الخليج ما له مصدر بيانات مجاني مباشر مؤكد، فما نعرض مباريات مخترعة.':'')+'</p>'; return; }
+  const rounds={}; list.forEach(m=>{(rounds[m.round_label]=rounds[m.round_label]||[]).push(m)});
+  $('#matches').innerHTML=Object.entries(rounds)
+    .sort((a,b)=>(a[1][0].round_sort-b[1][0].round_sort)||(+new Date(a[1][0].kickoff)-+new Date(b[1][0].kickoff)))
+    .map(([round,ms])=>`<h3 class="round">${esc(round)}</h3>`+ms.map(matchCard).join('')).join('');
+  document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>savePred(b.dataset.save));
+  document.querySelectorAll('[data-joker]').forEach(b=>b.onclick=()=>{
+    b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'; });
+}
+function matchCard(m){
+  const p=myPreds[m.id], st=predState(m), pts=points(p,m);
+  const score=m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`;
+  const live=m.status==='live'?`<div class="live">🔴 مباشر ${esc(m.minute||'')}</div>`:'';
+  let pred='';
+  if(st==='open') pred=`<div class="predict">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="h-${m.id}" value="${p?p.home_goals:''}" aria-label="توقع ${esc(m.home_team)}">
+      <span class="dash">-</span>
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="a-${m.id}" value="${p?p.away_goals:''}" aria-label="توقع ${esc(m.away_team)}">
+      <button class="joker ${p?.is_joker?'on':''}" data-joker="${m.id}">${p?.is_joker?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'}</button>
+      <button data-save="${m.id}">${p?'تعديل التوقع':'احفظ التوقع'}</button></div>`;
+  else if(st==='notyet') pred=`<p class="when">🔒 التوقعات تفتح قبل الجولة بيوم (${fmtDate(new Date(opensAt(m)).toISOString())})</p>`;
+  else pred=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:''}</p>`;
+  return `<div class="match"><div class="teams">
+    <div class="team">${m.home_logo?`<img src="${esc(m.home_logo)}" alt="" loading="lazy">`:''}<div>${esc(m.home_team)}</div></div>
+    <div class="score">${score}${live}</div>
+    <div class="team">${m.away_logo?`<img src="${esc(m.away_logo)}" alt="" loading="lazy">`:''}<div>${esc(m.away_team)}</div></div>
+    </div><div class="when">${fmtDate(m.kickoff)}${m.status==='finished'?' • انتهت':''}</div>${pred}</div>`;
+}
+async function savePred(id){
+  const h=$('#h-'+CSS.escape(id)).value, a=$('#a-'+CSS.escape(id)).value;
+  const joker=document.querySelector(`[data-joker="${CSS.escape(id)}"]`)?.classList.contains('on')||false;
+  if(h===''||a==='') return alert('اكتب الرقمين بالمربعين');
+  const row={match_id:id,home_goals:+h,away_goals:+a,is_joker:joker};
+  try{
+    if(demo){
+      const m=matches.find(x=>x.id===id);
+      if(predState(m)!=='open') throw new Error('التوقع مقفل');
+      const d=demoDB.get(); d.preds[user.id]=d.preds[user.id]||{};
+      if(joker && Object.entries(d.preds[user.id]).some(([mid,p])=>p.is_joker&&mid!==id))
+        throw new Error('الجوكر مستخدم هذا الشهر');
+      d.preds[user.id][id]=row; demoDB.set(d);
+    }else{
+      const {error}=await sb.from('predictions').upsert({user_id:user.id,...row},{onConflict:'user_id,match_id'});
+      if(error) throw error; // قفل الجولة والجوكر تفرضهما قاعدة البيانات
+    }
+    myPreds[id]=row; renderMatches(); renderAccount(); alert('انحفظ توقعك ✅');
+  }catch(e){ alert(e.message||'ما انحفظ التوقع'); }
+}
+
+// ---------- الترتيب ----------
+function renderStandings(){
+  const rows=standings.filter(s=>s.competition===standComp);
+  if(['super','king'].includes(standComp)){
+    const ms=matches.filter(m=>m.competition===standComp);
+    $('#standings').innerHTML=ms.length?ms.map(m=>`<div class="match"><div class="when">${esc(m.round_label)}</div>
+      <div class="teams"><div class="team">${esc(m.home_team)}</div>
+      <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">🔴 ${esc(m.minute||'')}</div>`:''}</div>
+      <div class="team">${esc(m.away_team)}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
+      :'<p class="empty">مسار البطولة يظهر أول ما تنشر مبارياتها من المصدر.</p>';
+    return;
+  }
+  if(!rows.length){ $('#standings').innerHTML='<p class="empty">الترتيب ما وصل من المصدر بعد.'+
+    (standComp==='gulf'?' كأس الخليج ما له مصدر مجاني مؤكد للترتيب.':'')+'</p>'; return; }
+  const groups={}; rows.forEach(r=>{(groups[r.group_label||'الترتيب']=groups[r.group_label||'الترتيب']||[]).push(r)});
+  $('#standings').innerHTML=Object.entries(groups).map(([g,rs])=>`<h3 class="round">${esc(g)}</h3>
+    <table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
+    ${rs.sort((a,b)=>a.position-b.position).map(r=>`<tr class="${r.is_saudi?'saudi':''}"><td>${r.position}</td>
+      <td class="teamcell">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy">`:''}${esc(r.team)}</td>
+      <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
+      <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`).join('')}</table>`).join('');
+}
+
+// ---------- النجوم والحساب ----------
+document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
+  starMode=b.dataset.star;
+  document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',x===b)); renderStars(); });
+$('#starMonth').value=new Date().toISOString().slice(0,7);
+$('#starMonth').onchange=renderStars;
+async function renderStars(){
+  let rows=[];
+  if(demo){
+    const d=demoDB.get();
+    rows=Object.entries(d.users).map(([email,u])=>{
+      let pts=0,n=0;
+      for(const [mid,p] of Object.entries(d.preds[email]||{})){
+        const m=matches.find(x=>x.id===mid); if(!m) continue;
+        if(starMode==='month' && m.kickoff.slice(0,7)!==$('#starMonth').value) continue;
+        const v=points(p,m); if(v!=null){pts+=v;n++;} }
+      return {display_name:u.name,points:pts,predictions:n}; }).sort((a,b)=>b.points-a.points);
+  }else{
+    const {data,error}=await sb.rpc('leaderboard',{p_month:starMode==='month'?$('#starMonth').value:null});
+    if(error){ $('#stars').innerHTML='<p class="empty">'+esc(error.message)+'</p>'; return; }
+    rows=data||[];
+  }
+  $('#stars').innerHTML=rows.length?`<table><tr><th>#</th><th>الاسم</th><th>النقاط</th><th>توقعات محسوبة</th></tr>
+    ${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${i===0?'⭐ ':''}${esc(r.display_name)}</td>
+    <td><b>${r.points}</b></td><td>${r.predictions}</td></tr>`).join('')}</table>`
+    :'<p class="empty">لسا ما فيه نقاط محسوبة.</p>';
+}
+function renderAccount(){
+  const month=new Date().toISOString().slice(0,7);
+  let season=0,mon=0,count=0,jokerUsed=false;
+  for(const [mid,p] of Object.entries(myPreds)){
+    count++; const m=matches.find(x=>x.id===mid); if(!m) continue;
+    if(p.is_joker && m.kickoff.slice(0,7)===month) jokerUsed=true;
+    const v=points(p,m); if(v!=null){season+=v; if(m.kickoff.slice(0,7)===month) mon+=v;}
+  }
+  $('#accStats').innerHTML=`
+    <div><b>${season}</b>نقاط الموسم</div><div><b>${mon}</b>نقاط الشهر</div>
+    <div><b>${count}</b>عدد توقعاتك</div><div><b>${jokerUsed?'مستخدم 🃏':'متاح 🃏'}</b>جوكر الشهر</div>`;
+}
+
+// استئناف الجلسة
+(async()=>{
+  if(demo){ const email=localStorage.getItem('demoUser');
+    if(email){ const d=demoDB.get(); if(d.users[email]){ user={id:email}; profile={display_name:d.users[email].name}; enter(); } }
+  }else{ const {data}=await sb.auth.getSession();
+    if(data.session){ user=data.session.user; enter(); } }
+})();
