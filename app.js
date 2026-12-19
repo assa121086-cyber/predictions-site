@@ -37,6 +37,8 @@ const $ = s => document.querySelector(s);
 const cfg = window.SITE_CONFIG || {};
 const demo = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
 const sb = demo ? null : window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+const ADMIN_EMAIL='assa121086@gmail.com'; // عبدالله وحده يقدر يطرد المشتركين
+const isAdmin=()=>!!user&&(user.email||'').toLowerCase()===ADMIN_EMAIL;
 let user=null, profile=null, matches=[], standings=[], myPreds={}, comp='all', standComp='league', starMode='month', matchTab='upcoming', selRound=null, centeredRound=null;
 
 // وضع تجريبي محلي فقط قبل ربط Supabase: حسابات وتوقعات بـlocalStorage للاختبار.
@@ -389,24 +391,47 @@ document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
 $('#starMonth').value=riyadhYM(new Date().toISOString());
 $('#starMonth').onchange=renderStars;
 // المشتركون: أسماء من سجّل بالموقع وعددها فقط، دون توقعات أو بريد أحد.
+// زر «طرد» يظهر لحساب عبدالله وحده (بريده بجلسته)، ولا يظهر بجانب اسمه.
+// الإخفاء بالواجهة للعرض فقط: دالة remove_member بقاعدة البيانات تتحقق
+// من بريد المنادي بنفسها وترفض أي أحد غير عبدالله وترفض طرد النفس.
 async function renderMembers(){
   const box=$('#members'); if(!box) return;
   let names=[];
   try{
     if(demo){
-      names=Object.values(demoDB.get().users).map(u=>({display_name:u.name,self:u.name===profile?.display_name}))
+      names=Object.entries(demoDB.get().users).map(([email,u])=>({id:email,display_name:u.name,self:email===user.id}))
         .sort((a,b)=>a.display_name.localeCompare(b.display_name,'ar'));
     }else{
       const {data,error}=await sb.from('profiles').select('id,display_name')
         .order('created_at',{ascending:true});
       if(error) throw error;
-      names=(data||[]).map(r=>({display_name:r.display_name,self:r.id===user.id}));
+      names=(data||[]).map(r=>({id:r.id,display_name:r.display_name,self:r.id===user.id}));
     }
   }catch(e){ box.innerHTML='<p class="empty">ما قدرنا نجلب أسماء المشتركين الحين.</p>'; return; }
-  box.innerHTML=names.length?`<table><tr><th>#</th><th>الاسم</th></tr>
-    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">👤 ${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td></tr>`).join('')}</table>`
+  const admin=isAdmin();
+  box.innerHTML=names.length?`<table><tr><th>#</th><th>الاسم</th>${admin?'<th></th>':''}</tr>
+    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">👤 ${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${r.self?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table>`
     :'<p class="empty">لسا ما فيه مشتركون.</p>';
   const cnt=$('#membersCount'); if(cnt) cnt.textContent=names.length;
+  box.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>kickMember(b));
+}
+async function kickMember(btn){
+  const id=btn.dataset.kick, name=btn.dataset.name;
+  if(!confirm(`تطرد «${name}» من الموقع؟\nبينحذف حسابه وتوقعاته ونقاطه نهائيًا، وما يقدر يدخل بنفس الحساب.`)) return;
+  btn.disabled=true; btn.textContent='جاري الطرد…';
+  try{
+    if(demo){
+      const d=demoDB.get(); delete d.users[id]; delete d.preds[id]; demoDB.set(d);
+    }else{
+      const {error}=await sb.rpc('remove_member',{target:id});
+      if(error) throw error;
+    }
+    alert(`انطرد «${name}» وانحذف حسابه وتوقعاته ونقاطه ✅`);
+    renderStars(); // تحديث المشتركون والنجوم فورًا
+  }catch(e){
+    btn.disabled=false; btn.textContent='طرد';
+    alert('ما قدرنا نطرد «'+name+'»: '+(e.message||'صار خطأ، حاول مرة ثانية'));
+  }
 }
 async function renderStars(){
   renderMembers();
@@ -446,7 +471,7 @@ function renderAccount(){
 // استئناف الجلسة
 (async()=>{
   if(demo){ const email=localStorage.getItem('demoUser');
-    if(email){ const d=demoDB.get(); if(d.users[email]){ user={id:email}; profile={display_name:d.users[email].name}; enter(); } }
+    if(email){ const d=demoDB.get(); if(d.users[email]){ user={id:email,email}; profile={display_name:d.users[email].name}; enter(); } }
   }else{ const {data}=await sb.auth.getSession();
     if(data.session){ user=data.session.user; enter(); } }
 })();
