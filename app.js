@@ -155,6 +155,12 @@ function closesIn(m){ let sec=Math.max(0,Math.floor((closesAt(m)-Date.now())/100
   const h=Math.floor(sec/3600), mi=Math.floor(sec%3600/60), ss=sec%60;
   const parts=[d?d+' يوم':'',h?h+' س':'',mi?mi+' د':'',(!d&&!h)?ss+' ث':''].filter(Boolean);
   return '⏳ بقي '+(parts.join(' ')||'0 ث')+' على الإغلاق · يقفل التوقع قبل بداية المباراة بدقيقة'; }
+// مباريات خروج المغلوب: السوبر وكأس الملك كلها، وأدوار خروج المغلوب
+// بآسيا النخبة وآسيا 2 (لا مرحلة الدوري/المجموعات/الجولات). الدوري والخليج لا.
+const KNOCKOUT_RE=/(دور الـ|ربع النهائي|نصف النهائي|النهائي|الذهاب|الإياب|round of|quarter|semi|final|leg|playoff|knockout)/i;
+const isKnockout=m=>['super','king'].includes(m.competition)
+  ||(['acl_elite','acl2'].includes(m.competition)&&KNOCKOUT_RE.test(roundName(m.round_label)||'')
+     &&!/(الجولة|مرحلة الدوري|دور المجموعات)/.test(roundName(m.round_label)||''));
 function points(p,m){ if(!p||m.status!=='finished'||m.home_score==null) return null;
   let pts = (p.home_goals===m.home_score&&p.away_goals===m.away_score)?3
     : (Math.sign(p.home_goals-p.away_goals)===Math.sign(m.home_score-m.away_score)?1:0);
@@ -415,10 +421,19 @@ function renderMatches(){
   document.querySelectorAll('#matches input[id^="h-"],#matches input[id^="a-"]')
     .forEach(inp=>{ if(inp.value!=='') typed[inp.id]=inp.value; });
   const jokersOn=new Set([...document.querySelectorAll('#matches [data-joker].on')].map(b=>b.dataset.joker));
+  const winnerOn={}; document.querySelectorAll('#matches [data-winner].on')
+    .forEach(b=>{ const i=b.dataset.winner.lastIndexOf(':');
+      winnerOn[b.dataset.winner.slice(0,i)]=b.dataset.winner.slice(i+1); });
   $('#matches').innerHTML=html;
   for(const [id,v] of Object.entries(typed)){ const inp=document.getElementById(id); if(inp&&!inp.disabled) inp.value=v; }
   jokersOn.forEach(id=>{ const b=document.querySelector(`#matches [data-joker="${CSS.escape(id)}"]`);
     if(b&&!b.classList.contains('on')){ b.classList.add('on'); b.textContent='🃏 الجوكر مفعّل'; } });
+  // إعادة اختيار «من يتأهل؟» الذي اختاره ولم يحفظه بعد، وإظهار الخانة
+  // أو إخفاؤها بحسب الرقمين المكتوبين حاليًا
+  for(const [mid,side] of Object.entries(winnerOn)){
+    document.querySelectorAll(`#matches [data-winner^="${CSS.escape(mid)}:"]`)
+      .forEach(b=>b.classList.toggle('on',b.dataset.winner===mid+':'+side)); }
+  document.querySelectorAll('#matches [data-winner-box]').forEach(box=>syncWinnerBox(box.dataset.winnerBox));
   // مركّز زر الجولة المختارة في سطر الأزرار عند الفتح أو التنقل فقط، لا مع كل تحديث
   const centerKey=comp+'|'+matchTab+'|'+selRound;
   if(centeredRound!==centerKey){ centeredRound=centerKey;
@@ -431,7 +446,19 @@ function renderMatches(){
   document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>savePred(b.dataset.save));
   document.querySelectorAll('[data-joker]').forEach(b=>b.onclick=()=>{
     b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'; });
+  document.querySelectorAll('[data-winner]').forEach(b=>b.onclick=()=>{
+    const mid=b.dataset.winner.slice(0,b.dataset.winner.lastIndexOf(':')); const was=b.classList.contains('on');
+    document.querySelectorAll(`#matches [data-winner^="${CSS.escape(mid)}:"]`)
+      .forEach(x=>x.classList.remove('on'));
+    if(!was) b.classList.add('on'); });
+  document.querySelectorAll('#matches input[id^="h-"],#matches input[id^="a-"]')
+    .forEach(inp=>inp.oninput=()=>syncWinnerBox(inp.id.slice(2)));
 }
+// خانة «من يتأهل؟» تظهر فقط إذا كتب تعادلًا بمباراة خروج مغلوب
+function syncWinnerBox(mid){ const box=document.querySelector(`#matches [data-winner-box="${CSS.escape(mid)}"]`);
+  if(!box) return;
+  const h=document.getElementById('h-'+mid)?.value, a=document.getElementById('a-'+mid)?.value;
+  box.hidden=!(h!==''&&a!==''&&h!=null&&a!=null&&+h===+a); }
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
   const live=m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:'';
@@ -442,7 +469,12 @@ function matchCard(m){
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="h-${m.id}" value="${p?p.home_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
       <span class="dash">-</span>
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="a-${m.id}" value="${p?p.away_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
-    below=`<div class="predict-actions">
+    const wpick=isKnockout(m)?`<div class="winner-pick" data-winner-box="${m.id}" ${p&&p.home_goals===p.away_goals?'':'hidden'}>
+      <span class="winner-q">من يتأهل؟</span>
+      <button type="button" class="winner-btn ${p?.winner_pick==='home'?'on':''}" data-winner="${m.id}:home">${logo(m.home_logo,m.home_team)}${esc(teamName(m.home_team))}</button>
+      <button type="button" class="winner-btn ${p?.winner_pick==='away'?'on':''}" data-winner="${m.id}:away">${logo(m.away_logo,m.away_team)}${esc(teamName(m.away_team))}</button>
+    </div>`:'';
+    below=wpick+`<div class="predict-actions">
       <button class="joker ${p?.is_joker?'on':''}" data-joker="${m.id}">${p?.is_joker?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'}</button>
       <button class="save-btn" data-save="${m.id}">${p?'تعديل التوقع':'احفظ التوقع'}</button></div>
       <p class="when">${closesIn(m)}</p>`;
@@ -458,10 +490,11 @@ function matchCard(m){
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled value="${p?p.home_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
       <span class="dash">-</span>
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled value="${p?p.away_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
-    below=`<p class="when">🔒 أُقفل التوقع قبل بداية المباراة بدقيقة${p?` · توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:' · ما توقعت هذي المباراة'}</p>`;
+    below=`<p class="when">🔒 أُقفل التوقع قبل بداية المباراة بدقيقة${p?` · توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}${p.winner_pick?` · المتأهل عندي: ${esc(teamName(p.winner_pick==='home'?m.home_team:m.away_team))}`:''}`:' · ما توقعت هذي المباراة'}</p>`;
   }else{
     center=`<div class="score">${m.home_score??0} - ${m.away_score??0}${live}</div>`;
-    below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:lpts!=null?` • نقاطك الحالية: <b>${lpts}</b>`:''}${m.status==='finished'?' • انتهت':''}</p>`;
+    const pens=/ركلات الترجيح\s*\d+\s*-\s*\d+/.exec(m.minute||'');
+    below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}${p.winner_pick?` · المتأهل عندي: ${esc(teamName(p.winner_pick==='home'?m.home_team:m.away_team))}`:''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:lpts!=null?` • نقاطك الحالية: <b>${lpts}</b>`:''}${m.status==='finished'&&pens?` • ${esc(pens[0])}`:''}${m.status==='finished'?' • انتهت':''}</p>`;
   }
   return `<div class="match">
     <div class="match-top"><span class="match-when">${fmtDate(m.kickoff)}</span>
@@ -477,10 +510,15 @@ async function savePred(id){
   const h=$('#h-'+CSS.escape(id)).value, a=$('#a-'+CSS.escape(id)).value;
   const joker=document.querySelector(`[data-joker="${CSS.escape(id)}"]`)?.classList.contains('on')||false;
   if(h===''||a==='') return alert('اكتب الرقمين بالمربعين');
-  const row={match_id:id,home_goals:+h,away_goals:+a,is_joker:joker};
+  const m=matches.find(x=>x.id===id);
+  const winner=document.querySelector(`#matches [data-winner^="${CSS.escape(id)}:"].on`)
+    ?.dataset.winner.split(':').pop()||null;
+  if(m&&isKnockout(m)&&+h===+a&&!winner)
+    return alert('حطيت تعادل بمباراة خروج مغلوب، اختر من يتأهل أولًا');
+  const row={match_id:id,home_goals:+h,away_goals:+a,is_joker:joker,
+    winner_pick:m&&isKnockout(m)&&+h===+a?winner:null};
   try{
     if(demo){
-      const m=matches.find(x=>x.id===id);
       if(predState(m)!=='open') throw new Error('التوقع مقفل');
       const d=demoDB.get(); d.preds[user.id]=d.preds[user.id]||{};
       if(joker && Object.entries(d.preds[user.id]).some(([mid,p])=>p.is_joker&&mid!==id))
