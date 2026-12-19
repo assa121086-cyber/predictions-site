@@ -22,6 +22,71 @@ function arabize(n){ if(!n) return ''; if(!/[A-Za-z]/.test(n)) return n;
 // نفس الخريطة في app.js وapi/sync.js — حدّثهما معًا.
 const TEAM_LOGOS={'Abha':'https://img.sofascore.com/api/v1/team/168090/image','Adelaide United FC':'https://img.sofascore.com/api/v1/team/2946/image','Ajman':'https://img.sofascore.com/api/v1/team/58687/image','Al Ahli':'https://img.sofascore.com/api/v1/team/34469/image','Al Ain':'https://img.sofascore.com/api/v1/team/37082/image','Al Akhdoud':'https://img.sofascore.com/api/v1/team/336456/image','Al Diriyah':'https://img.sofascore.com/api/v1/team/853574/image','Al Duhail':'https://img.sofascore.com/api/v1/team/44441/image','Al Ettifaq':'https://img.sofascore.com/api/v1/team/34318/image','Al Faisaly':'https://img.sofascore.com/api/v1/team/56035/image','Al Fateh':'https://img.sofascore.com/api/v1/team/56023/image','Al Fayha':'https://img.sofascore.com/api/v1/team/168094/image','Al Hazem':'https://img.sofascore.com/api/v1/team/168086/image','Al Hilal':'https://img.sofascore.com/api/v1/team/21895/image','Al Ittihad':'https://img.sofascore.com/api/v1/team/34315/image','Al Jabalain':'https://img.sofascore.com/api/v1/team/213003/image','Al Jazira Club':'https://img.sofascore.com/api/v1/team/8090/image','Al Khaleej':'https://img.sofascore.com/api/v1/team/167228/image','Al Kholood':'https://img.sofascore.com/api/v1/team/269199/image','Al Nasr (UAE)':'https://img.sofascore.com/api/v1/team/46332/image','Al Nassr':'https://img.sofascore.com/api/v1/team/23400/image','Al Orubah':'https://img.sofascore.com/api/v1/team/114259/image','Al Qadsiah':'https://img.sofascore.com/api/v1/team/56027/image','Al Riffa':'https://img.sofascore.com/api/v1/team/40659/image','Al Riyadh':'https://img.sofascore.com/api/v1/team/168088/image','Al Sadd':'https://img.sofascore.com/api/v1/team/39733/image','Al Shabab':'https://img.sofascore.com/api/v1/team/34313/image','Al Shabab (Oman)':'https://img.sofascore.com/api/v1/team/57449/image','Al Taawoun':'https://img.sofascore.com/api/v1/team/56021/image','Al Ula':'https://img.sofascore.com/api/v1/team/853576/image','Al Wahda FC':'https://img.sofascore.com/api/v1/team/264115/image','Al Wasl':'https://img.sofascore.com/api/v1/team/47674/image','Al Wehda':'https://img.sofascore.com/api/v1/team/32994/image','Al Zawraa':'https://img.sofascore.com/api/v1/team/35888/image','Al-Faisaly SC':'https://img.sofascore.com/api/v1/team/47482/image','Al-Gharafa':'https://img.sofascore.com/api/v1/team/34312/image','Al-Hussein SC':'https://img.sofascore.com/api/v1/team/530546/image','Al-Khaldiya SC':'https://img.sofascore.com/api/v1/team/371631/image','Al-Muharraq SC':'https://img.sofascore.com/api/v1/team/45474/image','Al-Nahda Club':'https://img.sofascore.com/api/v1/team/40648/image','Al-Quwa Al-Jawiya':'https://img.sofascore.com/api/v1/team/213877/image','Al-Rayyan SC':'https://img.sofascore.com/api/v1/team/40660/image','Al-Seeb Club':'https://img.sofascore.com/api/v1/team/71044/image','Al-Shamal':'https://img.sofascore.com/api/v1/team/247015/image','Al-Shorta SC':'https://img.sofascore.com/api/v1/team/61532/image','Arkadag FK':'https://img.sofascore.com/api/v1/team/469420/image','BG Pathum United':'https://img.sofascore.com/api/v1/team/35607/image','Beijing Guoan':'https://img.sofascore.com/api/v1/team/3376/image','Buriram United':'https://img.sofascore.com/api/v1/team/34218/image','Cong An Ha Noi':'https://img.sofascore.com/api/v1/team/193616/image','Daejeon Hana Citizen FC':'https://img.sofascore.com/api/v1/team/7645/image','East Bengal FC':'https://img.sofascore.com/api/v1/team/40655/image','Erbil':'https://img.sofascore.com/api/v1/team/35889/image','Esteghlal FC':'https://img.sofascore.com/api/v1/team/34316/image','FC Nasaf':'https://img.sofascore.com/api/v1/team/497449/image','FC Seoul':'https://img.sofascore.com/api/v1/team/7646/image','Gamba Osaka':'https://img.sofascore.com/api/v1/team/3138/image','Gangwon FC':'https://img.sofascore.com/api/v1/team/34220/image','Gol Gohar Sirjan FC':'https://img.sofascore.com/api/v1/team/275525/image','Jeonbuk Hyundai Motors':'https://img.sofascore.com/api/v1/team/6908/image','Johor Darul Ta\'zim':'https://img.sofascore.com/api/v1/team/3327/image','Kashima Antlers':'https://img.sofascore.com/api/v1/team/3134/image','Kashiwa Reysol':'https://img.sofascore.com/api/v1/team/3140/image','Kazma':'https://img.sofascore.com/api/v1/team/40654/image','Kitchee SC':'https://img.sofascore.com/api/v1/team/42199/image','Kuching City':'https://img.sofascore.com/api/v1/team/338334/image','Kuwait SC':'https://img.sofascore.com/api/v1/team/32525/image','Kyoto Sanga':'https://img.sofascore.com/api/v1/team/3149/image','Lion City Sailors FC':'https://img.sofascore.com/api/v1/team/551618/image','Machida Zelvia':'https://img.sofascore.com/api/v1/team/44409/image','Melbourne Victory':'https://img.sofascore.com/api/v1/team/5970/image','Neftchi Fergana':'https://img.sofascore.com/api/v1/team/36256/image','Neom':'https://img.sofascore.com/api/v1/team/530631/image','Neom SC':'https://img.sofascore.com/api/v1/team/530631/image','Newcastle Jets':'https://img.sofascore.com/api/v1/team/2934/image','PKR Svay Rieng':'https://img.sofascore.com/api/v1/team/153474/image','Pakhtakor':'https://img.sofascore.com/api/v1/team/34310/image','Persib Bandung':'https://img.sofascore.com/api/v1/team/64289/image','Phnom Penh Crown FC':'https://img.sofascore.com/api/v1/team/35605/image','Pohang Steelers':'https://img.sofascore.com/api/v1/team/7650/image','Port FC':'https://img.sofascore.com/api/v1/team/40661/image','Qatar SC':'https://img.sofascore.com/api/v1/team/25914/image','Ratchaburi FC':'https://img.sofascore.com/api/v1/team/85743/image','Shaab Hadramaut':'https://img.sofascore.com/api/v1/team/1260168/image','Shabab Al Ahli':'https://img.sofascore.com/api/v1/team/264111/image','Shanghai Port FC':'https://img.sofascore.com/api/v1/team/41537/image','Shanghai Shenhua FC':'https://img.sofascore.com/api/v1/team/3373/image','Tai Po FC':'https://img.sofascore.com/api/v1/team/40662/image','Tampines Rovers FC':'https://img.sofascore.com/api/v1/team/3043/image','The Cong-Viettel FC':'https://img.sofascore.com/api/v1/team/231270/image','Tractor':'https://img.sofascore.com/api/v1/team/53715/image','Vissel Kobe':'https://img.sofascore.com/api/v1/team/3146/image','الهلال':'https://img.sofascore.com/api/v1/team/21895/image','النصر':'https://img.sofascore.com/api/v1/team/23400/image','القادسية':'https://img.sofascore.com/api/v1/team/56027/image','الأهلي':'https://img.sofascore.com/api/v1/team/34469/image'};
 const logoFor=n=>TEAM_LOGOS[n]||null;
+
+// ---------- صورة المتسابق: ولد / بنت / ولد صغير بتشيرت ناديه المفضل ----------
+// الأندية السعودية بالموقع: روشن الـ18 + أندية كأس الملك السعودية.
+// [المفتاح كما في TEAM_LOGOS/TEAM_AR، لون التشيرت الأساسي، لون الأطراف، مخطط؟]
+const FAV_TEAMS=[
+  ['Al Hilal','#0a4ea6','#ffffff'],['Al Nassr','#ffd21f','#0a2a6b'],
+  ['Al Ittihad','#ffcf00','#151515',1],['Al Ahli','#007a3d','#ffffff'],
+  ['Al Qadsiah','#c8102e','#ffffff'],['Al Taawoun','#f7b500','#003da5'],
+  ['Al Ettifaq','#009444','#d22630'],['Neom','#ffffff','#0a4ea6'],
+  ['Al Shabab','#f5f5f5','#222222'],['Al Khaleej','#0a7a42','#ffd21f'],
+  ['Al Fayha','#f26522','#ffffff'],['Al Fateh','#0072bc','#00a651'],
+  ['Al Riyadh','#c8102e','#151515'],['Al Hazem','#d22630','#ffd21f'],
+  ['Al Kholood','#8a0f1d','#ffffff'],['Abha','#d22630','#0a2a6b'],
+  ['Al Diriyah','#c8a165','#14532d'],['Al Faisaly','#6e1423','#ffffff'],
+  ['Al Orubah','#0b6e2f','#ffd21f'],['Al Akhdoud','#123c8c','#ffffff'],
+  ['Al Jabalain','#7a4a21','#ffffff'],['Al Wehda','#c8102e','#ffffff'],
+  ['Al Ula','#0a1f44','#c9a227'],
+];
+const FAV_MAP=Object.fromEntries(FAV_TEAMS.map(([k,c,t,st])=>[k,{shirt:c,trim:t,stripes:!!st}]));
+const AVATAR_TYPES=[['boy','ولد'],['girl','بنت'],['kid','ولد صغير']];
+const normAvatarType=t=>['boy','girl','kid'].includes(t)?t:'boy';
+const normFavTeam=t=>FAV_MAP[t]?t:null;
+// رسم SVG: وجه وشعر يفرّق الولد (قصير) والبنت (طويل) والولد الصغير
+// (رأس أكبر وخدود)، وتشيرت بلون النادي وشعاره صغيرًا على الصدر.
+// الافتراضي ولد بتشيرت أخضر حتى يختار المتسابق صورته وناديه.
+function avatarHTML(type,team,cls=''){
+  type=normAvatarType(type); team=normFavTeam(team);
+  const kit=team?FAV_MAP[team]:{shirt:'#0a7a42',trim:'#f5c542',stripes:false};
+  const skin='#f2c49b',hair='#2b1a10';
+  const kid=type==='kid', girl=type==='girl';
+  const headR=kid?13.5:11, headCy=kid?25:27;
+  const longHair=girl?`<path d="M19 15 Q32 5 45 15 L48 46 Q40 51 32 50 Q24 51 16 46 Z" fill="#3a2415"/>`:'';
+  const hairTop=girl
+    ?`<path d="M20.5 27 Q19 13 32 12.5 Q45 13 43.5 27 Q40 18.5 32 18.5 Q24 18.5 20.5 27Z" fill="#3a2415"/>
+      <path d="M41 13 l6-3.5 v7 Z M41 13 l-1-6.5 6 2.5Z" fill="#e85d8a"/><circle cx="41" cy="13" r="2.2" fill="#c93a6b"/>`
+    :kid
+    ?`<path d="M19.5 24 Q20 11 32 11.5 Q44 11 44.5 24 Q39 16.5 32 17 Q25 16.5 19.5 24Z" fill="${hair}"/>
+      <path d="M32 11.5 q1-5 6-4.5" fill="none" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`
+    :`<path d="M21 26 Q20 13 32 13 Q44 13 43 26 Q38.5 19 32 19.5 Q25.5 19 21 26Z" fill="${hair}"/>`;
+  const stripes=kit.stripes?[24.5,29.5,34.5].map(x=>`<rect x="${x}" y="47" width="3.4" height="17" fill="${kit.trim}"/>`).join(''):'';
+  const cheeks=(girl||kid)?`<circle cx="${32-headR+2.5}" cy="${headCy+6}" r="2.7" fill="#f1948a" opacity=".55"/><circle cx="${32+headR-2.5}" cy="${headCy+6}" r="2.7" fill="#f1948a" opacity=".55"/>`:'';
+  const eyeR=kid?2:1.6, eyeY=headCy+1.5, eyeDx=kid?5:4.5;
+  const crest=team&&logoFor(team)
+    ?`<img class="avatar-crest" src="${esc(logoFor(team))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
+  return `<span class="avatar ${cls}" role="img" aria-label="صورة متسابق${team?' بتشيرت '+esc(teamName(team)):''}">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" fill="#0d3a28" stroke="rgba(245,197,66,.55)" stroke-width="1.6"/>
+      ${longHair}
+      <rect x="28" y="35" width="8" height="9" rx="3" fill="#e0aa7e"/>
+      <path d="M24 42 L13.5 47.5 L17 56.5 L22 54.5 L22 64 L42 64 L42 54.5 L47 56.5 L50.5 47.5 L40 42 Q32 47.5 24 42Z"
+        fill="${kit.shirt}" stroke="rgba(0,0,0,.28)" stroke-width="1"/>
+      ${stripes}
+      <path d="M24 42 Q32 47.5 40 42 L37.5 45.5 Q32 49.5 26.5 45.5Z" fill="${kit.trim}"/>
+      <circle cx="${32-headR}" cy="${headCy+1}" r="2.6" fill="${skin}"/>
+      <circle cx="${32+headR}" cy="${headCy+1}" r="2.6" fill="${skin}"/>
+      <ellipse cx="32" cy="${headCy}" rx="${headR}" ry="${headR+1}" fill="${skin}"/>
+      ${hairTop}${cheeks}
+      <circle cx="${32-eyeDx}" cy="${eyeY}" r="${eyeR}" fill="#222"/>
+      <circle cx="${32+eyeDx}" cy="${eyeY}" r="${eyeR}" fill="#222"/>
+      <path d="M${32-eyeDx-2} ${eyeY-3.4} q2-1.4 4 0 M${32+eyeDx-2} ${eyeY-3.4} q2-1.4 4 0" fill="none" stroke="${hair}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M32 ${eyeY+2} q1.2 2 -.4 3" fill="none" stroke="#c98a5a" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M27.5 ${headCy+7.5} Q32 ${headCy+11} 36.5 ${headCy+7.5}" fill="none" stroke="#8a4b2a" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>${crest}</span>`;
+}
+const avatarOf=(r,cls='')=>avatarHTML(r?.avatar_type,r?.favorite_team,cls);
 const teamName = n => TEAM_AR[n] || arabize(n);
 // مطابقة دقيقة بالاسم الكامل فقط: «Shabab Al Ahli» الإماراتي ليس الأهلي السعودي،
 // و«Al Shabab (Oman)» و«Al Nasr (UAE)» و«Al-Faisaly SC» ليست أندية سعودية.
@@ -154,7 +219,7 @@ $('#authBtn').onclick=async()=>{
         if(Object.values(d.users).some(u=>normName(u.name).toLowerCase()===name.toLowerCase())) throw new Error('هذا الاسم مستخدم، اختر اسم ثاني');
         d.users[email]={name,password}; demoDB.set(d); }
       else if(!d.users[email]||d.users[email].password!==password) throw new Error('البريد الإلكتروني أو الرقم السري غير صحيح');
-      user={id:email,email}; profile={display_name:d.users[email].name};
+      user={id:email,email}; profile={display_name:d.users[email].name,avatar_type:d.users[email].avatar_type,favorite_team:d.users[email].favorite_team};
       localStorage.setItem('demoUser',email);
     }else if(signup){
       if(!name) throw new Error('اكتب اسمك');
@@ -181,8 +246,75 @@ $('#saveName').onclick=async()=>{
   else { if(await nameTaken(name,user.id)) return alert('هذا الاسم مستخدم، اختر اسم ثاني');
     const {error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id);
     if(error) return alert(error.code==='23505'?'هذا الاسم مستخدم، اختر اسم ثاني':error.message); }
-  profile.display_name=name; $('#hello').textContent='أهلًا '+name+' 👋'; alert('انحفظ اسمك ✅');
+  profile.display_name=name; renderHello(); alert('انحفظ اسمك ✅');
 };
+
+
+// ---------- اختيار الصورة والنادي المفضل بقسم الحساب ----------
+let selAvatar='boy', selFav=null;
+function renderHello(){
+  if(!profile) return;
+  $('#hello').innerHTML=avatarOf(profile,'avatar-sm')+
+    `<span>أهلًا ${esc(profile.display_name)} 👋</span>`;
+}
+function renderAvatarPicker(){
+  $('#avatarPreview').innerHTML=avatarHTML(selAvatar,selFav,'avatar-lg');
+  $('#avatarTypes').innerHTML=AVATAR_TYPES.map(([t,label])=>
+    `<button type="button" class="avatar-type ${t===selAvatar?'on':''}" data-avatar-type="${t}">
+       ${avatarHTML(t,selFav)}<span>${label}</span></button>`).join('');
+  document.querySelectorAll('[data-avatar-type]').forEach(b=>b.onclick=()=>{
+    selAvatar=b.dataset.avatarType; renderAvatarPicker(); });
+  $('#favTeams').innerHTML=
+    `<button type="button" class="fav-team ${!selFav?'on':''}" data-fav-team="">
+       <span class="fav-none">—</span><span>بدون نادي</span></button>`+
+    FAV_TEAMS.map(([k])=>
+    `<button type="button" class="fav-team ${k===selFav?'on':''}" data-fav-team="${esc(k)}">
+       <img src="${esc(logoFor(k))}" alt="" loading="lazy" referrerpolicy="no-referrer">
+       <span>${esc(teamName(k))}</span></button>`).join('');
+  document.querySelectorAll('[data-fav-team]').forEach(b=>b.onclick=()=>{
+    selFav=b.dataset.favTeam||null; renderAvatarPicker(); });
+}
+function initAvatarPicker(){
+  selAvatar=normAvatarType(profile?.avatar_type);
+  selFav=normFavTeam(profile?.favorite_team);
+  renderAvatarPicker();
+}
+$('#saveAvatar').onclick=async()=>{
+  const msg=$('#avatarMsg'); msg.textContent='';
+  profile.avatar_type=selAvatar; profile.favorite_team=selFav;
+  renderHello();
+  if(demo){
+    const d=demoDB.get(); d.users[user.id].avatar_type=selAvatar;
+    d.users[user.id].favorite_team=selFav; demoDB.set(d);
+    msg.textContent='انحفظت صورتك وناديك ✅'; return;
+  }
+  localStorage.setItem('avatarPref',JSON.stringify({avatar_type:selAvatar,favorite_team:selFav}));
+  const {error}=await sb.from('profiles')
+    .update({avatar_type:selAvatar,favorite_team:selFav}).eq('id',user.id);
+  avatarCache=null; // عشان تظهر الصورة الجديدة بالنجوم والمشتركين فورًا
+  if(error){
+    // الأعمدة غير موجودة بعد: الاختيار محفوظ على الجهاز ولا ينكسر الموقع
+    msg.textContent='انحفظت صورتك على جهازك، وبتثبت بحسابك قريب ✅';
+  }else{
+    msg.textContent='انحفظت صورتك وناديك بحسابك ✅';
+  }
+};
+// أسماء المشتركين وصورهم فقط، دون توقعات أو بريد. لو أعمدة الصورة
+// غير موجودة بعد نرجع للأسماء وحدها وتظهر الصورة الافتراضية.
+let avatarCache=null, avatarCacheAt=0;
+async function fetchProfiles(){
+  if(avatarCache && Date.now()-avatarCacheAt<15000) return avatarCache;
+  let {data,error}=await sb.from('profiles')
+    .select('id,display_name,avatar_type,favorite_team')
+    .order('created_at',{ascending:true}).order('id',{ascending:true});
+  if(error){
+    ({data,error}=await sb.from('profiles').select('id,display_name')
+      .order('created_at',{ascending:true}).order('id',{ascending:true}));
+    if(error) throw error;
+  }
+  avatarCache=data||[]; avatarCacheAt=Date.now();
+  return avatarCache;
+}
 
 async function enter(){
   if(!demo){
@@ -191,9 +323,15 @@ async function enter(){
       await sb.from('profiles').insert({id:user.id,display_name:name}); data={display_name:name}; }
     profile=data;
   }
+  // لو أعمدة الصورة غير موجودة بعد بقاعدة البيانات، نأخذ اختيار الجهاز
+  if(!demo && profile.avatar_type==null && profile.favorite_team==null){
+    try{ const pref=JSON.parse(localStorage.getItem('avatarPref')||'null');
+      if(pref){ profile.avatar_type=pref.avatar_type; profile.favorite_team=pref.favorite_team; } }catch{}
+  }
   $('#auth').hidden=true; $('#bottom').hidden=false;
-  $('#hello').textContent='أهلًا '+profile.display_name+' 👋';
+  renderHello();
   $('#accName').value=profile.display_name;
+  initAvatarPicker();
   buildChips(); await loadData(); showPage('matches');
   setInterval(loadData, 30000); // نتيجة ودقيقة مباشرة بدون إعادة تحميل
 }
@@ -419,19 +557,17 @@ async function renderMembers(){
   let names=[];
   try{
     if(demo){
-      names=Object.entries(demoDB.get().users).map(([email,u])=>({id:email,display_name:u.name,self:email===user.id}))
+      names=Object.entries(demoDB.get().users).map(([email,u])=>({id:email,display_name:u.name,avatar_type:u.avatar_type,favorite_team:u.favorite_team,self:email===user.id}))
         .sort((a,b)=>a.display_name.localeCompare(b.display_name,'ar'));
     }else{
-      const {data,error}=await sb.from('profiles').select('id,display_name')
-        .order('created_at',{ascending:true}).order('id',{ascending:true});
-      if(error) throw error;
-      names=(data||[]).map(r=>({id:r.id,display_name:r.display_name,self:r.id===user.id}));
+      const data=await fetchProfiles();
+      names=data.map(r=>({...r,self:r.id===user.id}));
     }
   }catch(e){ box.innerHTML='<p class="empty">ما قدرنا نجلب أسماء المشتركين الحين.</p>'; return; }
   firstMemberId=demo?null:(names[0]?.id||null); // أقدم مشترك = عبدالله، وبه تُعرف صلاحيته فيُعاد رسم القسم بزر الطرد
   const admin=isAdmin();
   box.innerHTML=names.length?`<table><tr><th>#</th><th>الاسم</th>${admin?'<th></th>':''}</tr>
-    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">👤 ${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${(r.self||r.id===firstMemberId)?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table>`
+    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${avatarOf(r)}${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${(r.self||r.id===firstMemberId)?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table>`
     :'<p class="empty">لسا ما فيه مشتركون.</p>';
   const cnt=$('#membersCount'); if(cnt) cnt.textContent=names.length;
   box.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>kickMember(b));
@@ -465,14 +601,18 @@ async function renderStars(){
         const m=matches.find(x=>x.id===mid); if(!m) continue;
         if(starMode==='month' && riyadhYM(m.kickoff)!==$('#starMonth').value) continue;
         const v=points(p,m); if(v!=null){pts+=v;n++;} }
-      return {display_name:u.name,points:pts,predictions:n}; }).sort((a,b)=>b.points-a.points);
+      return {display_name:u.name,avatar_type:u.avatar_type,favorite_team:u.favorite_team,points:pts,predictions:n}; }).sort((a,b)=>b.points-a.points);
   }else{
     const {data,error}=await sb.rpc('leaderboard',{p_month:starMode==='month'?$('#starMonth').value:null});
     if(error){ $('#stars').innerHTML='<p class="empty">'+esc(error.message)+'</p>'; return; }
     rows=data||[];
+    // الصورة جنب الاسم: الأسماء ما تتكرر، فنربطها من profiles
+    try{ const byName=Object.fromEntries((await fetchProfiles()).map(r=>[r.display_name,r]));
+      rows=rows.map(r=>({...r,avatar_type:byName[r.display_name]?.avatar_type,
+        favorite_team:byName[r.display_name]?.favorite_team})); }catch{}
   }
   $('#stars').innerHTML=rows.length?`<table><tr><th>#</th><th>الاسم</th><th>النقاط</th><th>توقعات محسوبة</th></tr>
-    ${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${i===0?'⭐ ':''}${esc(r.display_name)}</td>
+    ${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${avatarOf(r)}${i===0?'⭐ ':''}${esc(r.display_name)}</td>
     <td><b>${r.points}</b></td><td>${r.predictions}</td></tr>`).join('')}</table>`
     :'<p class="empty">لسا ما فيه نقاط محسوبة.</p>';
 }
@@ -492,7 +632,7 @@ function renderAccount(){
 // استئناف الجلسة
 (async()=>{
   if(demo){ const email=localStorage.getItem('demoUser');
-    if(email){ const d=demoDB.get(); if(d.users[email]){ user={id:email,email}; profile={display_name:d.users[email].name}; enter(); } }
+    if(email){ const d=demoDB.get(); if(d.users[email]){ user={id:email,email}; profile={display_name:d.users[email].name,avatar_type:d.users[email].avatar_type,favorite_team:d.users[email].favorite_team}; enter(); } }
   }else{ const {data}=await sb.auth.getSession();
     if(data.session){ user=data.session.user; enter(); } }
 })();
