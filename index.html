@@ -15,14 +15,24 @@
 </header>
 <p id="hello"></p>
 <main>
-  <section id="auth" class="card">
-    <h2 id="authTitle">تسجيل الدخول</h2>
-    <label id="nameRow" hidden>اسمك<input id="name" autocomplete="name" placeholder="الاسم اللي يظهر بالنجوم"></label>
-    <label>الإيميل<input id="email" type="email" autocomplete="email" dir="ltr"></label>
-    <label>كلمة المرور<input id="password" type="password" autocomplete="current-password" dir="ltr"></label>
-    <button id="authBtn" class="gold">دخول</button>
-    <button id="authToggle" class="ghost">ما عندك حساب؟ أنشئ حساب جديد</button>
-    <p id="authMsg" class="msg"></p>
+  <section id="auth" class="auth-card">
+    <div class="auth-hero" aria-hidden="true">
+      <span class="auth-star s1">★</span><span class="auth-star s2">★</span><span class="auth-star s3">★</span>
+      <div class="auth-trophy">🏆</div>
+      <div class="auth-ball">⚽</div>
+    </div>
+    <p class="auth-season">موسم 2026–2027</p>
+    <h2 class="auth-brand">توقعات دوري روشن السعودي</h2>
+    <p class="auth-slogan">توقّع وخلّك نجم الشهر ⭐</p>
+    <div class="auth-divider" aria-hidden="true"><span></span>◆<span></span></div>
+    <h3 id="authTitle">تسجيل الدخول</h3>
+    <label id="nameRow" class="auth-field" hidden><span class="auth-label">👤 اسمك</span><input id="name" autocomplete="name" placeholder="الاسم اللي يظهر بالنجوم"></label>
+    <label class="auth-field"><span class="auth-label">✉️ الإيميل</span><input id="email" type="email" autocomplete="email" dir="ltr" placeholder="example@mail.com"></label>
+    <label class="auth-field"><span class="auth-label">🔒 كلمة المرور</span><input id="password" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••"></label>
+    <button id="authBtn" class="auth-submit">دخول ⚽</button>
+    <button id="authToggle" class="auth-toggle">ما عندك حساب؟ أنشئ حساب جديد</button>
+    <p id="authMsg" class="auth-msg" role="alert"></p>
+    <p class="auth-note">توقعاتك ونقاطك تنحفظ بحسابك وترجع لك كل مرة 🏅</p>
   </section>
 
   <section id="page-matches" class="page" hidden>
