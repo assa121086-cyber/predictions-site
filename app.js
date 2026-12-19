@@ -139,26 +139,32 @@ $('#authToggle').onclick=()=>{ signup=!signup;
   $('#authBtn').textContent=signup?'إنشاء الحساب':'دخول ⚽';
   $('#nameRow').hidden=!signup;
   $('#authToggle').textContent=signup?'عندك حساب؟ سجل دخولك':'ما عندك حساب؟ أنشئ حساب جديد'; };
+const normName=n=>n.trim().replace(/\s+/g,' ');
+async function nameTaken(name,exceptId){
+  const {data}=await sb.from('profiles').select('id,display_name');
+  return (data||[]).some(r=>r.id!==exceptId&&normName(r.display_name).toLowerCase()===normName(name).toLowerCase());
+}
 $('#authBtn').onclick=async()=>{
-  const email=$('#email').value.trim(), password=$('#password').value, name=$('#name').value.trim();
+  const email=$('#email').value.trim(), password=$('#password').value, name=normName($('#name').value);
   $('#authMsg').textContent='';
   try{
-    const mm=matches.find(x=>x.id===id);
-    if(mm&&predState(mm)!=='open') throw new Error('أُقفل التوقع قبل بداية المباراة بدقيقة');
     if(demo){
       const d=demoDB.get();
       if(signup){ if(!name) throw new Error('اكتب اسمك'); if(d.users[email]) throw new Error('الحساب موجود، سجل دخولك');
+        if(Object.values(d.users).some(u=>normName(u.name).toLowerCase()===name.toLowerCase())) throw new Error('هذا الاسم مستخدم، اختر اسم ثاني');
         d.users[email]={name,password}; demoDB.set(d); }
       else if(!d.users[email]||d.users[email].password!==password) throw new Error('البريد الإلكتروني أو الرقم السري غير صحيح');
       user={id:email,email}; profile={display_name:d.users[email].name};
       localStorage.setItem('demoUser',email);
     }else if(signup){
       if(!name) throw new Error('اكتب اسمك');
+      if(await nameTaken(name)) throw new Error('هذا الاسم مستخدم، اختر اسم ثاني');
       const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name}}});
       if(error) throw error;
       if(!data.session){ $('#authMsg').textContent='تم إنشاء الحساب، أكد بريدك من الرسالة اللي وصلتك ثم سجل دخولك.'; return; }
       user=data.user;
-      await sb.from('profiles').upsert({id:user.id,display_name:name});
+      const {error:perr}=await sb.from('profiles').upsert({id:user.id,display_name:name});
+      if(perr){ await sb.auth.signOut(); throw new Error('هذا الاسم مستخدم، اختر اسم ثاني'); }
     }else{
       const {data,error}=await sb.auth.signInWithPassword({email,password});
       if(error) throw error; user=data.user;
@@ -168,9 +174,13 @@ $('#authBtn').onclick=async()=>{
 };
 $('#logout').onclick=async()=>{ if(demo){localStorage.removeItem('demoUser')}else{await sb.auth.signOut()} location.reload(); };
 $('#saveName').onclick=async()=>{
-  const name=$('#accName').value.trim(); if(!name) return;
-  if(demo){ const d=demoDB.get(); d.users[user.id].name=name; demoDB.set(d); }
-  else { const {error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id); if(error) return alert(error.message); }
+  const name=normName($('#accName').value); if(!name) return;
+  if(demo){ const d=demoDB.get();
+    if(Object.entries(d.users).some(([e,u])=>e!==user.id&&normName(u.name).toLowerCase()===name.toLowerCase())) return alert('هذا الاسم مستخدم، اختر اسم ثاني');
+    d.users[user.id].name=name; demoDB.set(d); }
+  else { if(await nameTaken(name,user.id)) return alert('هذا الاسم مستخدم، اختر اسم ثاني');
+    const {error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id);
+    if(error) return alert(error.code==='23505'?'هذا الاسم مستخدم، اختر اسم ثاني':error.message); }
   profile.display_name=name; $('#hello').textContent='أهلًا '+name+' 👋'; alert('انحفظ اسمك ✅');
 };
 
