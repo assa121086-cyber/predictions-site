@@ -23,7 +23,7 @@ function arabize(n){ if(!n) return ''; if(!/[A-Za-z]/.test(n)) return n;
 const TEAM_LOGOS={'Abha':'https://img.sofascore.com/api/v1/team/168090/image','Adelaide United FC':'https://img.sofascore.com/api/v1/team/2946/image','Ajman':'https://img.sofascore.com/api/v1/team/58687/image','Al Ahli':'https://img.sofascore.com/api/v1/team/34469/image','Al Ain':'https://img.sofascore.com/api/v1/team/37082/image','Al Akhdoud':'https://img.sofascore.com/api/v1/team/336456/image','Al Diriyah':'https://img.sofascore.com/api/v1/team/853574/image','Al Duhail':'https://img.sofascore.com/api/v1/team/44441/image','Al Ettifaq':'https://img.sofascore.com/api/v1/team/34318/image','Al Faisaly':'https://img.sofascore.com/api/v1/team/56035/image','Al Fateh':'https://img.sofascore.com/api/v1/team/56023/image','Al Fayha':'https://img.sofascore.com/api/v1/team/168094/image','Al Hazem':'https://img.sofascore.com/api/v1/team/168086/image','Al Hilal':'https://img.sofascore.com/api/v1/team/21895/image','Al Ittihad':'https://img.sofascore.com/api/v1/team/34315/image','Al Jabalain':'https://img.sofascore.com/api/v1/team/213003/image','Al Jazira Club':'https://img.sofascore.com/api/v1/team/8090/image','Al Khaleej':'https://img.sofascore.com/api/v1/team/167228/image','Al Kholood':'https://img.sofascore.com/api/v1/team/269199/image','Al Nasr (UAE)':'https://img.sofascore.com/api/v1/team/46332/image','Al Nassr':'https://img.sofascore.com/api/v1/team/23400/image','Al Orubah':'https://img.sofascore.com/api/v1/team/114259/image','Al Qadsiah':'https://img.sofascore.com/api/v1/team/56027/image','Al Riffa':'https://img.sofascore.com/api/v1/team/40659/image','Al Riyadh':'https://img.sofascore.com/api/v1/team/168088/image','Al Sadd':'https://img.sofascore.com/api/v1/team/39733/image','Al Shabab':'https://img.sofascore.com/api/v1/team/34313/image','Al Shabab (Oman)':'https://img.sofascore.com/api/v1/team/57449/image','Al Taawoun':'https://img.sofascore.com/api/v1/team/56021/image','Al Ula':'https://img.sofascore.com/api/v1/team/853576/image','Al Wahda FC':'https://img.sofascore.com/api/v1/team/264115/image','Al Wasl':'https://img.sofascore.com/api/v1/team/47674/image','Al Wehda':'https://img.sofascore.com/api/v1/team/32994/image','Al Zawraa':'https://img.sofascore.com/api/v1/team/35888/image','Al-Faisaly SC':'https://img.sofascore.com/api/v1/team/47482/image','Al-Gharafa':'https://img.sofascore.com/api/v1/team/34312/image','Al-Hussein SC':'https://img.sofascore.com/api/v1/team/530546/image','Al-Khaldiya SC':'https://img.sofascore.com/api/v1/team/371631/image','Al-Muharraq SC':'https://img.sofascore.com/api/v1/team/45474/image','Al-Nahda Club':'https://img.sofascore.com/api/v1/team/40648/image','Al-Quwa Al-Jawiya':'https://img.sofascore.com/api/v1/team/213877/image','Al-Rayyan SC':'https://img.sofascore.com/api/v1/team/40660/image','Al-Seeb Club':'https://img.sofascore.com/api/v1/team/71044/image','Al-Shamal':'https://img.sofascore.com/api/v1/team/247015/image','Al-Shorta SC':'https://img.sofascore.com/api/v1/team/61532/image','Arkadag FK':'https://img.sofascore.com/api/v1/team/469420/image','BG Pathum United':'https://img.sofascore.com/api/v1/team/35607/image','Beijing Guoan':'https://img.sofascore.com/api/v1/team/3376/image','Buriram United':'https://img.sofascore.com/api/v1/team/34218/image','Cong An Ha Noi':'https://img.sofascore.com/api/v1/team/193616/image','Daejeon Hana Citizen FC':'https://img.sofascore.com/api/v1/team/7645/image','East Bengal FC':'https://img.sofascore.com/api/v1/team/40655/image','Erbil':'https://img.sofascore.com/api/v1/team/35889/image','Esteghlal FC':'https://img.sofascore.com/api/v1/team/34316/image','FC Nasaf':'https://img.sofascore.com/api/v1/team/497449/image','FC Seoul':'https://img.sofascore.com/api/v1/team/7646/image','Gamba Osaka':'https://img.sofascore.com/api/v1/team/3138/image','Gangwon FC':'https://img.sofascore.com/api/v1/team/34220/image','Gol Gohar Sirjan FC':'https://img.sofascore.com/api/v1/team/275525/image','Jeonbuk Hyundai Motors':'https://img.sofascore.com/api/v1/team/6908/image','Johor Darul Ta\'zim':'https://img.sofascore.com/api/v1/team/3327/image','Kashima Antlers':'https://img.sofascore.com/api/v1/team/3134/image','Kashiwa Reysol':'https://img.sofascore.com/api/v1/team/3140/image','Kazma':'https://img.sofascore.com/api/v1/team/40654/image','Kitchee SC':'https://img.sofascore.com/api/v1/team/42199/image','Kuching City':'https://img.sofascore.com/api/v1/team/338334/image','Kuwait SC':'https://img.sofascore.com/api/v1/team/32525/image','Kyoto Sanga':'https://img.sofascore.com/api/v1/team/3149/image','Lion City Sailors FC':'https://img.sofascore.com/api/v1/team/551618/image','Machida Zelvia':'https://img.sofascore.com/api/v1/team/44409/image','Melbourne Victory':'https://img.sofascore.com/api/v1/team/5970/image','Neftchi Fergana':'https://img.sofascore.com/api/v1/team/36256/image','Neom':'https://img.sofascore.com/api/v1/team/530631/image','Neom SC':'https://img.sofascore.com/api/v1/team/530631/image','Newcastle Jets':'https://img.sofascore.com/api/v1/team/2934/image','PKR Svay Rieng':'https://img.sofascore.com/api/v1/team/153474/image','Pakhtakor':'https://img.sofascore.com/api/v1/team/34310/image','Persib Bandung':'https://img.sofascore.com/api/v1/team/64289/image','Phnom Penh Crown FC':'https://img.sofascore.com/api/v1/team/35605/image','Pohang Steelers':'https://img.sofascore.com/api/v1/team/7650/image','Port FC':'https://img.sofascore.com/api/v1/team/40661/image','Qatar SC':'https://img.sofascore.com/api/v1/team/25914/image','Ratchaburi FC':'https://img.sofascore.com/api/v1/team/85743/image','Shaab Hadramaut':'https://img.sofascore.com/api/v1/team/1260168/image','Shabab Al Ahli':'https://img.sofascore.com/api/v1/team/264111/image','Shanghai Port FC':'https://img.sofascore.com/api/v1/team/41537/image','Shanghai Shenhua FC':'https://img.sofascore.com/api/v1/team/3373/image','Tai Po FC':'https://img.sofascore.com/api/v1/team/40662/image','Tampines Rovers FC':'https://img.sofascore.com/api/v1/team/3043/image','The Cong-Viettel FC':'https://img.sofascore.com/api/v1/team/231270/image','Tractor':'https://img.sofascore.com/api/v1/team/53715/image','Vissel Kobe':'https://img.sofascore.com/api/v1/team/3146/image','الهلال':'https://img.sofascore.com/api/v1/team/21895/image','النصر':'https://img.sofascore.com/api/v1/team/23400/image','القادسية':'https://img.sofascore.com/api/v1/team/56027/image','الأهلي':'https://img.sofascore.com/api/v1/team/34469/image'};
 const logoFor=n=>TEAM_LOGOS[n]||null;
 
-// ---------- صورة المتسابق: ولد / بنت / ولد صغير بتشيرت ناديه المفضل ----------
+// ---------- صورة المتسابق: رجل / امرأة / ولد / بنت / ولد صغير بتشيرت ناديه المفضل ----------
 // الأندية السعودية بالموقع: روشن الـ18 + أندية كأس الملك السعودية.
 // [المفتاح كما في TEAM_LOGOS/TEAM_AR، لون التشيرت الأساسي، لون الأطراف، مخطط؟]
 const FAV_TEAMS=[
@@ -41,55 +41,159 @@ const FAV_TEAMS=[
   ['Al Ula','#0a1f44','#c9a227'],
 ];
 const FAV_MAP=Object.fromEntries(FAV_TEAMS.map(([k,c,t,st])=>[k,{shirt:c,trim:t,stripes:!!st}]));
-const AVATAR_TYPES=[['man','رجل'],['boy','ولد'],['girl','بنت'],['kid','ولد صغير']];
-const normAvatarType=t=>['man','boy','girl','kid'].includes(t)?t:'boy';
+const AVATAR_TYPES=[['man','رجل'],['woman','امرأة'],['boy','ولد'],['girl','بنت'],['kid','ولد صغير']];
+const normAvatarType=t=>['man','woman','boy','girl','kid'].includes(t)?t:'boy';
 const normFavTeam=t=>FAV_MAP[t]?t:null;
-// رسم SVG: وجه وشعر يفرّق الرجل (وجه أطول ولحية وشارب وشعر مرتب)
-// والولد (قصير) والبنت (طويل) والولد الصغير (رأس أكبر وخدود)،
-// وتشيرت بلون النادي وشعاره صغيرًا على الصدر.
+// رسم SVG بأسلوب شخصية كرتونية ثلاثية الأبعاد: رأس كبير، شعر بني مصفف،
+// عيون كبيرة، جسم كامل بتشيرت النادي المفضل وبنطلون جينز وحذاء رياضي،
+// بتدرجات وظلال تعطي إحساس 3D. الأنواع: رجل (شعر مصفف لأعلى وملامح
+// رجولية)، امرأة (شعر طويل مموّج وملامح أنثوية)، ولد، بنت (شعر طويل
+// وفيونكة)، ولد صغير (رأس أكبر وجسم أقصر). المعاينة تعرض الجسم الكامل،
+// وجنب الاسم نسخة مقصوصة على الرأس والصدر حتى تبقى واضحة ولا تكسر الجدول.
 // الافتراضي ولد بتشيرت أخضر حتى يختار المتسابق صورته وناديه.
+let avatarUid=0;
+const shade=(hex,amt)=>{const n=parseInt(hex.slice(1),16);
+  const f=v=>Math.max(0,Math.min(255,Math.round(v+amt)));
+  return '#'+[f(n>>16),f(n>>8&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');};
 function avatarHTML(type,team,cls=''){
   type=normAvatarType(type); team=normFavTeam(team);
   const kit=team?FAV_MAP[team]:{shirt:'#0a7a42',trim:'#f5c542',stripes:false};
-  const skin='#f2c49b',hair='#2b1a10';
-  const kid=type==='kid', girl=type==='girl', man=type==='man';
-  const headR=kid?13.5:man?10:11, headCy=kid?25:man?26:27, headRy=kid?14.5:man?13.5:12;
-  const longHair=girl?`<path d="M19 15 Q32 5 45 15 L48 46 Q40 51 32 50 Q24 51 16 46 Z" fill="#3a2415"/>`:'';
-  const hairTop=girl
-    ?`<path d="M20.5 27 Q19 13 32 12.5 Q45 13 43.5 27 Q40 18.5 32 18.5 Q24 18.5 20.5 27Z" fill="#3a2415"/>
-      <path d="M41 13 l6-3.5 v7 Z M41 13 l-1-6.5 6 2.5Z" fill="#e85d8a"/><circle cx="41" cy="13" r="2.2" fill="#c93a6b"/>`
-    :man
-    ?`<path d="M22 25 Q20.5 12 32 12 Q43.5 12 42 25 Q40 17.5 33 17 Q25 16.5 22 25Z" fill="${hair}"/>
-      <path d="M24 16.5 Q31 13.5 39 15.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.6" stroke-linecap="round"/>`
+  const full=/avatar-lg|avatar-full/.test(cls);
+  const u='av'+(++avatarUid);
+  const man=type==='man', woman=type==='woman', girl=type==='girl', kid=type==='kid';
+  const female=woman||girl;
+  // أبعاد الجسم: الولد الصغير أقصر ساقين وأكبر رأسًا
+  const hipY=kid?196:204, ankleY=kid?262:280, shoeY=ankleY+4;
+  const shiftY=kid?22:0;
+  const shoulder=man?34:woman?30:kid?27:29;      // نصف عرض الكتفين
+  const hipW=woman?33:man?31:29;                  // نصف عرض الخصر/الورك
+  const headRx=man?48:woman?44:girl?45:kid?50:46;
+  const headRy=man?49:woman?47:girl?46:kid?49:46;
+  const headCy=78, eyeY=86, eyeDx=kid?19:17;
+  const hairD='#3a2417', hairM='#5a3a24', hairL='#8a6547';
+  const shirtL=shade(kit.shirt,42), shirtD=shade(kit.shirt,-46);
+  const stripes=kit.stripes?[58,72,86,100].map(x=>
+    `<rect x="${x}" y="126" width="8" height="${hipY-118}" fill="${kit.trim}"/>`).join(''):'';
+  // الشعر الخلفي الطويل للمرأة والبنت، خلف الجسم
+  const backHair=female?`<path d="M${80-headRx-3} 74 Q${80-headRx-6} 16 80 13 Q${80+headRx+6} 16 ${80+headRx+3} 74
+      L${80+headRx+7} ${woman?192:176} Q${80+headRx-4} ${woman?206:188} ${80+headRx-13} ${woman?190:174}
+      L${80+headRx-15} 118 L${80-headRx+15} 118 L${80-headRx+13} ${woman?190:174}
+      Q${80-headRx+4} ${woman?206:188} ${80-headRx-7} ${woman?192:176} Z" fill="url(#${u}hair)"/>
+    <path d="M${80-headRx+2} 60 Q${80-headRx-1} 130 ${80-headRx+3} ${woman?186:170}" fill="none" stroke="${hairL}" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+    <path d="M${80+headRx-2} 60 Q${80+headRx+1} 130 ${80+headRx-3} ${woman?186:170}" fill="none" stroke="${hairL}" stroke-width="3" opacity=".45" stroke-linecap="round"/>`:'';
+  // الشعر الأمامي لكل نوع
+  const frontHair=man
+    ?`<path d="M33 84 Q24 44 44 26 Q40 38 52 28 Q58 6 84 3 Q116 1 126 26 Q132 48 124 86
+        Q122 56 104 46 Q76 31 52 45 Q37 55 33 84Z" fill="url(#${u}hair)"/>
+      <path d="M46 32 Q66 12 98 14 M42 46 Q66 26 106 32 M56 22 Q80 8 110 18" fill="none" stroke="${hairL}" stroke-width="3.6" opacity=".65" stroke-linecap="round"/>
+      <path d="M50 42 Q76 27 110 38" fill="none" stroke="${hairD}" stroke-width="3" opacity=".55" stroke-linecap="round"/>`
+    :woman
+    ?`<path d="M37 78 Q36 28 80 25 Q124 28 123 78 Q116 44 88 39 Q84 33 80 32 Q76 33 72 39 Q44 44 37 78Z" fill="url(#${u}hair)"/>
+      <path d="M46 52 Q60 34 76 33 M114 52 Q100 34 84 33" fill="none" stroke="${hairL}" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+      <path d="M41 70 Q37 128 43 176 Q50 184 53 172 Q48 122 51 78Z" fill="url(#${u}hair)"/>
+      <path d="M119 70 Q123 128 117 176 Q110 184 107 172 Q112 122 109 78Z" fill="url(#${u}hair)"/>`
+    :girl
+    ?`<path d="M36 78 Q35 30 80 27 Q125 30 124 78 Q112 46 80 45 Q48 46 36 78Z" fill="url(#${u}hair)"/>
+      <path d="M48 50 Q64 36 84 36" fill="none" stroke="${hairL}" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+      <path d="M112 26 l17-10 v20Z M112 26 l-4-17 16 7Z" fill="#e85d8a"/><circle cx="112" cy="26" r="5.5" fill="#c93a6b"/>
+      <path d="M41 72 Q38 124 45 164 Q52 170 55 160 Q50 116 52 80Z" fill="url(#${u}hair)"/>
+      <path d="M119 72 Q122 124 115 164 Q108 170 105 160 Q110 116 108 80Z" fill="url(#${u}hair)"/>`
     :kid
-    ?`<path d="M19.5 24 Q20 11 32 11.5 Q44 11 44.5 24 Q39 16.5 32 17 Q25 16.5 19.5 24Z" fill="${hair}"/>
-      <path d="M32 11.5 q1-5 6-4.5" fill="none" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`
-    :`<path d="M21 26 Q20 13 32 13 Q44 13 43 26 Q38.5 19 32 19.5 Q25.5 19 21 26Z" fill="${hair}"/>`;
-  const stripes=kit.stripes?[24.5,29.5,34.5].map(x=>`<rect x="${x}" y="47" width="3.4" height="17" fill="${kit.trim}"/>`).join(''):'';
-  const cheeks=(girl||kid)?`<circle cx="${32-headR+2.5}" cy="${headCy+6}" r="2.7" fill="#f1948a" opacity=".55"/><circle cx="${32+headR-2.5}" cy="${headCy+6}" r="2.7" fill="#f1948a" opacity=".55"/>`:'';
-  const beard=man?`<path d="M22.3 27 Q22.8 38.5 32 40.3 Q41.2 38.5 41.7 27 Q40.5 34.8 36.5 34.6 Q32 36.2 27.5 34.6 Q23.5 34.8 22.3 27Z" fill="${hair}" opacity=".94"/>
-      <path d="M27.8 33.2 Q30 31.6 32 33 Q34 31.6 36.2 33.2 Q34 34.6 32 34.2 Q30 34.6 27.8 33.2Z" fill="${hair}"/>`:'';
-  const eyeR=kid?2:1.6, eyeY=headCy+1.5, eyeDx=kid?5:4.5;
+    ?`<path d="M33 76 Q32 30 80 28 Q128 30 127 76 Q116 48 88 46 Q52 44 40 58 Q34 66 33 76Z" fill="url(#${u}hair)"/>
+      <path d="M80 28 q2-14 16-13 q-8 3-9 10" fill="none" stroke="${hairM}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M50 46 Q70 34 96 38" fill="none" stroke="${hairL}" stroke-width="3" opacity=".6" stroke-linecap="round"/>`
+    :`<path d="M36 80 Q34 34 62 27 Q58 36 68 30 Q92 20 112 32 Q126 42 124 80
+        Q118 52 96 46 Q62 38 46 54 Q38 64 36 80Z" fill="url(#${u}hair)"/>
+      <path d="M50 44 Q72 30 102 38 M58 34 Q82 24 106 34" fill="none" stroke="${hairL}" stroke-width="3.2" opacity=".6" stroke-linecap="round"/>`;
+  const browW=man?6.5:woman?4.5:5;
+  const lashes=female?`<path d="M${80-eyeDx-11} ${eyeY-4} l-5-4 M${80-eyeDx-9} ${eyeY-8} l-4-5
+      M${80+eyeDx+11} ${eyeY-4} l5-4 M${80+eyeDx+9} ${eyeY-8} l4-5" stroke="#2b1a10" stroke-width="2.6" stroke-linecap="round"/>`:'';
+  const eye=(cx)=>`<ellipse cx="${cx}" cy="${eyeY}" rx="10.5" ry="11.5" fill="#fff"/>
+    <circle cx="${cx}" cy="${eyeY+1}" r="6.8" fill="url(#${u}iris)"/>
+    <circle cx="${cx}" cy="${eyeY+1}" r="3.2" fill="#10222e"/>
+    <circle cx="${cx-2.4}" cy="${eyeY-2.4}" r="2.1" fill="#fff"/>
+    <circle cx="${cx+2.6}" cy="${eyeY+3.6}" r="1.1" fill="#fff" opacity=".85"/>
+    <path d="M${cx-10.5} ${eyeY-3} Q${cx} ${eyeY-13} ${cx+10.5} ${eyeY-3}" fill="none" stroke="#2b1a10" stroke-width="2.8" stroke-linecap="round"/>`;
+  const beard=man?`<path d="M42 92 Q46 122 80 126 Q114 122 118 92 Q112 116 96 114 Q80 118 64 114 Q48 116 42 92Z" fill="${hairD}" opacity=".16"/>`:'';
+  const mouth=female
+    ?`<path d="M68 112 Q74 106 80 110 Q86 106 92 112 Q86 121 80 121 Q74 121 68 112Z" fill="#d96a7e"/>
+      <path d="M68 112 Q80 116 92 112" fill="none" stroke="#b34a5e" stroke-width="1.8"/>`
+    :`<path d="M67 111 Q80 ${kid?122:119} 93 111" fill="none" stroke="#a85b4a" stroke-width="3.6" stroke-linecap="round"/>`;
+  const blush=(female||kid)?`<ellipse cx="${80-headRx+13}" cy="102" rx="8" ry="5" fill="#f1948a" opacity=".5"/>
+    <ellipse cx="${80+headRx-13}" cy="102" rx="8" ry="5" fill="#f1948a" opacity=".5"/>`:'';
   const crest=team&&logoFor(team)
     ?`<img class="avatar-crest" src="${esc(logoFor(team))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
-  return `<span class="avatar ${cls}" role="img" aria-label="صورة متسابق${team?' بتشيرت '+esc(teamName(team)):''}">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="#0d3a28" stroke="rgba(245,197,66,.55)" stroke-width="1.6"/>
-      ${longHair}
-      <rect x="${man?27:28}" y="35" width="${man?10:8}" height="9" rx="3" fill="#e0aa7e"/>
-      <path d="${man?'M23 41.5 L11.5 47 L15.5 56.5 L21 54.5 L21 64 L43 64 L43 54.5 L48.5 56.5 L52.5 47 L41 41.5 Q32 47.5 23 41.5Z':'M24 42 L13.5 47.5 L17 56.5 L22 54.5 L22 64 L42 64 L42 54.5 L47 56.5 L50.5 47.5 L40 42 Q32 47.5 24 42Z'}"
-        fill="${kit.shirt}" stroke="rgba(0,0,0,.28)" stroke-width="1"/>
-      ${stripes}
-      <path d="M24 42 Q32 47.5 40 42 L37.5 45.5 Q32 49.5 26.5 45.5Z" fill="${kit.trim}"/>
-      <circle cx="${32-headR}" cy="${headCy+1}" r="2.6" fill="${skin}"/>
-      <circle cx="${32+headR}" cy="${headCy+1}" r="2.6" fill="${skin}"/>
-      <ellipse cx="32" cy="${headCy}" rx="${headR}" ry="${headRy}" fill="${skin}"/>
-      ${hairTop}${beard}${cheeks}
-      <circle cx="${32-eyeDx}" cy="${eyeY}" r="${eyeR}" fill="#222"/>
-      <circle cx="${32+eyeDx}" cy="${eyeY}" r="${eyeR}" fill="#222"/>
-      <path d="M${32-eyeDx-2} ${eyeY-3.4} q2-1.4 4 0 M${32+eyeDx-2} ${eyeY-3.4} q2-1.4 4 0" fill="none" stroke="${hair}" stroke-width="${man?1.9:1.3}" stroke-linecap="round"/>
-      <path d="M32 ${eyeY+2} q1.2 2 -.4 3" fill="none" stroke="#c98a5a" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="M${man?28.5:27.5} ${headCy+(man?8.6:7.5)} Q32 ${headCy+(man?10.6:11)} ${man?35.5:36.5} ${headCy+(man?8.6:7.5)}" fill="none" stroke="${man?'#d99a6c':'#8a4b2a'}" stroke-width="1.7" stroke-linecap="round"/>
+  return `<span class="avatar ${full?'avatar-full':'avatar-bust'} ${cls}" role="img" aria-label="صورة متسابق${team?' بتشيرت '+esc(teamName(team)):''}">
+    <svg viewBox="${full?'0 0 160 320':'14 0 132 192'}" aria-hidden="true">
+      <defs>
+        <radialGradient id="${u}skin" cx="38%" cy="30%" r="85%">
+          <stop offset="0%" stop-color="#ffe3c4"/><stop offset="55%" stop-color="#f6c69a"/><stop offset="100%" stop-color="#e0a173"/>
+        </radialGradient>
+        <linearGradient id="${u}hair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6e4a30"/><stop offset="55%" stop-color="${hairM}"/><stop offset="100%" stop-color="${hairD}"/>
+        </linearGradient>
+        <linearGradient id="${u}shirt" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${shirtL}"/><stop offset="45%" stop-color="${kit.shirt}"/><stop offset="100%" stop-color="${shirtD}"/>
+        </linearGradient>
+        <linearGradient id="${u}jeans" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7d9bb5"/><stop offset="100%" stop-color="#47637d"/>
+        </linearGradient>
+        <radialGradient id="${u}iris" cx="40%" cy="35%" r="80%">
+          <stop offset="0%" stop-color="#7fc4e8"/><stop offset="60%" stop-color="#2e7fb8"/><stop offset="100%" stop-color="#174a73"/>
+        </radialGradient>
+        <radialGradient id="${u}bg" cx="50%" cy="32%" r="90%">
+          <stop offset="0%" stop-color="#175c3d"/><stop offset="100%" stop-color="#07271a"/>
+        </radialGradient>
+        <clipPath id="${u}torso"><path d="M${80-shoulder} 132 Q80 121 ${80+shoulder} 132 L${80+hipW} ${hipY} Q80 ${hipY+9} ${80-hipW} ${hipY} Z"/></clipPath>
+      </defs>
+      ${full?'':`<rect x="14" y="0" width="132" height="192" fill="url(#${u}bg)"/>`}
+      <g transform="translate(0 ${shiftY})">
+      ${full?`<ellipse cx="80" cy="${shoeY+22}" rx="44" ry="7" fill="rgba(0,0,0,.28)"/>`:''}
+      ${backHair}
+      <!-- الساقان: بنطلون جينز مثني من تحت -->
+      <path d="M${80-hipW+2} ${hipY-4} L79 ${hipY-4} L77 ${ankleY} Q77 ${ankleY+6} 70 ${ankleY+6} L58 ${ankleY+6} Q51 ${ankleY+6} 51 ${ankleY} Z" fill="url(#${u}jeans)"/>
+      <path d="M81 ${hipY-4} L${80+hipW-2} ${hipY-4} L109 ${ankleY} Q109 ${ankleY+6} 102 ${ankleY+6} L90 ${ankleY+6} Q83 ${ankleY+6} 83 ${ankleY} Z" fill="url(#${u}jeans)"/>
+      <path d="M80 ${hipY-2} L80 ${hipY+22}" stroke="#3c566e" stroke-width="2.4"/>
+      <path d="M${80-hipW+5} ${hipY+2} q10 3 12 12 M${80+hipW-5} ${hipY+2} q-10 3-12 12" fill="none" stroke="#3c566e" stroke-width="2.2"/>
+      <rect x="50" y="${ankleY-8}" width="28" height="13" rx="4" fill="#8fa9bf"/>
+      <rect x="82" y="${ankleY-8}" width="28" height="13" rx="4" fill="#8fa9bf"/>
+      <!-- الحذاء الرياضي -->
+      <path d="M52 ${shoeY} h22 q7 7 6 15 q0 6-7 6 h-24 q-8 0-8-7 q0-9 11-14Z" fill="#3a3f45"/>
+      <path d="M86 ${shoeY} h22 q11 5 11 14 q0 7-8 7 h-24 q-7 0-7-6 q-1-8 6-15Z" fill="#3a3f45"/>
+      <path d="M41 ${shoeY+15} h39 v4 q0 3-4 3 h-31 q-4 0-4-4Z M80 ${shoeY+15} h39 v3 q0 4-4 4 h-31 q-4 0-4-3Z" fill="#f2f2f2"/>
+      <path d="M55 ${shoeY+5} h16 M54 ${shoeY+10} h18 M89 ${shoeY+5} h16 M88 ${shoeY+10} h18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- الذراعان -->
+      <path d="M${80-shoulder+4} 140 Q${80-shoulder-12} 172 ${80-shoulder-14} 198" fill="none" stroke="url(#${u}skin)" stroke-width="15" stroke-linecap="round"/>
+      <path d="M${80+shoulder-4} 140 Q${80+shoulder+12} 172 ${80+shoulder+14} 198" fill="none" stroke="url(#${u}skin)" stroke-width="15" stroke-linecap="round"/>
+      <circle cx="${80-shoulder-14}" cy="202" r="8.5" fill="url(#${u}skin)"/>
+      <circle cx="${80+shoulder+14}" cy="202" r="8.5" fill="url(#${u}skin)"/>
+      <!-- الرقبة والتشيرت -->
+      <rect x="69" y="110" width="22" height="26" rx="9" fill="#e8ad7d"/>
+      <ellipse cx="80" cy="118" rx="13" ry="6" fill="#cf8f5f" opacity=".65"/>
+      <path d="M${80-shoulder} 132 Q80 121 ${80+shoulder} 132 L${80+hipW} ${hipY} Q80 ${hipY+9} ${80-hipW} ${hipY} Z" fill="url(#${u}shirt)"/>
+      <g clip-path="url(#${u}torso)">${stripes}
+        <path d="M${80-shoulder} 132 L${80-shoulder+9} ${hipY+6} L${80-shoulder-2} ${hipY+6} Z" fill="rgba(0,0,0,.16)"/>
+        <path d="M${80+shoulder} 132 L${80+shoulder-9} ${hipY+6} L${80+shoulder+2} ${hipY+6} Z" fill="rgba(0,0,0,.16)"/>
+        <ellipse cx="80" cy="142" rx="26" ry="14" fill="rgba(255,255,255,.20)"/>
+      </g>
+      <path d="M${80-shoulder-3} 130 Q${80-shoulder-14} 142 ${80-shoulder-13} 160 L${80-shoulder+8} 166 Q${80-shoulder+6} 146 ${80-shoulder+4} 134Z" fill="url(#${u}shirt)"/>
+      <path d="M${80+shoulder+3} 130 Q${80+shoulder+14} 142 ${80+shoulder+13} 160 L${80+shoulder-8} 166 Q${80+shoulder-6} 146 ${80+shoulder-4} 134Z" fill="url(#${u}shirt)"/>
+      <path d="M64 127 Q80 139 96 127 L92 134 Q80 144 68 134Z" fill="${kit.trim}"/>
+      <!-- الرأس -->
+      <ellipse cx="${80-headRx+1}" cy="86" rx="9" ry="13" fill="url(#${u}skin)"/>
+      <ellipse cx="${80+headRx-1}" cy="86" rx="9" ry="13" fill="url(#${u}skin)"/>
+      <ellipse cx="${80-headRx+2}" cy="87" rx="4" ry="7" fill="#e0a173"/>
+      <ellipse cx="${80+headRx-2}" cy="87" rx="4" ry="7" fill="#e0a173"/>
+      <path d="M${80-headRx} 72 Q${80-headRx} ${headCy+headRy-6} 80 ${headCy+headRy} Q${80+headRx} ${headCy+headRy-6} ${80+headRx} 72
+          Q${80+headRx} ${headCy-headRy+8} 80 ${headCy-headRy+6} Q${80-headRx} ${headCy-headRy+8} ${80-headRx} 72Z" fill="url(#${u}skin)"/>
+      ${beard}${blush}
+      ${frontHair}
+      <path d="M${80-eyeDx-12} 68 Q${80-eyeDx} ${man?61:63} ${80-eyeDx+12} 67" fill="none" stroke="${hairD}" stroke-width="${browW}" stroke-linecap="round"/>
+      <path d="M${80+eyeDx-12} 67 Q${80+eyeDx} ${man?61:63} ${80+eyeDx+12} 68" fill="none" stroke="${hairD}" stroke-width="${browW}" stroke-linecap="round"/>
+      ${eye(80-eyeDx)}${eye(80+eyeDx)}${lashes}
+      <path d="M80 94 q5 8 1 12 q-3 3-7 1" fill="none" stroke="#d99a6c" stroke-width="2.8" stroke-linecap="round"/>
+      ${mouth}
+      </g>
     </svg>${crest}</span>`;
 }
 const avatarOf=(r,cls='')=>avatarHTML(r?.avatar_type,r?.favorite_team,cls);
@@ -269,7 +373,7 @@ function renderAvatarPicker(){
     `<div class="avatar-preview-label">${typeLabel}${selFav?' · تشيرت '+esc(teamName(selFav)):''}</div>`;
   $('#avatarTypes').innerHTML=AVATAR_TYPES.map(([t,label])=>
     `<button type="button" class="avatar-type ${t===selAvatar?'on':''}" data-avatar-type="${t}">
-       ${avatarHTML(t,selFav)}<span>${label}</span></button>`).join('');
+       ${avatarHTML(t,selFav,'avatar-full')}<span>${label}</span></button>`).join('');
   document.querySelectorAll('[data-avatar-type]').forEach(b=>b.onclick=()=>{
     selAvatar=b.dataset.avatarType; renderAvatarPicker(); });
   $('#favTeams').innerHTML=
