@@ -15,13 +15,24 @@
 //    (footybite.live وpinthedate.com وshutli.com) في 2026-12-19.
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 const ESPN_STANDINGS = 'https://site.api.espn.com/apis/v2/sports/soccer';
-const SAUDI = ['Al Hilal','Al Nassr','Al Ittihad','Al Ahli','Al Qadsiah','Al Taawoun','Al Ettifaq','Neom','Al Shabab','Al Khaleej','Al Fayha','Al Fateh','Al Riyadh','Al Hazem','Al Kholood','Abha','Al Diriyah','Al Faisaly'];
-const isSaudi = n => SAUDI.some(s => (n||'').toLowerCase().includes(s.toLowerCase().replace('Al ',''))) || /saudi|riyadh|jeddah/i.test(n||'');
+// مطابقة دقيقة بالاسم الكامل فقط (بعد توحيد الشرطات والمسافات)، دون مطابقة
+// جزئية: «Shabab Al Ahli» الإماراتي و«Al Shabab (Oman)» و«Al Nasr (UAE)»
+// و«Al-Faisaly SC» الأردني و«Al Wahda FC» الإماراتي ليست سعودية.
+const normSaudiName = n => (n||'').toLowerCase().replace(/[-_'’]/g,' ').replace(/\./g,'').replace(/\s+/g,' ').trim();
+const SAUDI_TEAMS = new Set([
+  'Al Hilal','Al Hilal Saudi','Al Nassr','Al Nassr Saudi','Al Ittihad','Al Ittihad Jeddah',
+  'Al Ahli','Al Ahli Saudi','Al Ahli Jeddah','Al Qadsiah','Al Qadisiyah','Al Taawoun',
+  'Al Ettifaq','Neom','Neom SC','Al Shabab','Al Khaleej','Al Fayha','Al Fateh','Al Riyadh',
+  'Al Hazem','Al Kholood','Abha','Al Diriyah','Al Faisaly','Al Orubah','Al Orobah',
+  'Al Akhdoud','Al Jabalain','Al Wehda','Al Ula',
+].map(normSaudiName));
+const isSaudi = n => SAUDI_TEAMS.has(normSaudiName(n));
+const isTaawoun = n => ['al taawoun','al taawoun fc'].includes(normSaudiName(n));
 
 const COMPS = [
   { key:'league',    espn:'ksa.1',         filter:null },
   { key:'acl_elite', espn:'afc.champions', filter:m => isSaudi(m.home)||isSaudi(m.away) },
-  { key:'acl2',      espn:'afc.cup',       filter:m => /taawoun/i.test(m.home+' '+m.away) },
+  { key:'acl2',      espn:'afc.cup',       filter:m => isTaawoun(m.home)||isTaawoun(m.away) },
 ];
 const TSDB = [ { key:'king', id:'5649' }, { key:'super', id:'5650' } ];
 
@@ -126,6 +137,33 @@ async function supaGet(path){
   if(!r.ok) throw new Error('supabase '+r.status+' '+(await r.text()).slice(0,200));
   return r.json();
 }
+async function supaDelete(path){
+  const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${path}`, {
+    method:'DELETE', headers:{ apikey:process.env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization:`Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` } });
+  if(!r.ok) throw new Error('supabase '+r.status+' '+(await r.text()).slice(0,200));
+}
+const inList = ids => `in.(${ids.map(id=>'"'+String(id).replaceAll('"','')+'"').join(',')})`;
+// تنظيف البطاقات الخاطئة القديمة: مباريات آسيا النخبة بلا طرف سعودي حقيقي،
+// وآسيا 2 بلا التعاون. أي مباراة عليها توقعات تُتخطى ولا تُحذف أبدًا.
+async function cleanupAcl(report){
+  const rows = await supaGet('matches?select=id,competition,home_team,away_team&competition=in.(acl_elite,acl2)&limit=10000');
+  const bad = rows.filter(m => m.competition==='acl_elite'
+    ? !(isSaudi(m.home_team)||isSaudi(m.away_team))
+    : !(isTaawoun(m.home_team)||isTaawoun(m.away_team)));
+  report.cleaned_acl = 0; report.cleaned_acl_skipped_predictions = 0;
+  if(!bad.length) return;
+  const predicted = new Set();
+  for(let i=0;i<bad.length;i+=50){
+    const preds = await supaGet(`predictions?select=match_id&match_id=${inList(bad.slice(i,i+50).map(m=>m.id))}&limit=10000`);
+    preds.forEach(p=>predicted.add(p.match_id));
+  }
+  const deletable = bad.filter(m=>!predicted.has(m.id)).map(m=>m.id);
+  report.cleaned_acl_skipped_predictions = bad.length - deletable.length;
+  for(let i=0;i<deletable.length;i+=50)
+    await supaDelete(`matches?id=${inList(deletable.slice(i,i+50))}`);
+  report.cleaned_acl = deletable.length;
+}
 export default async function handler(req, res){
   if(!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY)
     return res.status(500).json({ error:'متغيرات SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY غير مضبوطة بالخادم' });
@@ -169,6 +207,7 @@ export default async function handler(req, res){
         report[comp.key+'_standings']=srows.length;
       }catch(e){ report[comp.key+'_standings_error']=String(e.message||e); }
     }
+    await cleanupAcl(report);
     // حالة المباريات المبذورة الحالية: ما بدأ أو انتهى لا يُعاد إلى scheduled أبدًا
     const existing = await supaGet(`matches?select=id,status&id=in.(${SEEDS.map(x=>'"'+x.id+'"').join(',')})`);
     const started = new Set(existing.filter(x=>x.status==='live'||x.status==='finished').map(x=>x.id));
