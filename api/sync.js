@@ -224,11 +224,11 @@ function applyLeagueFixes(rows){
 // النتائج النهائية لا ترجع: المرشحات تستثني finished أصلًا، ولا يُكتب
 // scheduled فوق live. فشل أي مصدر يُسجَّل بالتقرير ولا يكسر الباقي.
 const SOFA='https://www.sofascore.com/api/v1';
-const SOFA_ALIAS={qadisiyah:'qadsiah',khulood:'kholood',orobah:'orubah',wahda:'wehda',ittifaq:'ettifaq'};
+const SOFA_ALIAS={qadisiyah:'qadsiah',qadisiya:'qadsiah',khulood:'kholood',orobah:'orubah',wahda:'wehda',ittifaq:'ettifaq',jeddah:'',riyadh:'',taawon:'taawoun',taawun:'taawoun',fateh:'fateh'};
 function sofaNorm(n){
   let s=normSaudiName(String(n||'').replace(/\([^)]*\)/g,' '));
   s=s.split(' ').filter(t=>!['al','fc','sc','club','the'].includes(t))
-     .map(t=>SOFA_ALIAS[t]||t).join(' ');
+     .map(t=>t in SOFA_ALIAS?SOFA_ALIAS[t]:t).filter(Boolean).join(' ');
   return s;
 }
 const sofaTeamEq=(a,b)=>sofaNorm(a)===sofaNorm(b)&&sofaNorm(a)!=='';
@@ -303,9 +303,50 @@ async function liveSync(report){
       }
     }catch(e){ errors.push('espn:'+comp.key+' '+String(e.message||e)); }
   }
-  // Sofascore: السوبر والملك والخليج، واحتياطي لمن لم يحدّثه ESPN وبدأت مباراته
-  const sofaCands=candidates.filter(m=>['super','king','gulf'].includes(m.competition)
+
+  // 365scores: مصدر حي للسوبر والملك والخليج (Sofascore يحجب خادم Vercel بـ403)
+  const s365Cands=candidates.filter(m=>['super','king','gulf'].includes(m.competition)
     || (!updates.has(m.id)&&+new Date(m.kickoff)<=now));
+  if(s365Cands.length){
+    try{
+      const fmtD=iso=>{const d=new Date(new Date(iso).getTime()+3*3600e3);
+        return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear();};
+      const days=[...new Set(s365Cands.map(m=>fmtD(m.kickoff)))];
+      let games=[];
+      for(const day of days){
+        const d=await fetchJson('https://webws.365scores.com/web/games/allscores/?appTypeId=5&langId=1&timezoneName=Asia/Riyadh&startDate='+day+'&endDate='+day);
+        games=games.concat(d.games||[]);
+      }
+      for(const m of s365Cands){
+        let best=null;
+        for(const g of games){
+          if(Math.abs(+new Date(g.startTime)-+new Date(m.kickoff))>3*3600e3) continue;
+          const hn=g.homeCompetitor?.longName||g.homeCompetitor?.name, an=g.awayCompetitor?.longName||g.awayCompetitor?.name;
+          const same=sofaTeamEq(m.home_team,hn)&&sofaTeamEq(m.away_team,an);
+          const swapped=!same&&sofaTeamEq(m.home_team,an)&&sofaTeamEq(m.away_team,hn);
+          if(same||swapped){const diff=Math.abs(+new Date(g.startTime)-+new Date(m.kickoff));
+            if(!best||diff<best.diff) best={g,swapped,diff};}
+        }
+        if(!best) continue;
+        const g=best.g, st=String(g.statusText||g.shortStatusText||'');
+        let hs=g.homeCompetitor?.score, as=g.awayCompetitor?.score;
+        if(hs==null||as==null||hs<0||as<0) continue;
+        if(best.swapped)[hs,as]=[as,hs];
+        const finished=/ended|finished|full ?time|after penalties|aet/i.test(st)||g.statusGroup===4;
+        const live=!finished&&(/half|extra|penalt|live/i.test(st)||g.statusGroup===3);
+        if(!finished&&!live) continue;
+        let minute=null;
+        if(live){
+          if(/half ?time/i.test(st)) minute='استراحة';
+          else if(/penalt/i.test(st)) minute='ركلات الترجيح';
+          else minute=String(g.gameTimeDisplay||'').replace(/'$/,'')||(g.gameTime?String(g.gameTime):null);
+        }
+        apply(m,{status:finished?'finished':'live',home_score:Number(hs),away_score:Number(as),minute});
+      }
+    }catch(e){ errors.push('365scores '+String(e.message||e)); }
+  }
+  // Sofascore: احتياطي أخير، واحتياطي لمن لم يحدّثه ESPN وبدأت مباراته
+  const sofaCands=candidates.filter(m=>!updates.has(m.id)&&+new Date(m.kickoff)<=now);
   if(sofaCands.length){
     let liveEvents=[];
     try{ liveEvents=(await fetchJson(`${SOFA}/sport/football/events/live`)).events||[]; }
