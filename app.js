@@ -13,6 +13,25 @@ function arabize(n){ if(!n) return ''; if(!/[A-Za-z]/.test(n)) return n;
       return l.replace(/sh/g,'ش').replace(/kh/g,'خ').replace(/th/g,'ث').replace(/dh/g,'ذ').replace(/ch/g,'تش').replace(/ph/g,'ف').replace(/ee/g,'ي').replace(/oo/g,'و').split('').map(c=>TRANSLIT[c]||c).join('')})
     .replace(/\s+/g,' ').trim(); }
 const teamName = n => TEAM_AR[n] || arabize(n);
+// مطابقة دقيقة بالاسم الكامل فقط: «Shabab Al Ahli» الإماراتي ليس الأهلي السعودي،
+// و«Al Shabab (Oman)» و«Al Nasr (UAE)» و«Al-Faisaly SC» ليست أندية سعودية.
+const normSaudiName = n => (n||'').toLowerCase().replace(/[-_'’]/g,' ').replace(/\./g,'').replace(/\s+/g,' ').trim();
+const SAUDI_TEAMS = new Set([
+  'Al Hilal','Al Hilal Saudi','Al Nassr','Al Nassr Saudi','Al Ittihad','Al Ittihad Jeddah',
+  'Al Ahli','Al Ahli Saudi','Al Ahli Jeddah','Al Qadsiah','Al Qadisiyah','Al Taawoun',
+  'Al Ettifaq','Neom','Neom SC','Al Shabab','Al Khaleej','Al Fayha','Al Fateh','Al Riyadh',
+  'Al Hazem','Al Kholood','Abha','Al Diriyah','Al Faisaly','Al Orubah','Al Orobah',
+  'Al Akhdoud','Al Jabalain','Al Wehda','Al Ula',
+  // أسماء عربية (الوضع التجريبي المحلي)
+  'الهلال','النصر','الاتحاد','الأهلي','القادسية','التعاون','الاتفاق','نيوم','الشباب',
+  'الخليج','الفيحاء','الفتح','الرياض','الحزم','الخلود','أبها','الدرعية','الفيصلي',
+].map(normSaudiName));
+const isSaudiTeam = n => SAUDI_TEAMS.has(normSaudiName(n));
+const isTaawounTeam = n => ['al taawoun','al taawoun fc','التعاون'].includes(normSaudiName(n));
+// آسيا النخبة للأندية السعودية فقط، وآسيا 2 للتعاون فقط — حتى لو بقيت
+// بطاقات خاطئة قديمة بقاعدة البيانات قبل تنظيف المزامنة.
+const visibleMatch = m => m.competition==='acl_elite' ? (isSaudiTeam(m.home_team)||isSaudiTeam(m.away_team))
+  : m.competition==='acl2' ? (isTaawounTeam(m.home_team)||isTaawounTeam(m.away_team)) : true;
 const $ = s => document.querySelector(s);
 const cfg = window.SITE_CONFIG || {};
 const demo = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
@@ -35,13 +54,13 @@ function fmtDate(iso){return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn
 function todayStart(){ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const o=Object.fromEntries(parts.map(x=>[x.type,+x.value])); return Date.UTC(o.year,o.month-1,o.day)-3*3600e3; }
 const fromToday = m => +new Date(m.kickoff) >= todayStart();
-const upcomingList = () => matches.filter(m=>fromToday(m)&&m.status!=='finished');
+const upcomingList = () => matches.filter(m=>visibleMatch(m)&&fromToday(m)&&m.status!=='finished');
 function riyadhYM(iso){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit'}).formatToParts(new Date(iso));const o=Object.fromEntries(p.map(x=>[x.type,x.value]));return o.year+'-'+o.month;}
 function dayKey(iso){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso))}
 function dayLabel(iso){ const k=dayKey(iso), t=dayKey(new Date().toISOString()), tm=dayKey(new Date(Date.now()+86400e3).toISOString());
   const d=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long'}).format(new Date(iso));
   return (k===t?'اليوم · ':k===tm?'غدًا · ':'')+d; }
-function opensAt(m){ const same=matches.filter(x=>x.competition===m.competition&&x.round_label===m.round_label);
+function opensAt(m){ const same=matches.filter(x=>visibleMatch(x)&&x.competition===m.competition&&x.round_label===m.round_label);
   return Math.min(...same.map(x=>+new Date(x.kickoff))) - 86400e3; }
 function predState(m){ const now=Date.now();
   if(now>=+new Date(m.kickoff)||m.status!=='scheduled') return 'locked';
@@ -158,7 +177,7 @@ function renderMatches(){
   const ym=riyadhYM(new Date().toISOString());
   const jokerUsed=Object.entries(myPreds).some(([mid,p])=>p.is_joker&&riyadhYM(matches.find(x=>x.id===mid)?.kickoff||0)===ym);
   $('#jokerBanner').innerHTML=jokerUsed?`🃏 جوكر ${monthName} مستخدم هذا الشهر`:`🃏 جوكر ${monthName} متاح – فعّله على مباراة وحدة لمضاعفة نقاطك`;
-  let list=matches.filter(m=>fromToday(m)&&(comp==='all'||m.competition===comp));
+  let list=matches.filter(m=>visibleMatch(m)&&fromToday(m)&&(comp==='all'||m.competition===comp));
   list=list.filter(m=>matchTab==='results'?m.status==='finished':m.status!=='finished')
            .sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
   if(!list.length){ $('#matches').innerHTML='<p class="empty">'+(matchTab==='results'?'ما فيه نتائج من اليوم وبعده بعد.':'ما فيه مباريات قادمة من اليوم وبعده لهذي البطولة.')+
@@ -182,9 +201,9 @@ function renderMatches(){
   const pill=g2=>{ const num=(g2.round.match(/\d+/)||[])[0];
     return comp==='all'?(num?COMP_FULL[g2.comp]+' '+num:COMP_FULL[g2.comp]):(num||g2.round); };
   let html=`<div class="round-nav">
-    <button class="round-arrow" data-round-nav="-1" ${idx===0?'disabled':''} aria-label="الجولة السابقة">›</button>
+    <button type="button" class="round-arrow" data-round-nav="-1" ${idx===0?'disabled':''} aria-label="الجولة السابقة" title="الجولة السابقة">›</button>
     <h3 class="round-title">${esc(title)}</h3>
-    <button class="round-arrow" data-round-nav="1" ${idx===groups.length-1?'disabled':''} aria-label="الجولة التالية">‹</button></div>
+    <button type="button" class="round-arrow" data-round-nav="1" ${idx===groups.length-1?'disabled':''} aria-label="الجولة التالية" title="الجولة التالية">‹</button></div>
     <p class="round-sub"><b>${g.ms.length===1?'مباراة واحدة':g.ms.length===2?'مباراتان':g.ms.length+' مباريات'}</b> · ${esc(dateTxt)}${matchTab==='upcoming'&&noPred?` · ${noPred} بدون توقع`:''}</p>
     <div class="round-pills">${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}</button>`).join('')}</div>`;
   const days={}; g.ms.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
@@ -267,7 +286,7 @@ function renderStandings(){
   const groups={}; rows.forEach(r=>{(groups[r.group_label||'الترتيب']=groups[r.group_label||'الترتيب']||[]).push(r)});
   $('#standings').innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([g,rs])=>`<h3 class="round">${esc(groupName(g))}</h3>
     <table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
-    ${rs.sort((a,b)=>a.position-b.position).map(r=>`<tr class="${r.is_saudi?'saudi':''}"><td>${r.position}</td>
+    ${rs.sort((a,b)=>a.position-b.position).map(r=>`<tr class="${isSaudiTeam(r.team)?'saudi':''}"><td>${r.position}</td>
       <td class="teamcell">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy">`:''}${esc(teamName(r.team))}</td>
       <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
       <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`).join('')}</table>`).join('');

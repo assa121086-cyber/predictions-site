@@ -93,9 +93,11 @@ tr.saudi{background:rgba(232,185,62,.16)}
 
 /* ترتيب الجولات مثل الصورة */
 .round-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 2px}
-.round-arrow{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:rgba(13,58,40,.7);border:1.5px solid #245c40;color:var(--green);font-size:30px;display:grid;place-items:center;padding:0}
-.round-arrow:disabled{opacity:.3;color:var(--muted)}
-.round-title{margin:0;text-align:center;font-size:clamp(28px,8vw,40px);font-weight:900;line-height:1.3}
+.round-arrow{width:64px;height:64px;flex:0 0 64px;border-radius:50%;background:linear-gradient(180deg,#175c3c,#0d3a28);border:2px solid var(--gold);color:var(--gold2);font-size:38px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0 0 4px;box-shadow:0 8px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .12s}
+.round-arrow:active:not(:disabled){transform:scale(.92)}
+.round-arrow:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.round-arrow:disabled{opacity:.25;color:var(--muted);border-color:#245c40;box-shadow:none;cursor:not-allowed}
+.round-title{margin:0;flex:1;min-width:0;text-align:center;font-size:clamp(28px,8vw,40px);font-weight:900;line-height:1.3}
 .round-sub{text-align:center;color:#dfe9e1;font-size:17px;line-height:1.8;margin:4px 8px 14px}
 .round-sub b{color:var(--gold2)}
 .round-pills{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:0 0 8px}
