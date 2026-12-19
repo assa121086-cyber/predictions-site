@@ -82,6 +82,15 @@ const GULF_STANDINGS=[
   gulfRow('المجموعة ج',3,'Erbil',2,1,2,14,8,7),
   gulfRow('المجموعة ج',4,'Kazma',0,1,4,3,13,1),
 ];
+// شعارات كل الفرق لموسم 2026-2027 (92 فريقًا بالمباريات والترتيب)،
+// جمعت وتحقق منها في 2026-12-19 من Sofascore (بحث كل فريق ببلده،
+// واستبعاد النساء والفئات السنية وكرة الصالات والسلة واليد عند التشابه)،
+// وكل رابط ردّ 200 بصورة فعلية. رُوجعت بصريًا شعارات روشن الـ18
+// والمتشابهات: شباب الأهلي الإماراتي، الشباب العماني، النصر الإماراتي،
+// الوحدة السعودي/الإماراتي، الفيصلي السعودي/الأردني، النهضة العماني.
+// نفس الخريطة في app.js وapi/sync.js — حدّثهما معًا.
+const TEAM_LOGOS={'Abha':'https://img.sofascore.com/api/v1/team/168090/image','Adelaide United FC':'https://img.sofascore.com/api/v1/team/2946/image','Ajman':'https://img.sofascore.com/api/v1/team/58687/image','Al Ahli':'https://img.sofascore.com/api/v1/team/34469/image','Al Ain':'https://img.sofascore.com/api/v1/team/37082/image','Al Akhdoud':'https://img.sofascore.com/api/v1/team/336456/image','Al Diriyah':'https://img.sofascore.com/api/v1/team/853574/image','Al Duhail':'https://img.sofascore.com/api/v1/team/44441/image','Al Ettifaq':'https://img.sofascore.com/api/v1/team/34318/image','Al Faisaly':'https://img.sofascore.com/api/v1/team/56035/image','Al Fateh':'https://img.sofascore.com/api/v1/team/56023/image','Al Fayha':'https://img.sofascore.com/api/v1/team/168094/image','Al Hazem':'https://img.sofascore.com/api/v1/team/168086/image','Al Hilal':'https://img.sofascore.com/api/v1/team/21895/image','Al Ittihad':'https://img.sofascore.com/api/v1/team/34315/image','Al Jabalain':'https://img.sofascore.com/api/v1/team/213003/image','Al Jazira Club':'https://img.sofascore.com/api/v1/team/8090/image','Al Khaleej':'https://img.sofascore.com/api/v1/team/167228/image','Al Kholood':'https://img.sofascore.com/api/v1/team/269199/image','Al Nasr (UAE)':'https://img.sofascore.com/api/v1/team/46332/image','Al Nassr':'https://img.sofascore.com/api/v1/team/23400/image','Al Orubah':'https://img.sofascore.com/api/v1/team/114259/image','Al Qadsiah':'https://img.sofascore.com/api/v1/team/56027/image','Al Riffa':'https://img.sofascore.com/api/v1/team/40659/image','Al Riyadh':'https://img.sofascore.com/api/v1/team/168088/image','Al Sadd':'https://img.sofascore.com/api/v1/team/39733/image','Al Shabab':'https://img.sofascore.com/api/v1/team/34313/image','Al Shabab (Oman)':'https://img.sofascore.com/api/v1/team/57449/image','Al Taawoun':'https://img.sofascore.com/api/v1/team/56021/image','Al Ula':'https://img.sofascore.com/api/v1/team/853576/image','Al Wahda FC':'https://img.sofascore.com/api/v1/team/264115/image','Al Wasl':'https://img.sofascore.com/api/v1/team/47674/image','Al Wehda':'https://img.sofascore.com/api/v1/team/32994/image','Al Zawraa':'https://img.sofascore.com/api/v1/team/35888/image','Al-Faisaly SC':'https://img.sofascore.com/api/v1/team/47482/image','Al-Gharafa':'https://img.sofascore.com/api/v1/team/34312/image','Al-Hussein SC':'https://img.sofascore.com/api/v1/team/530546/image','Al-Khaldiya SC':'https://img.sofascore.com/api/v1/team/371631/image','Al-Muharraq SC':'https://img.sofascore.com/api/v1/team/45474/image','Al-Nahda Club':'https://img.sofascore.com/api/v1/team/40648/image','Al-Quwa Al-Jawiya':'https://img.sofascore.com/api/v1/team/213877/image','Al-Rayyan SC':'https://img.sofascore.com/api/v1/team/40660/image','Al-Seeb Club':'https://img.sofascore.com/api/v1/team/71044/image','Al-Shamal':'https://img.sofascore.com/api/v1/team/247015/image','Al-Shorta SC':'https://img.sofascore.com/api/v1/team/61532/image','Arkadag FK':'https://img.sofascore.com/api/v1/team/469420/image','BG Pathum United':'https://img.sofascore.com/api/v1/team/35607/image','Beijing Guoan':'https://img.sofascore.com/api/v1/team/3376/image','Buriram United':'https://img.sofascore.com/api/v1/team/34218/image','Cong An Ha Noi':'https://img.sofascore.com/api/v1/team/193616/image','Daejeon Hana Citizen FC':'https://img.sofascore.com/api/v1/team/7645/image','East Bengal FC':'https://img.sofascore.com/api/v1/team/40655/image','Erbil':'https://img.sofascore.com/api/v1/team/35889/image','Esteghlal FC':'https://img.sofascore.com/api/v1/team/34316/image','FC Nasaf':'https://img.sofascore.com/api/v1/team/497449/image','FC Seoul':'https://img.sofascore.com/api/v1/team/7646/image','Gamba Osaka':'https://img.sofascore.com/api/v1/team/3138/image','Gangwon FC':'https://img.sofascore.com/api/v1/team/34220/image','Gol Gohar Sirjan FC':'https://img.sofascore.com/api/v1/team/275525/image','Jeonbuk Hyundai Motors':'https://img.sofascore.com/api/v1/team/6908/image','Johor Darul Ta\'zim':'https://img.sofascore.com/api/v1/team/3327/image','Kashima Antlers':'https://img.sofascore.com/api/v1/team/3134/image','Kashiwa Reysol':'https://img.sofascore.com/api/v1/team/3140/image','Kazma':'https://img.sofascore.com/api/v1/team/40654/image','Kitchee SC':'https://img.sofascore.com/api/v1/team/42199/image','Kuching City':'https://img.sofascore.com/api/v1/team/338334/image','Kuwait SC':'https://img.sofascore.com/api/v1/team/32525/image','Kyoto Sanga':'https://img.sofascore.com/api/v1/team/3149/image','Lion City Sailors FC':'https://img.sofascore.com/api/v1/team/551618/image','Machida Zelvia':'https://img.sofascore.com/api/v1/team/44409/image','Melbourne Victory':'https://img.sofascore.com/api/v1/team/5970/image','Neftchi Fergana':'https://img.sofascore.com/api/v1/team/36256/image','Neom':'https://img.sofascore.com/api/v1/team/530631/image','Neom SC':'https://img.sofascore.com/api/v1/team/530631/image','Newcastle Jets':'https://img.sofascore.com/api/v1/team/2934/image','PKR Svay Rieng':'https://img.sofascore.com/api/v1/team/153474/image','Pakhtakor':'https://img.sofascore.com/api/v1/team/34310/image','Persib Bandung':'https://img.sofascore.com/api/v1/team/64289/image','Phnom Penh Crown FC':'https://img.sofascore.com/api/v1/team/35605/image','Pohang Steelers':'https://img.sofascore.com/api/v1/team/7650/image','Port FC':'https://img.sofascore.com/api/v1/team/40661/image','Qatar SC':'https://img.sofascore.com/api/v1/team/25914/image','Ratchaburi FC':'https://img.sofascore.com/api/v1/team/85743/image','Shaab Hadramaut':'https://img.sofascore.com/api/v1/team/1260168/image','Shabab Al Ahli':'https://img.sofascore.com/api/v1/team/264111/image','Shanghai Port FC':'https://img.sofascore.com/api/v1/team/41537/image','Shanghai Shenhua FC':'https://img.sofascore.com/api/v1/team/3373/image','Tai Po FC':'https://img.sofascore.com/api/v1/team/40662/image','Tampines Rovers FC':'https://img.sofascore.com/api/v1/team/3043/image','The Cong-Viettel FC':'https://img.sofascore.com/api/v1/team/231270/image','Tractor':'https://img.sofascore.com/api/v1/team/53715/image','Vissel Kobe':'https://img.sofascore.com/api/v1/team/3146/image'};
+const logoFor=n=>TEAM_LOGOS[n]||null;
 const normTeam = n => (n||'').toLowerCase().replace(/[^a-z]/g,'');
 
 function espnMatch(comp, ev){
@@ -97,7 +106,7 @@ function espnMatch(comp, ev){
     round_label: comp.key==='league' && week ? `الجولة ${week}` : (note || ev.season?.slug || 'المباريات'),
     round_sort: week || 0,
     home_team: home.team?.displayName || '؟', away_team: away.team?.displayName || '؟',
-    home_logo: home.team?.logo || null, away_logo: away.team?.logo || null,
+    home_logo: logoFor(home.team?.displayName) || home.team?.logo || null, away_logo: logoFor(away.team?.displayName) || away.team?.logo || null,
     home_saudi: isSaudi(home.team?.displayName), away_saudi: isSaudi(away.team?.displayName),
     group_label: null, kickoff: ev.date, status,
     home_score: status==='scheduled' ? null : Number(home.score ?? 0),
@@ -267,7 +276,7 @@ async function liveSync(report){
   const apply=(m,u)=>{ if(!u) return;
     if(m.status===u.status&&m.home_score===u.home_score&&m.away_score===u.away_score
        &&(m.minute||null)===(u.minute||null)) { updates.set(m.id,null); return; }
-    updates.set(m.id,{...m,...u,updated_at:new Date().toISOString()}); };
+    updates.set(m.id,{...m,...u,home_logo:logoFor(m.home_team)||m.home_logo||null,away_logo:logoFor(m.away_team)||m.away_logo||null,updated_at:new Date().toISOString()}); };
   const errors=[];
   // ESPN: الدوري وآسيا النخبة وآسيا 2 — scoreboard أيام النافذة فقط
   const espnComps=COMPS.filter(c=>candidates.some(m=>m.competition===c.key));
@@ -362,7 +371,7 @@ export default async function handler(req, res){
             const stat=n=>Number(e.stats?.find(x=>x.name===n)?.value ?? 0);
             srows.push({ competition:comp.key, group_label:child.name||'',
               position:stat('rank')||srows.length+1, team:e.team?.displayName||'؟',
-              logo:e.team?.logos?.[0]?.href||null, is_saudi:isSaudi(e.team?.displayName),
+              logo:logoFor(e.team?.displayName)||e.team?.logos?.[0]?.href||null, is_saudi:isSaudi(e.team?.displayName),
               played:stat('gamesPlayed'), won:stat('wins'), drawn:stat('ties'), lost:stat('losses'),
               gf:stat('pointsFor'), ga:stat('pointsAgainst'), points:stat('points'),
               updated_at:new Date().toISOString() });
@@ -383,7 +392,7 @@ export default async function handler(req, res){
         id:`tsdb:${comp.id}:${ev.idEvent}`, competition:comp.key,
         round_label: ev.intRound ? `الدور ${ev.intRound}` : 'المباريات', round_sort:Number(ev.intRound||0),
         home_team:ev.strHomeTeam, away_team:ev.strAwayTeam,
-        home_logo:ev.strHomeTeamBadge||null, away_logo:ev.strAwayTeamBadge||null,
+        home_logo:logoFor(ev.strHomeTeam)||ev.strHomeTeamBadge||null, away_logo:logoFor(ev.strAwayTeam)||ev.strAwayTeamBadge||null,
         home_saudi:true, away_saudi:true, group_label:null,
         kickoff: ev.strTimestamp || `${ev.dateEvent}T${ev.strTime||'00:00:00'}Z`,
         status: ev.intHomeScore!=null ? 'finished':'scheduled',
@@ -406,12 +415,12 @@ export default async function handler(req, res){
     // كتابة البذرة كل مزامنة دون مسح مباراة بدأت أو انتهت:
     // تُتخطى أي مباراة حالتها الحالية live/finished فلا تعود scheduled ولا تُصفّر نتيجتها.
     const seedRows = SEEDS.filter(x=>!started.has(x.id)).map(x=>({...x,
-      home_logo: logoMap[normTeam(x.home_team)] || null,
-      away_logo: logoMap[normTeam(x.away_team)] || null,
+      home_logo: logoFor(x.home_team) || logoMap[normTeam(x.home_team)] || null,
+      away_logo: logoFor(x.away_team) || logoMap[normTeam(x.away_team)] || null,
       updated_at: new Date().toISOString() }));
     if(seedRows.length) await supa('matches','POST',seedRows);
     report.seeds = seedRows.length; report.seeds_preserved = started.size;
-    const gulfRows=GULF_STANDINGS.map(r=>({...r,logo:logoMap[normTeam(r.team)]||null,updated_at:new Date().toISOString()}));
+    const gulfRows=GULF_STANDINGS.map(r=>({...r,logo:logoFor(r.team)||logoMap[normTeam(r.team)]||null,updated_at:new Date().toISOString()}));
     await supa('standings','POST',gulfRows);
     report.gulf_standings=gulfRows.length;
     // تحديث حي أخير حتى لا تمسح المزامنة الكاملة نتيجة/دقيقة مباراة جارية
