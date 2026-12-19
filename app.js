@@ -60,6 +60,19 @@ function dayKey(iso){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riya
 function dayLabel(iso){ const k=dayKey(iso), t=dayKey(new Date().toISOString()), tm=dayKey(new Date(Date.now()+86400e3).toISOString());
   const d=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long'}).format(new Date(iso));
   return (k===t?'اليوم · ':k===tm?'غدًا · ':'')+d; }
+// آسيا النخبة وآسيا 2: لو وصلت مباريات المرحلة من القاعدة بتسمية واحدة
+// (league-stage/group-stage) قبل أن تحدّثها المزامنة، نقسّمها هنا جولات
+// زمنية بنفس منطق api/sync.js (assignAsiaRounds): فاصل أكثر من 5 أيام =
+// جولة جديدة مرقّمة من أول الموسم، فلا تفتح توقعات فبراير من سبتمبر.
+function normalizeAsiaRounds(){
+  for(const compKey of ['acl_elite','acl2']){
+    let round=0, prev=null;
+    matches.filter(m=>m.competition===compKey&&visibleMatch(m)&&/(league|group)[- ]stage$/i.test(m.round_label||''))
+      .sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff))
+      .forEach(m=>{ if(prev===null||+new Date(m.kickoff)-prev>5*86400e3) round++;
+        prev=+new Date(m.kickoff); m.round_sort=round; m.round_label=`الجولة ${round}`; });
+  }
+}
 function opensAt(m){ const same=matches.filter(x=>visibleMatch(x)&&x.competition===m.competition&&x.round_label===m.round_label);
   return Math.min(...same.map(x=>+new Date(x.kickoff))) - 86400e3; }
 function predState(m){ const now=Date.now();
@@ -138,7 +151,7 @@ async function loadData(){
       sb.from('matches').select('*').order('kickoff').limit(2000),
       sb.from('standings').select('*').order('position'),
       sb.from('predictions').select('*').eq('user_id',user.id)]);
-    matches=m.data||[]; standings=s.data||[];
+    matches=m.data||[]; normalizeAsiaRounds(); standings=s.data||[];
     myPreds=Object.fromEntries((p.data||[]).map(x=>[x.match_id,x]));
     $('#syncInfo').textContent='تم التحديث '+new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date());
   }
@@ -234,7 +247,7 @@ function matchCard(m){
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
       <span class="dash">-</span>
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
-    below=`<p class="when">🔒 التوقعات تفتح قبل الجولة بيوم (${fmtDate(new Date(opensAt(m)).toISOString())})</p>`;
+    below=`<p class="when">🔒 التوقعات تفتح قبل الجولة بيوم: ${fmtDate(new Date(opensAt(m)).toISOString())} بتوقيت الرياض</p>`;
   }else{
     center=`<div class="score">${m.home_score??0} - ${m.away_score??0}${live}</div>`;
     below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:''}${m.status==='finished'?' • انتهت':''}</p>`;
