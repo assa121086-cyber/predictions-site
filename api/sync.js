@@ -8,7 +8,11 @@
 //  - TheSportsDB (مفتاح مجاني 123): كأس الملك 5649 والسوبر 5650 معروفان عنده،
 //    لكن مباريات الموسم الحالي رجعت فارغة بالمجاني وقت الفحص؛ تُجلب متى توفرت،
 //    وبدون دقيقة مباشرة (النتيجة النهائية فقط متى نشرها).
-//  - كأس الخليج: لا مصدر مجاني مباشر مؤكد وُجد؛ لا تُخترع مبارياته أو نتائجه.
+//  - السوبر وكأس الملك وكأس الخليج: بذرة مباريات مؤكدة أدناه (SEEDS) تُكتب كل
+//    مزامنة، ونتائج TheSportsDB متى توفرت تُدمج عليها بنفس المعرف دون تكرار.
+//    موعدا الخليج (الجولة 6): نيوم × الشباب العماني 2027-02-16 19:30 UTC
+//    والاتفاق × أربيل 2027-02-17 18:30 UTC، باتفاق مصادر الجداول
+//    (footybite.live وpinthedate.com وshutli.com) في 2026-12-19.
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 const ESPN_STANDINGS = 'https://site.api.espn.com/apis/v2/sports/soccer';
 const SAUDI = ['Al Hilal','Al Nassr','Al Ittihad','Al Ahli','Al Qadsiah','Al Taawoun','Al Ettifaq','Neom','Al Shabab','Al Khaleej','Al Fayha','Al Fateh','Al Riyadh','Al Hazem','Al Kholood','Abha','Al Diriyah','Al Faisaly'];
@@ -20,6 +24,32 @@ const COMPS = [
   { key:'acl2',      espn:'afc.cup',       filter:m => /taawoun/i.test(m.home+' '+m.away) },
 ];
 const TSDB = [ { key:'king', id:'5649' }, { key:'super', id:'5650' } ];
+
+
+// بذرة مؤكدة: الأوقات بتوقيت الرياض (+03:00). النهائي لا يُضاف قبل معرفة طرفيه.
+const seed = (id, competition, round_label, round_sort, home, away, kickoffRiyadh) => ({
+  id, competition, round_label, round_sort,
+  home_team: home, away_team: away, home_logo: null, away_logo: null,
+  home_saudi: isSaudi(home), away_saudi: isSaudi(away), group_label: null,
+  kickoff: new Date(kickoffRiyadh).toISOString(), status: 'scheduled',
+  home_score: null, away_score: null, minute: null,
+  updated_at: new Date().toISOString(),
+});
+const SEEDS = [
+  seed('seed:super:sf1','super','نصف النهائي',1,'Al Qadsiah','Al Ahli','2026-12-19T19:00:00+03:00'),
+  seed('seed:super:sf2','super','نصف النهائي',1,'Al Nassr','Al Kholood','2026-12-20T19:00:00+03:00'),
+  seed('seed:king:r16:1','king','دور الـ16',16,'Al Orubah','Al Akhdoud','2027-01-11T16:50:00+03:00'),
+  seed('seed:king:r16:2','king','دور الـ16',16,'Al Jabalain','Al Ittihad','2027-01-11T16:50:00+03:00'),
+  seed('seed:king:r16:3','king','دور الـ16',16,'Al Riyadh','Al Fayha','2027-01-11T20:00:00+03:00'),
+  seed('seed:king:r16:4','king','دور الـ16',16,'Al Hilal','Al Hazem','2027-01-11T20:00:00+03:00'),
+  seed('seed:king:r16:5','king','دور الـ16',16,'Al Taawoun','Al Wehda','2027-01-12T16:50:00+03:00'),
+  seed('seed:king:r16:6','king','دور الـ16',16,'Al Ahli','Al Ula','2027-01-12T17:05:00+03:00'),
+  seed('seed:king:r16:7','king','دور الـ16',16,'Al Nassr','Al Kholood','2027-01-12T20:00:00+03:00'),
+  seed('seed:king:r16:8','king','دور الـ16',16,'Al Qadsiah','Neom','2027-01-12T20:00:00+03:00'),
+  seed('seed:gulf:r6:neom','gulf','الجولة 6',6,'Neom','Al Shabab (Oman)','2027-02-16T22:30:00+03:00'),
+  seed('seed:gulf:r6:ettifaq','gulf','الجولة 6',6,'Al Ettifaq','Erbil','2027-02-17T21:30:00+03:00'),
+];
+const normTeam = n => (n||'').toLowerCase().replace(/[^a-z]/g,'');
 
 function espnMatch(comp, ev){
   const c = ev.competitions?.[0] || {};
@@ -67,10 +97,17 @@ async function supa(path, method, body){
     body: JSON.stringify(body) });
   if(!r.ok) throw new Error('supabase '+r.status+' '+(await r.text()).slice(0,200));
 }
+async function supaGet(path){
+  const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${path}`, {
+    headers:{ apikey:process.env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization:`Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` } });
+  if(!r.ok) throw new Error('supabase '+r.status+' '+(await r.text()).slice(0,200));
+  return r.json();
+}
 export default async function handler(req, res){
   if(!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY)
     return res.status(500).json({ error:'متغيرات SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY غير مضبوطة بالخادم' });
-  const report = {};
+  const report = {}; const logoMap = {};
   try{
     for(const comp of COMPS){
       let rows=[];
@@ -87,6 +124,8 @@ export default async function handler(req, res){
         rows.forEach((m,i)=>{ m.round_sort=Math.floor(i/9)+1; m.round_label=`الجولة ${m.round_sort}`; });
       }
       rows = rows.map(({_home,_away,...m})=>m);
+      for(const m of rows){ if(m.home_logo) logoMap[normTeam(m.home_team)]=m.home_logo;
+        if(m.away_logo) logoMap[normTeam(m.away_team)]=m.away_logo; }
       for(let i=0;i<rows.length;i+=200) await supa('matches','POST',rows.slice(i,i+200));
       report[comp.key]=rows.length;
       // الترتيب
@@ -108,6 +147,9 @@ export default async function handler(req, res){
         report[comp.key+'_standings']=srows.length;
       }catch(e){ report[comp.key+'_standings_error']=String(e.message||e); }
     }
+    // حالة المباريات المبذورة الحالية: ما بدأ أو انتهى لا يُعاد إلى scheduled أبدًا
+    const existing = await supaGet(`matches?select=id,status&id=in.(${SEEDS.map(x=>'"'+x.id+'"').join(',')})`);
+    const started = new Set(existing.filter(x=>x.status==='live'||x.status==='finished').map(x=>x.id));
     for(const comp of TSDB){
       const season = (()=>{const n=new Date();const y=n.getUTCMonth()>=6?n.getUTCFullYear():n.getUTCFullYear()-1;return `${y}-${y+1}`;})();
       const d = await fetchJson(`https://www.thesportsdb.com/api/v1/json/123/eventsseason.php?id=${comp.id}&s=${season}`);
@@ -122,10 +164,27 @@ export default async function handler(req, res){
         home_score: ev.intHomeScore!=null?Number(ev.intHomeScore):null,
         away_score: ev.intAwayScore!=null?Number(ev.intAwayScore):null,
         minute:null, updated_at:new Date().toISOString() }));
-      if(rows.length) await supa('matches','POST',rows);
-      report[comp.key]=rows.length;
+      // دمج نتيجة المصدر على البذرة نفسها إن طابقت مباراة مبذورة، منعًا للتكرار
+      for(const r of rows){
+        const sd = SEEDS.find(x=>x.competition===comp.key
+          && normTeam(x.home_team)===normTeam(r.home_team)
+          && normTeam(x.away_team)===normTeam(r.away_team)
+          && Math.abs(+new Date(x.kickoff)-+new Date(r.kickoff)) < 3*86400e3);
+        if(sd) Object.assign(r,{id:sd.id,round_label:sd.round_label,round_sort:sd.round_sort,
+          home_team:sd.home_team,away_team:sd.away_team,kickoff:sd.kickoff});
+      }
+      const safe = rows.filter(r=>!(started.has(r.id)&&r.status==='scheduled'));
+      if(safe.length) await supa('matches','POST',safe);
+      report[comp.key]=safe.length;
     }
-    report.gulf='لا مصدر مجاني مباشر مؤكد — لم تُجلب مباريات';
+    // كتابة البذرة كل مزامنة دون مسح مباراة بدأت أو انتهت:
+    // تُتخطى أي مباراة حالتها الحالية live/finished فلا تعود scheduled ولا تُصفّر نتيجتها.
+    const seedRows = SEEDS.filter(x=>!started.has(x.id)).map(x=>({...x,
+      home_logo: logoMap[normTeam(x.home_team)] || null,
+      away_logo: logoMap[normTeam(x.away_team)] || null,
+      updated_at: new Date().toISOString() }));
+    if(seedRows.length) await supa('matches','POST',seedRows);
+    report.seeds = seedRows.length; report.seeds_preserved = started.size;
     res.status(200).json({ ok:true, report, at:new Date().toISOString() });
   }catch(e){ res.status(502).json({ ok:false, error:String(e.message||e), report }); }
 }
