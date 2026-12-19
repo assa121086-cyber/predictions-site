@@ -1,6 +1,6 @@
 const COMPS = {all:'الكل',league:'الدوري',super:'السوبر',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'الخليج'};
 const COMP_FULL = {league:'دوري روشن',super:'السوبر',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'كأس الخليج'};
-const TEAM_AR = {'Al Hilal':'الهلال','Al Nassr':'النصر','Al Ittihad':'الاتحاد','Al Ahli':'الأهلي','Al Qadsiah':'القادسية','Al Taawoun':'التعاون','Al Ettifaq':'الاتفاق','Neom':'نيوم','NEOM':'نيوم','Al Shabab':'الشباب','Al Khaleej':'الخليج','Al Fayha':'الفيحاء','Al Fateh':'الفتح','Al Riyadh':'الرياض','Al Hazem':'الحزم','Al Kholood':'الخلود','Abha':'أبها','Al Diriyah':'الدرعية','Al Faisaly':'الفيصلي','Al Orubah':'العروبة','Al Orobah':'العروبة','Al Akhdoud':'الأخدود','Al Jabalain':'الجبلين','Al Wehda':'الوحدة','Al Ula':'العلا','Erbil':'أربيل','Al Shabab (Oman)':'الشباب العماني'};
+const TEAM_AR = {'Al Hilal':'الهلال','Al Nassr':'النصر','Al Ittihad':'الاتحاد','Al Ahli':'الأهلي','Al Qadsiah':'القادسية','Al Taawoun':'التعاون','Al Ettifaq':'الاتفاق','Neom':'نيوم','NEOM':'نيوم','Al Shabab':'الشباب','Al Khaleej':'الخليج','Al Fayha':'الفيحاء','Al Fateh':'الفتح','Al Riyadh':'الرياض','Al Hazem':'الحزم','Al Kholood':'الخلود','Abha':'أبها','Al Diriyah':'الدرعية','Al Faisaly':'الفيصلي','Al Orubah':'العروبة','Al Orobah':'العروبة','Al Akhdoud':'الأخدود','Al Jabalain':'الجبلين','Al Wehda':'الوحدة','Al Ula':'العلا','Erbil':'أربيل','Al Shabab (Oman)':'الشباب العماني','Al Duhail':'الدحيل','Shaab Hadramaut':'الشعب حضرموت','Al Nasr (UAE)':'النصر الإماراتي','Al Riffa':'الرفاع','Qatar SC':'قطر','Al Zawraa':'الزوراء','Ajman':'عجمان','Kazma':'كاظمة'};
 const teamName = n => TEAM_AR[n] || n;
 const $ = s => document.querySelector(s);
 const cfg = window.SITE_CONFIG || {};
@@ -152,9 +152,11 @@ function renderMatches(){
            .sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
   if(!list.length){ $('#matches').innerHTML='<p class="empty">'+(matchTab==='results'?'ما فيه نتائج من اليوم وبعده بعد.':'ما فيه مباريات قادمة من اليوم وبعده لهذي البطولة.')+
    +'</p>'; return; }
-  const days={}; list.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
-  $('#matches').innerHTML=Object.values(days)
-    .map(ms=>`<h3 class="day">${dayLabel(ms[0].kickoff)}</h3>`+ms.map(matchCard).join('')).join('');
+  // كل جولة/دور لحاله: عنوان البطولة والجولة وتحته مبارياتها فقط، مرتبة زمنيًا
+  const rounds={}; list.forEach(m=>{const k=m.competition+'|'+(m.round_label||'');(rounds[k]=rounds[k]||[]).push(m)});
+  $('#matches').innerHTML=Object.values(rounds)
+    .sort((a,b)=>+new Date(a[0].kickoff)-+new Date(b[0].kickoff))
+    .map(ms=>`<h3 class="day">${esc(COMP_FULL[ms[0].competition]||ms[0].competition)}${ms[0].round_label?' · '+esc(ms[0].round_label):''}</h3>`+ms.map(matchCard).join('')).join('');
   document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>savePred(b.dataset.save));
   document.querySelectorAll('[data-joker]').forEach(b=>b.onclick=()=>{
     b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'; });
@@ -217,18 +219,17 @@ async function savePred(id){
 function renderStandings(){
   const rows=standings.filter(s=>s.competition===standComp);
   if(['super','king'].includes(standComp)){
-    const ms=matches.filter(m=>m.competition===standComp&&fromToday(m));
-    $('#standings').innerHTML=ms.length?ms.map(m=>`<div class="match"><div class="when">${esc(m.round_label)}</div>
+    const ms=matches.filter(m=>m.competition===standComp&&fromToday(m)).sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
+    $('#standings').innerHTML=ms.length?ms.map((m,i)=>`${i===0||ms[i-1].round_label!==m.round_label?`<h3 class="round">${esc(COMP_FULL[standComp])} · ${esc(m.round_label||'')}</h3>`:''}<div class="match"><div class="when">${esc(m.round_label)}</div>
       <div class="teams"><div class="team">${esc(teamName(m.home_team))}</div>
       <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">🔴 ${esc(m.minute||'')}</div>`:''}</div>
       <div class="team">${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
       :'<p class="empty">مسار البطولة يظهر أول ما تنشر مبارياتها من المصدر.</p>';
     return;
   }
-  if(!rows.length){ $('#standings').innerHTML='<p class="empty">الترتيب ما وصل من المصدر بعد.'+
-    (standComp==='gulf'?' كأس الخليج ما له مصدر مجاني مؤكد للترتيب.':'')+'</p>'; return; }
+  if(!rows.length){ $('#standings').innerHTML='<p class="empty">الترتيب ما وصل من المصدر بعد.</p>'; return; }
   const groups={}; rows.forEach(r=>{(groups[r.group_label||'الترتيب']=groups[r.group_label||'الترتيب']||[]).push(r)});
-  $('#standings').innerHTML=Object.entries(groups).map(([g,rs])=>`<h3 class="round">${esc(g)}</h3>
+  $('#standings').innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([g,rs])=>`<h3 class="round">${esc(g)}</h3>
     <table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
     ${rs.sort((a,b)=>a.position-b.position).map(r=>`<tr class="${r.is_saudi?'saudi':''}"><td>${r.position}</td>
       <td class="teamcell">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy">`:''}${esc(teamName(r.team))}</td>
