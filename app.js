@@ -38,7 +38,8 @@ const cfg = window.SITE_CONFIG || {};
 const demo = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
 const sb = demo ? null : window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 const ADMIN_EMAIL='assa121086@gmail.com'; // عبدالله وحده يقدر يطرد المشتركين
-const isAdmin=()=>!!user&&(user.email||'').toLowerCase()===ADMIN_EMAIL;
+let firstMemberId=null; // أول مشترك مسجل بالموقع (عبدالله) — يُعرف عند جلب المشتركين
+const isAdmin=()=>!!user&&((user.email||'').toLowerCase()===ADMIN_EMAIL||(!!firstMemberId&&user.id===firstMemberId));
 let user=null, profile=null, matches=[], standings=[], myPreds={}, comp='all', standComp='league', starMode='month', matchTab='upcoming', selRound=null, centeredRound=null;
 
 // وضع تجريبي محلي فقط قبل ربط Supabase: حسابات وتوقعات بـlocalStorage للاختبار.
@@ -391,9 +392,10 @@ document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
 $('#starMonth').value=riyadhYM(new Date().toISOString());
 $('#starMonth').onchange=renderStars;
 // المشتركون: أسماء من سجّل بالموقع وعددها فقط، دون توقعات أو بريد أحد.
-// زر «طرد» يظهر لحساب عبدالله وحده (بريده بجلسته)، ولا يظهر بجانب اسمه.
+// زر «طرد» يظهر لعبدالله وحده: إما ببريده المعروف بجلسته، أو لأنه أول
+// مشترك مسجل بالموقع (أقدم profiles.created_at)، ولا يظهر بجانب اسمه.
 // الإخفاء بالواجهة للعرض فقط: دالة remove_member بقاعدة البيانات تتحقق
-// من بريد المنادي بنفسها وترفض أي أحد غير عبدالله وترفض طرد النفس.
+// بنفسها من بريد المنادي أو كونه أقدم مشترك، وترفض غيره وترفض طرد النفس.
 async function renderMembers(){
   const box=$('#members'); if(!box) return;
   let names=[];
@@ -403,14 +405,15 @@ async function renderMembers(){
         .sort((a,b)=>a.display_name.localeCompare(b.display_name,'ar'));
     }else{
       const {data,error}=await sb.from('profiles').select('id,display_name')
-        .order('created_at',{ascending:true});
+        .order('created_at',{ascending:true}).order('id',{ascending:true});
       if(error) throw error;
       names=(data||[]).map(r=>({id:r.id,display_name:r.display_name,self:r.id===user.id}));
     }
   }catch(e){ box.innerHTML='<p class="empty">ما قدرنا نجلب أسماء المشتركين الحين.</p>'; return; }
+  firstMemberId=demo?null:(names[0]?.id||null); // أقدم مشترك = عبدالله، وبه تُعرف صلاحيته فيُعاد رسم القسم بزر الطرد
   const admin=isAdmin();
   box.innerHTML=names.length?`<table><tr><th>#</th><th>الاسم</th>${admin?'<th></th>':''}</tr>
-    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">👤 ${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${r.self?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table>`
+    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">👤 ${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${(r.self||r.id===firstMemberId)?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table>`
     :'<p class="empty">لسا ما فيه مشتركون.</p>';
   const cnt=$('#membersCount'); if(cnt) cnt.textContent=names.length;
   box.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>kickMember(b));
