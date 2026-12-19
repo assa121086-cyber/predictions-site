@@ -1,5 +1,6 @@
 :root{--bg:#04170f;--bg2:#06281c;--card:#0a2e1f;--card2:#0d3a28;--gold:#e8b93e;--gold2:#f5c542;--green:#3ddc84;--txt:#f7f5ec;--muted:#b9c9bf;--line:#1d5c3d}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07301f,var(--bg) 220px);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding-bottom:96px;min-height:100vh}
+*{box-sizing:border-box}
+[hidden]{display:none!important}body{margin:0;background:linear-gradient(180deg,#07301f,var(--bg) 220px);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding-bottom:96px;min-height:100vh}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:auto;padding:18px 16px 4px}
 header h1{margin:0;font-size:clamp(19px,5vw,27px);font-weight:800;text-align:center;flex:1}
 .home-btn{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 20px;font-size:16px}
@@ -89,3 +90,14 @@ tr.saudi{background:rgba(232,185,62,.16)}
 .auth-msg:not(:empty){background:rgba(120,30,20,.28);border:1px solid rgba(255,150,130,.45);border-radius:14px;padding:10px 14px}
 .auth-note{position:relative;color:var(--muted);font-size:14px;margin:16px 0 2px}
 @media(max-width:480px){.auth-card{margin-top:16px;padding:28px 18px 20px;border-radius:26px}}
+
+/* ترتيب الجولات مثل الصورة */
+.round-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 2px}
+.round-arrow{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:rgba(13,58,40,.7);border:1.5px solid #245c40;color:var(--green);font-size:30px;display:grid;place-items:center;padding:0}
+.round-arrow:disabled{opacity:.3;color:var(--muted)}
+.round-title{margin:0;text-align:center;font-size:clamp(28px,8vw,40px);font-weight:900;line-height:1.3}
+.round-sub{text-align:center;color:#dfe9e1;font-size:17px;line-height:1.8;margin:4px 8px 14px}
+.round-sub b{color:var(--gold2)}
+.round-pills{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:0 0 8px}
+.round-pill{background:rgba(13,58,40,.75);color:#dfe9e1;border:1.5px solid #245c40;border-radius:999px;min-width:58px;padding:11px 16px;font-size:17px}
+.round-pill.on{background:var(--green);color:#04240f;font-weight:900;border-color:var(--green)}
