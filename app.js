@@ -37,9 +37,8 @@ const $ = s => document.querySelector(s);
 const cfg = window.SITE_CONFIG || {};
 const demo = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
 const sb = demo ? null : window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-const ADMIN_EMAIL='assa121086@gmail.com'; // عبدالله وحده يقدر يطرد المشتركين
 let firstMemberId=null; // أول مشترك مسجل بالموقع (عبدالله) — يُعرف عند جلب المشتركين
-const isAdmin=()=>!!user&&((user.email||'').toLowerCase()===ADMIN_EMAIL||(!!firstMemberId&&user.id===firstMemberId));
+const isAdmin=()=>!!user&&!!firstMemberId&&user.id===firstMemberId; // عبدالله وحده: أول مشترك مسجل
 let user=null, profile=null, matches=[], standings=[], myPreds={}, comp='all', standComp='league', starMode='month', matchTab='upcoming', selRound=null, centeredRound=null;
 
 // وضع تجريبي محلي فقط قبل ربط Supabase: حسابات وتوقعات بـlocalStorage للاختبار.
