@@ -107,7 +107,8 @@ function espnMatch(comp, ev){
     _home: home.team?.displayName, _away: away.team?.displayName,
   };
 }
-async function fetchJson(url){ const r = await fetch(url); if(!r.ok) throw new Error(url+' '+r.status); return r.json(); }
+async function fetchJson(url){ const r = await fetch(url,{headers:{'User-Agent':'Mozilla/5.0','Accept':'application/json'}});
+  if(!r.ok) throw new Error(url+' '+r.status); return r.json(); }
 async function matchDays(slug){
   // ESPN يرفض نطاقات التواريخ الطويلة، لكنه ينشر تقويم أيام المباريات بالموسم.
   const d = await fetchJson(`${ESPN}/${slug}/scoreboard`);
@@ -180,10 +181,155 @@ function assignAsiaRounds(rows){
     m.round_sort=round; m.round_label=`الجولة ${round}`;
   }
 }
+// مؤجلتا الجولة 9 (الاثنين 21 ديسمبر 2026: الرياض × الهلال والاتحاد × الشباب)
+// كانتا تقعان بالترقيم الزمني كل 9 مباريات داخل «الجولة 16»، ومباراتا افتتاح
+// الجولة 16 الحقيقية (15 ديسمبر: الحزم × القادسية والأهلي × الاتفاق) داخل
+// «الجولة 15». نستثني الأربع تحديدًا بالفريقين والتاريخ، فيصير للجولة 16
+// مبارياتها التسع الحقيقية، والمؤجلتان «الجولة 9 المؤجلة» تفتح توقعاتها
+// قبل أولهما بيوم (20 ديسمبر 5:45 م) مثل قاعدة كل الجولات.
+// نفس الاستثناء مكرر في app.js (normalizeLeagueRounds) — حدّثهما معًا.
+const LEAGUE_FIXES=[
+  {home:'Al Riyadh',away:'Al Hilal',date:'2026-12-21',label:'الجولة 9 المؤجلة',sort:9},
+  {home:'Al Ittihad',away:'Al Shabab',date:'2026-12-21',label:'الجولة 9 المؤجلة',sort:9},
+  {home:'Al Hazem',away:'Al Qadsiah',date:'2026-12-15',label:'الجولة 16',sort:16},
+  {home:'Al Ahli',away:'Al Ettifaq',date:'2026-12-15',label:'الجولة 16',sort:16},
+];
+function applyLeagueFixes(rows){
+  for(const m of rows){
+    const fix=LEAGUE_FIXES.find(f=>normTeam(f.home)===normTeam(m.home_team)
+      && normTeam(f.away)===normTeam(m.away_team)
+      && String(m.kickoff).slice(0,10)===f.date);
+    if(fix){ m.round_label=fix.label; m.round_sort=fix.sort; }
+  }
+}
+
+// ---------- المزامنة الحية الخفيفة (?live=1) ----------
+// تجلب فقط مباريات نافذة اليوم الحية: ESPN للدوري وآسيا النخبة وآسيا 2
+// (scoreboard بتاريخ اليوم)، وSofascore للسوبر وكأس الملك وكأس الخليج
+// (واحتياطيًا لأي مباراة لم يحدّثها ESPN). الدقيقة دائمًا من المصدر:
+// ESPN displayClock، وSofascore من status.description و
+// time.currentPeriodStartTimestamp + time.initial. إن غابت الدقيقة من
+// المصدر تبقى null وتُعرض «مباشر» فقط — لا تُحسب من ساعة الجهاز أبدًا.
+// النتائج النهائية لا ترجع: المرشحات تستثني finished أصلًا، ولا يُكتب
+// scheduled فوق live. فشل أي مصدر يُسجَّل بالتقرير ولا يكسر الباقي.
+const SOFA='https://www.sofascore.com/api/v1';
+const SOFA_ALIAS={qadisiyah:'qadsiah',khulood:'kholood',orobah:'orubah',wahda:'wehda',ittifaq:'ettifaq'};
+function sofaNorm(n){
+  let s=normSaudiName(String(n||'').replace(/\([^)]*\)/g,' '));
+  s=s.split(' ').filter(t=>!['al','fc','sc','club','the'].includes(t))
+     .map(t=>SOFA_ALIAS[t]||t).join(' ');
+  return s;
+}
+const sofaTeamEq=(a,b)=>sofaNorm(a)===sofaNorm(b)&&sofaNorm(a)!=='';
+function sofaMinute(ev,nowSec){
+  const desc=ev.status?.description||'', t=ev.time||{};
+  if(/halftime/i.test(desc)) return 'استراحة';
+  if(/penalt/i.test(desc)){
+    const hp=ev.homeScore?.penalties, ap=ev.awayScore?.penalties;
+    return hp!=null&&ap!=null?`ركلات الترجيح ${hp}-${ap}`:'ركلات الترجيح';
+  }
+  if(!t.currentPeriodStartTimestamp) return null; // Started بلا وقت فعلي
+  const base=t.initial ?? (/2nd extra/i.test(desc)?6300:/1st extra|extra time/i.test(desc)?5400:/2nd half/i.test(desc)?2700:0);
+  const cap=/2nd extra/i.test(desc)?120:/1st extra|extra time/i.test(desc)?105:/2nd half/i.test(desc)?90:45;
+  const m=Math.max(1,Math.floor((base+Math.max(0,nowSec-t.currentPeriodStartTimestamp))/60));
+  return m>cap?`${cap}+${m-cap}`:String(m);
+}
+// يرجع تحديثًا {status,home_score,away_score,minute} أو null إن لا تغيير موثوق
+function sofaUpdate(m,ev,swapped,nowSec){
+  const type=ev.status?.type;
+  if(type!=='inprogress'&&type!=='finished') return null;
+  let hs=ev.homeScore?.current??ev.homeScore?.display, as=ev.awayScore?.current??ev.awayScore?.display;
+  if(hs==null||as==null) return null;
+  if(swapped)[hs,as]=[as,hs];
+  return { status:type==='finished'?'finished':'live',
+    home_score:Number(hs), away_score:Number(as),
+    minute:type==='finished'?null:sofaMinute(ev,nowSec) };
+}
+function sofaMatchEvent(m,events){
+  // مطابقة بالفريقين (بنفس الاتجاه أو معكوسًا) ووقت البداية ضمن 3 ساعات
+  let best=null;
+  for(const ev of events){
+    if(Math.abs(ev.startTimestamp*1000-+new Date(m.kickoff))>3*3600e3) continue;
+    const same=sofaTeamEq(m.home_team,ev.homeTeam?.name)&&sofaTeamEq(m.away_team,ev.awayTeam?.name);
+    const swapped=!same&&sofaTeamEq(m.home_team,ev.awayTeam?.name)&&sofaTeamEq(m.away_team,ev.homeTeam?.name);
+    if(same||swapped){ const diff=Math.abs(ev.startTimestamp*1000-+new Date(m.kickoff));
+      if(!best||diff<best.diff) best={ev,swapped,diff}; }
+  }
+  return best;
+}
+async function liveSync(report){
+  const now=Date.now(), nowSec=Math.floor(now/1000);
+  const from=new Date(now-5*3600e3).toISOString(), to=new Date(now+20*60e3).toISOString();
+  const candidates=await supaGet(`matches?select=*&status=neq.finished&and=(kickoff.gte.${from},kickoff.lte.${to})&order=kickoff&limit=100`);
+  report.live_candidates=candidates.length; report.live_updated=0; report.live_details=[];
+  if(!candidates.length) return;
+  const updates=new Map();
+  const apply=(m,u)=>{ if(!u) return;
+    if(m.status===u.status&&m.home_score===u.home_score&&m.away_score===u.away_score
+       &&(m.minute||null)===(u.minute||null)) { updates.set(m.id,null); return; }
+    updates.set(m.id,{...m,...u,updated_at:new Date().toISOString()}); };
+  const errors=[];
+  // ESPN: الدوري وآسيا النخبة وآسيا 2 — scoreboard أيام النافذة فقط
+  const espnComps=COMPS.filter(c=>candidates.some(m=>m.competition===c.key));
+  for(const comp of espnComps){
+    try{
+      const days=[...new Set(candidates.filter(m=>m.competition===comp.key)
+        .map(m=>String(m.kickoff).slice(0,10).replaceAll('-','')))];
+      for(const day of days){
+        const d=await fetchJson(`${ESPN}/${comp.espn}/scoreboard?dates=${day}&limit=100`);
+        for(const ev of (d.events||[])){
+          const m=candidates.find(x=>x.id===`espn:${comp.espn}:${ev.id}`);
+          if(!m) continue;
+          const r=espnMatch(comp,ev);
+          if(r.status==='scheduled') continue; // لا رجوع من live إلى scheduled
+          apply(m,{status:r.status,home_score:r.home_score,away_score:r.away_score,
+            minute:r.status==='live'?(r.minute?String(r.minute).replace(/'$/,''):null):null});
+        }
+      }
+    }catch(e){ errors.push('espn:'+comp.key+' '+String(e.message||e)); }
+  }
+  // Sofascore: السوبر والملك والخليج، واحتياطي لمن لم يحدّثه ESPN وبدأت مباراته
+  const sofaCands=candidates.filter(m=>['super','king','gulf'].includes(m.competition)
+    || (!updates.has(m.id)&&+new Date(m.kickoff)<=now));
+  if(sofaCands.length){
+    let liveEvents=[];
+    try{ liveEvents=(await fetchJson(`${SOFA}/sport/football/events/live`)).events||[]; }
+    catch(e){ errors.push('sofascore-live '+String(e.message||e)); }
+    for(const m of sofaCands){
+      const hit=sofaMatchEvent(m,liveEvents);
+      if(hit){ apply(m,sofaUpdate(m,hit.ev,hit.swapped,nowSec)); continue; }
+      // ليست بالخلاصة الحية: إن بدأ وقتها فقد تكون انتهت (الخلاصة لا تضم
+      // المنتهية) — نبحث عن الحدث نفسه ونجلب تفاصيله بنتيجته النهائية.
+      if(+new Date(m.kickoff)>now) continue;
+      try{
+        const q=encodeURIComponent(`${m.home_team} ${m.away_team}`);
+        const found=((await fetchJson(`${SOFA}/search/all?q=${q}`)).results||[])
+          .filter(r=>r.type==='event').map(r=>r.entity);
+        const hit2=sofaMatchEvent(m,found);
+        if(hit2){
+          const full=(await fetchJson(`${SOFA}/event/${hit2.ev.id}`)).event||hit2.ev;
+          apply(m,sofaUpdate(m,full,hit2.swapped,nowSec));
+        }
+      }catch(e){ errors.push('sofascore-search:'+m.id+' '+String(e.message||e)); }
+    }
+  }
+  const rows=[...updates.values()].filter(Boolean);
+  if(rows.length) await supa('matches','POST',rows);
+  report.live_updated=rows.length;
+  report.live_details=rows.map(r=>({id:r.id,status:r.status,
+    score:`${r.home_score}-${r.away_score}`,minute:r.minute}));
+  if(errors.length) report.live_errors=errors;
+}
+
 export default async function handler(req, res){
   if(!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY)
     return res.status(500).json({ error:'متغيرات SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY غير مضبوطة بالخادم' });
   const report = {}; const logoMap = {};
+  if(req.query?.live){ // مزامنة حية خفيفة فقط: نتيجة ودقيقة مباريات اليوم
+    try{ await liveSync(report);
+      return res.status(200).json({ ok:true, live:true, report, at:new Date().toISOString() });
+    }catch(e){ return res.status(502).json({ ok:false, live:true, error:String(e.message||e), report }); }
+  }
   try{
     for(const comp of COMPS){
       let rows=[];
@@ -198,6 +344,7 @@ export default async function handler(req, res){
         .sort((a,b)=>new Date(a.kickoff)-new Date(b.kickoff));
       if(comp.key==='league'){ // ESPN لا ينشر رقم الجولة: 9 مباريات بكل جولة زمنيًا
         rows.forEach((m,i)=>{ m.round_sort=Math.floor(i/9)+1; m.round_label=`الجولة ${m.round_sort}`; });
+        applyLeagueFixes(rows); // مؤجلتا الجولة 9 وافتتاح الجولة 16 الحقيقية
       }else{ // آسيا النخبة وآسيا 2: تقسيم مرحلة الدوري/المجموعات إلى جولات مرقّمة
         assignAsiaRounds(rows);
       }
@@ -267,6 +414,9 @@ export default async function handler(req, res){
     const gulfRows=GULF_STANDINGS.map(r=>({...r,logo:logoMap[normTeam(r.team)]||null,updated_at:new Date().toISOString()}));
     await supa('standings','POST',gulfRows);
     report.gulf_standings=gulfRows.length;
+    // تحديث حي أخير حتى لا تمسح المزامنة الكاملة نتيجة/دقيقة مباراة جارية
+    // (خصوصًا بذور السوبر والملك والخليج المحمية من الرجوع لـscheduled).
+    try{ await liveSync(report); }catch(e){ report.live_errors=[String(e.message||e)]; }
     res.status(200).json({ ok:true, report, at:new Date().toISOString() });
   }catch(e){ res.status(502).json({ ok:false, error:String(e.message||e), report }); }
 }
