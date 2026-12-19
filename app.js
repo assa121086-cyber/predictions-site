@@ -95,9 +95,17 @@ function normalizeLeagueRounds(){
 }
 function opensAt(m){ const same=matches.filter(x=>visibleMatch(x)&&x.competition===m.competition&&x.round_label===m.round_label);
   return Math.min(...same.map(x=>+new Date(x.kickoff))) - 86400e3; }
+// ينتهي تسجيل التوقع قبل بداية المباراة بدقيقة، في كل البطولات نفس الشيء.
+const closesAt = m => +new Date(m.kickoff) - 60e3;
 function predState(m){ const now=Date.now();
-  if(now>=+new Date(m.kickoff)||m.status!=='scheduled') return 'locked';
+  if(now>=closesAt(m)||m.status!=='scheduled') return 'locked';
   if(now<opensAt(m)) return 'notyet'; return 'open'; }
+// «بقي 6 س 53 د على الإغلاق» — محسوبًا لوقت الإغلاق (قبل البداية بدقيقة)
+function closesIn(m){ let sec=Math.max(0,Math.floor((closesAt(m)-Date.now())/1000));
+  const d=Math.floor(sec/86400); sec%=86400;
+  const h=Math.floor(sec/3600), mi=Math.floor(sec%3600/60), ss=sec%60;
+  const parts=[d?d+' يوم':'',h?h+' س':'',mi?mi+' د':'',(!d&&!h)?ss+' ث':''].filter(Boolean);
+  return '⏳ بقي '+(parts.join(' ')||'0 ث')+' على الإغلاق · يقفل التوقع قبل بداية المباراة بدقيقة'; }
 function points(p,m){ if(!p||m.status!=='finished'||m.home_score==null) return null;
   let pts = (p.home_goals===m.home_score&&p.away_goals===m.away_score)?3
     : (Math.sign(p.home_goals-p.away_goals)===Math.sign(m.home_score-m.away_score)?1:0);
@@ -124,6 +132,8 @@ $('#authBtn').onclick=async()=>{
   const email=$('#email').value.trim(), password=$('#password').value, name=$('#name').value.trim();
   $('#authMsg').textContent='';
   try{
+    const mm=matches.find(x=>x.id===id);
+    if(mm&&predState(mm)!=='open') throw new Error('أُقفل التوقع قبل بداية المباراة بدقيقة');
     if(demo){
       const d=demoDB.get();
       if(signup){ if(!name) throw new Error('اكتب اسمك'); if(d.users[email]) throw new Error('الحساب موجود، سجل دخولك');
@@ -300,13 +310,21 @@ function matchCard(m){
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="a-${m.id}" value="${p?p.away_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
     below=`<div class="predict-actions">
       <button class="joker ${p?.is_joker?'on':''}" data-joker="${m.id}">${p?.is_joker?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'}</button>
-      <button class="save-btn" data-save="${m.id}">${p?'تعديل التوقع':'احفظ التوقع'}</button></div>`;
+      <button class="save-btn" data-save="${m.id}">${p?'تعديل التوقع':'احفظ التوقع'}</button></div>
+      <p class="when">${closesIn(m)}</p>`;
   }else if(st==='notyet'){
     center=`<div class="boxes">
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
       <span class="dash">-</span>
       <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
     below=`<p class="when">🔒 التوقعات تفتح قبل الجولة بيوم: ${fmtDate(new Date(opensAt(m)).toISOString())} بتوقيت الرياض</p>`;
+  }else if(m.status==='scheduled'){
+    // أُقفل قبل البداية بدقيقة والمباراة لم تبدأ بعد: لا نتيجة مخترعة
+    center=`<div class="boxes">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled value="${p?p.home_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
+      <span class="dash">-</span>
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled value="${p?p.away_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
+    below=`<p class="when">🔒 أُقفل التوقع قبل بداية المباراة بدقيقة${p?` · توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:' · ما توقعت هذي المباراة'}</p>`;
   }else{
     center=`<div class="score">${m.home_score??0} - ${m.away_score??0}${live}</div>`;
     below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:lpts!=null?` • نقاطك الحالية: <b>${lpts}</b>`:''}${m.status==='finished'?' • انتهت':''}</p>`;
@@ -370,7 +388,28 @@ document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',x===b)); renderStars(); });
 $('#starMonth').value=riyadhYM(new Date().toISOString());
 $('#starMonth').onchange=renderStars;
+// المشتركون: أسماء من سجّل بالموقع وعددها فقط، دون توقعات أو بريد أحد.
+async function renderMembers(){
+  const box=$('#members'); if(!box) return;
+  let names=[];
+  try{
+    if(demo){
+      names=Object.values(demoDB.get().users).map(u=>({display_name:u.name,self:u.name===profile?.display_name}))
+        .sort((a,b)=>a.display_name.localeCompare(b.display_name,'ar'));
+    }else{
+      const {data,error}=await sb.from('profiles').select('id,display_name')
+        .order('created_at',{ascending:true});
+      if(error) throw error;
+      names=(data||[]).map(r=>({display_name:r.display_name,self:r.id===user.id}));
+    }
+  }catch(e){ box.innerHTML='<p class="empty">ما قدرنا نجلب أسماء المشتركين الحين.</p>'; return; }
+  box.innerHTML=names.length?`<table><tr><th>#</th><th>الاسم</th></tr>
+    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">👤 ${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td></tr>`).join('')}</table>`
+    :'<p class="empty">لسا ما فيه مشتركون.</p>';
+  const cnt=$('#membersCount'); if(cnt) cnt.textContent=names.length;
+}
 async function renderStars(){
+  renderMembers();
   let rows=[];
   if(demo){
     const d=demoDB.get();
