@@ -74,6 +74,25 @@ function normalizeAsiaRounds(){
         prev=+new Date(m.kickoff); m.round_sort=round; m.round_label=`الجولة ${round}`; });
   }
 }
+// مؤجلتا الجولة 9 (الاثنين 21 ديسمبر 2026: الرياض × الهلال والاتحاد × الشباب)
+// ومباراتا افتتاح الجولة 16 الحقيقية (15 ديسمبر) — نفس استثناء api/sync.js
+// (applyLeagueFixes) حتى تظهر التسمية الصحيحة قبل أن تحدّثها المزامنة،
+// وتفتح توقعات المؤجلتين قبل أولهما بيوم (20 ديسمبر 5:45 م).
+const LEAGUE_FIXES=[
+  {home:'Al Riyadh',away:'Al Hilal',date:'2026-12-21',label:'الجولة 9 المؤجلة',sort:9},
+  {home:'Al Ittihad',away:'Al Shabab',date:'2026-12-21',label:'الجولة 9 المؤجلة',sort:9},
+  {home:'Al Hazem',away:'Al Qadsiah',date:'2026-12-15',label:'الجولة 16',sort:16},
+  {home:'Al Ahli',away:'Al Ettifaq',date:'2026-12-15',label:'الجولة 16',sort:16},
+];
+function normalizeLeagueRounds(){
+  const norm=n=>(n||'').toLowerCase().replace(/[^a-z]/g,'');
+  for(const m of matches){
+    if(m.competition!=='league') continue;
+    const fix=LEAGUE_FIXES.find(f=>norm(f.home)===norm(m.home_team)
+      &&norm(f.away)===norm(m.away_team)&&String(m.kickoff).slice(0,10)===f.date);
+    if(fix){ m.round_label=fix.label; m.round_sort=fix.sort; }
+  }
+}
 function opensAt(m){ const same=matches.filter(x=>visibleMatch(x)&&x.competition===m.competition&&x.round_label===m.round_label);
   return Math.min(...same.map(x=>+new Date(x.kickoff))) - 86400e3; }
 function predState(m){ const now=Date.now();
@@ -83,6 +102,16 @@ function points(p,m){ if(!p||m.status!=='finished'||m.home_score==null) return n
   let pts = (p.home_goals===m.home_score&&p.away_goals===m.away_score)?3
     : (Math.sign(p.home_goals-p.away_goals)===Math.sign(m.home_score-m.away_score)?1:0);
   return p.is_joker?pts*2:pts; }
+// نقاط التوقع على النتيجة الحالية أثناء اللعب (تتغير مع كل هدف)
+function livePoints(p,m){ if(!p||m.status!=='live'||m.home_score==null) return null;
+  let pts = (p.home_goals===m.home_score&&p.away_goals===m.away_score)?3
+    : (Math.sign(p.home_goals-p.away_goals)===Math.sign(m.home_score-m.away_score)?1:0);
+  return p.is_joker?pts*2:pts; }
+// «🔴 مباشر · الدقيقة 67'» — الدقيقة من المصدر؛ إن غابت أو كانت استراحة/
+// ركلات ترجيح تُعرض كما هي دون اختراع رقم.
+function liveLabel(m){ if(m.status!=='live') return '';
+  const min=m.minute?String(m.minute).replace(/'$/,''):'';
+  return '🔴 مباشر'+(min?(/^\d/.test(min)?` · الدقيقة ${min}'`:` · ${min}`):''); }
 
 // ---------- الحسابات ----------
 let signup=false;
@@ -144,7 +173,16 @@ async function loadData(){
     const d=demoDB.get(); myPreds=d.preds[user.id]||{};
     $('#syncInfo').textContent='وضع تجريبي محلي — اربط Supabase من config.js عشان تنحفظ الحسابات والتوقعات فعليًا.';
   }else{
-    // مزامنة خفيفة: مرة كل 10 دقائق من أي زائر، والخادم يجلب من ESPN/TheSportsDB
+    // أثناء مباراة حية أو قبل بدايتها بقليل: مزامنة حية خفيفة كل 30 ثانية
+    // (نتيجة ودقيقة فعلية من المصدر) ثم إعادة تحميل البيانات تحتها، فتتحدث
+    // البطاقة دون تحديث الصفحة. أول تحميل يناديها مرة لالتقاط مباراة جارية.
+    const now=Date.now();
+    const liveSoon=!matches.length||matches.some(m=>m.status!=='finished'
+      &&+new Date(m.kickoff)<=now+15*60e3&&+new Date(m.kickoff)>=now-5*3600e3);
+    const lastLive=+localStorage.getItem('lastLiveSync')||0;
+    if(liveSoon&&now-lastLive>25e3){ localStorage.setItem('lastLiveSync',now);
+      await fetch('/api/sync?live=1').catch(()=>{}); }
+    // مزامنة كاملة: مرة كل 10 دقائق من أي زائر، والخادم يجلب من ESPN/TheSportsDB
     const last=+localStorage.getItem('lastSync')||0;
     if(Date.now()-last>600e3){ localStorage.setItem('lastSync',Date.now());
       fetch('/api/sync').catch(()=>{}); }
@@ -152,7 +190,7 @@ async function loadData(){
       sb.from('matches').select('*').order('kickoff').limit(2000),
       sb.from('standings').select('*').order('position'),
       sb.from('predictions').select('*').eq('user_id',user.id)]);
-    matches=m.data||[]; normalizeAsiaRounds(); standings=s.data||[];
+    matches=m.data||[]; normalizeAsiaRounds(); normalizeLeagueRounds(); standings=s.data||[];
     myPreds=Object.fromEntries((p.data||[]).map(x=>[x.match_id,x]));
     $('#syncInfo').textContent='تم التحديث '+new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date());
   }
@@ -213,6 +251,7 @@ function renderMatches(){
   const dateTxt=dates.length>1?dates[0]+' – '+dates[dates.length-1]:dates[0];
   const title=comp==='all'?COMP_FULL[g.comp]+' · '+g.round:g.round;
   const pill=g2=>{ const num=(g2.round.match(/\d+/)||[])[0];
+    if(/مؤجلة/.test(g2.round)) return comp==='all'?`روشن ${num} مؤجلة`:`${num} مؤجلة`;
     if(comp!=='all') return num||g2.round;
     const short=COMP_SHORT[g2.comp]||COMP_FULL[g2.comp];
     if(g2.comp==='super') return g2.round==='النهائي'?'نهائي السوبر':'السوبر';
@@ -227,7 +266,15 @@ function renderMatches(){
     <div class="round-pills">${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}</button>`).join('')}</div>`;
   const days={}; g.ms.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
   html+=Object.values(days).map(ms=>`<h3 class="day">${esc(dayLabel(ms[0].kickoff))}</h3>`+ms.map(matchCard).join('')).join('');
+  // التحديث الدوري كل 30 ثانية لا يمسح أرقام توقع كتبها المستخدم ولم يحفظها
+  const typed={};
+  document.querySelectorAll('#matches input[id^="h-"],#matches input[id^="a-"]')
+    .forEach(inp=>{ if(inp.value!=='') typed[inp.id]=inp.value; });
+  const jokersOn=new Set([...document.querySelectorAll('#matches [data-joker].on')].map(b=>b.dataset.joker));
   $('#matches').innerHTML=html;
+  for(const [id,v] of Object.entries(typed)){ const inp=document.getElementById(id); if(inp&&!inp.disabled) inp.value=v; }
+  jokersOn.forEach(id=>{ const b=document.querySelector(`#matches [data-joker="${CSS.escape(id)}"]`);
+    if(b&&!b.classList.contains('on')){ b.classList.add('on'); b.textContent='🃏 الجوكر مفعّل'; } });
   // مركّز زر الجولة المختارة في سطر الأزرار عند الفتح أو التنقل فقط، لا مع كل تحديث
   const centerKey=comp+'|'+matchTab+'|'+selRound;
   if(centeredRound!==centerKey){ centeredRound=centerKey;
@@ -242,8 +289,8 @@ function renderMatches(){
     b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'; });
 }
 function matchCard(m){
-  const p=myPreds[m.id], st=predState(m), pts=points(p,m);
-  const live=m.status==='live'?`<div class="live">🔴 مباشر ${esc(m.minute||'')}</div>`:'';
+  const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
+  const live=m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:'';
   const logo=(url,name)=>url?`<img src="${esc(url)}" alt="" loading="lazy">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;
   let center='', below='';
   if(st==='open'){
@@ -262,7 +309,7 @@ function matchCard(m){
     below=`<p class="when">🔒 التوقعات تفتح قبل الجولة بيوم: ${fmtDate(new Date(opensAt(m)).toISOString())} بتوقيت الرياض</p>`;
   }else{
     center=`<div class="score">${m.home_score??0} - ${m.away_score??0}${live}</div>`;
-    below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:''}${m.status==='finished'?' • انتهت':''}</p>`;
+    below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:lpts!=null?` • نقاطك الحالية: <b>${lpts}</b>`:''}${m.status==='finished'?' • انتهت':''}</p>`;
   }
   return `<div class="match">
     <div class="match-top"><span class="match-when">${fmtDate(m.kickoff)}</span>
@@ -302,7 +349,7 @@ function renderStandings(){
     const ms=matches.filter(m=>m.competition===standComp&&fromToday(m)).sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
     $('#standings').innerHTML=ms.length?ms.map((m,i)=>`${i===0||ms[i-1].round_label!==m.round_label?`<h3 class="round">${esc(COMP_FULL[standComp])} · ${esc(roundName(m.round_label))}</h3>`:''}<div class="match"><div class="when">${esc(roundName(m.round_label))}</div>
       <div class="teams"><div class="team">${esc(teamName(m.home_team))}</div>
-      <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">🔴 ${esc(m.minute||'')}</div>`:''}</div>
+      <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:''}</div>
       <div class="team">${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
       :'<p class="empty">مسار البطولة يظهر أول ما تنشر مبارياتها من المصدر.</p>';
     return;
