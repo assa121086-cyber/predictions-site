@@ -561,10 +561,10 @@ function renderMatches(){
   const ym=riyadhYM(new Date().toISOString());
   const jokerUsed=Object.entries(myPreds).some(([mid,p])=>p.is_joker&&riyadhYM(matches.find(x=>x.id===mid)?.kickoff||0)===ym);
   $('#jokerBanner').innerHTML=jokerUsed?`🃏 جوكر ${monthName} مستخدم هذا الشهر`:`🃏 جوكر ${monthName} متاح – فعّله على مباراة وحدة لمضاعفة نقاطك`;
-  let list=matches.filter(m=>visibleMatch(m)&&fromToday(m)&&(comp==='all'||m.competition===comp));
+  let list=matches.filter(m=>visibleMatch(m)&&(matchTab==='results'||fromToday(m))&&(comp==='all'||m.competition===comp)); // النتائج تشمل الجولات السابقة كلها
   list=list.filter(m=>matchTab==='results'?m.status==='finished':m.status!=='finished')
            .sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
-  if(!list.length){ $('#matches').innerHTML='<p class="empty">'+(matchTab==='results'?'ما فيه نتائج من اليوم وبعده بعد.':'ما فيه مباريات قادمة من اليوم وبعده لهذي البطولة.')+
+  if(!list.length){ $('#matches').innerHTML='<p class="empty">'+(matchTab==='results'?'ما فيه نتائج بعد.':'ما فيه مباريات قادمة من اليوم وبعده لهذي البطولة.')+
    +'</p>'; return; }
   // ترتيب الجولات نفس الصورة: جولة واحدة كل مرة، أسهم وحبوب أرقام، ومبارياتها مجمعة باليوم
   const groups=[]; const byKey={};
@@ -576,7 +576,7 @@ function renderMatches(){
       byKey[m.competition+'|'+rn]=g; groups.push(g); }
     g.ms.push(m); });
   groups.sort((a,b)=>+new Date(a.ms[0].kickoff)-+new Date(b.ms[0].kickoff));
-  let idx=groups.findIndex(g=>g.key===selRound); if(idx<0) idx=0;
+  let idx=groups.findIndex(g=>g.key===selRound); if(idx<0) idx=matchTab==='results'?groups.length-1:0; // النتائج تفتح على آخر جولة منتهية
   const g=groups[idx]; selRound=g.key;
   const noPred=g.ms.filter(m=>!myPreds[m.id]&&m.status!=='finished').length;
   const dates=[...new Set(g.ms.map(m=>dayLabel(m.kickoff)))];
@@ -686,7 +686,7 @@ async function savePred(id){
 function renderStandings(){
   const rows=standings.filter(s=>s.competition===standComp);
   if(['super','king'].includes(standComp)){
-    const ms=matches.filter(m=>m.competition===standComp&&fromToday(m)).sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
+    const ms=matches.filter(m=>m.competition===standComp).sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
     $('#standings').innerHTML=ms.length?ms.map((m,i)=>`${i===0||ms[i-1].round_label!==m.round_label?`<h3 class="round">${esc(COMP_FULL[standComp])} · ${esc(roundName(m.round_label))}</h3>`:''}<div class="match"><div class="when">${esc(roundName(m.round_label))}</div>
       <div class="teams"><div class="team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.home_team))}</div>
       <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:''}</div>
