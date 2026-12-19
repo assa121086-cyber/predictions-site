@@ -1,6 +1,6 @@
 const COMPS = {all:'الكل',league:'الدوري',super:'السوبر',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'الخليج'};
 const COMP_FULL = {league:'دوري روشن',super:'السوبر',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'كأس الخليج'};
-const TEAM_AR = {'Al Hilal':'الهلال','Al Nassr':'النصر','Al Ittihad':'الاتحاد','Al Ahli':'الأهلي','Al Qadsiah':'القادسية','Al Taawoun':'التعاون','Al Ettifaq':'الاتفاق','Neom':'نيوم','NEOM':'نيوم','Al Shabab':'الشباب','Al Khaleej':'الخليج','Al Fayha':'الفيحاء','Al Fateh':'الفتح','Al Riyadh':'الرياض','Al Hazem':'الحزم','Al Kholood':'الخلود','Abha':'أبها','Al Diriyah':'الدرعية','Al Faisaly':'الفيصلي'};
+const TEAM_AR = {'Al Hilal':'الهلال','Al Nassr':'النصر','Al Ittihad':'الاتحاد','Al Ahli':'الأهلي','Al Qadsiah':'القادسية','Al Taawoun':'التعاون','Al Ettifaq':'الاتفاق','Neom':'نيوم','NEOM':'نيوم','Al Shabab':'الشباب','Al Khaleej':'الخليج','Al Fayha':'الفيحاء','Al Fateh':'الفتح','Al Riyadh':'الرياض','Al Hazem':'الحزم','Al Kholood':'الخلود','Abha':'أبها','Al Diriyah':'الدرعية','Al Faisaly':'الفيصلي','Al Orubah':'العروبة','Al Orobah':'العروبة','Al Akhdoud':'الأخدود','Al Jabalain':'الجبلين','Al Wehda':'الوحدة','Al Ula':'العلا','Erbil':'أربيل','Al Shabab (Oman)':'الشباب العماني'};
 const teamName = n => TEAM_AR[n] || n;
 const $ = s => document.querySelector(s);
 const cfg = window.SITE_CONFIG || {};
@@ -19,15 +19,16 @@ const DEMO_MATCHES = [
 ];
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function fmtDate(iso){return new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(iso))}
+function fmtDate(iso){return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(iso))}
 // بداية اليوم بتوقيت الرياض (UTC+3): لا تُعرض أي مباراة قبل اليوم
 function todayStart(){ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const o=Object.fromEntries(parts.map(x=>[x.type,+x.value])); return Date.UTC(o.year,o.month-1,o.day)-3*3600e3; }
 const fromToday = m => +new Date(m.kickoff) >= todayStart();
 const upcomingList = () => matches.filter(m=>fromToday(m)&&m.status!=='finished');
+function riyadhYM(iso){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit'}).formatToParts(new Date(iso));const o=Object.fromEntries(p.map(x=>[x.type,x.value]));return o.year+'-'+o.month;}
 function dayKey(iso){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso))}
 function dayLabel(iso){ const k=dayKey(iso), t=dayKey(new Date().toISOString()), tm=dayKey(new Date(Date.now()+86400e3).toISOString());
-  const d=new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long'}).format(new Date(iso));
+  const d=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long'}).format(new Date(iso));
   return (k===t?'اليوم · ':k===tm?'غدًا · ':'')+d; }
 function opensAt(m){ const same=matches.filter(x=>x.competition===m.competition&&x.round_label===m.round_label);
   return Math.min(...same.map(x=>+new Date(x.kickoff))) - 86400e3; }
@@ -109,7 +110,7 @@ async function loadData(){
       sb.from('predictions').select('*').eq('user_id',user.id)]);
     matches=m.data||[]; standings=s.data||[];
     myPreds=Object.fromEntries((p.data||[]).map(x=>[x.match_id,x]));
-    $('#syncInfo').textContent='تم التحديث '+new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date());
+    $('#syncInfo').textContent='تم التحديث '+new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date());
   }
   renderMatches(); renderStandings(); renderAccount();
 }
@@ -142,15 +143,15 @@ function renderMatches(){
   $('#tabUpcoming').classList.toggle('on',matchTab==='upcoming');
   $('#tabResults').classList.toggle('on',matchTab==='results');
   // جوكر الشهر الحالي
-  const monthName=new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',month:'long'}).format(new Date());
-  const ym=new Date().toISOString().slice(0,7);
-  const jokerUsed=Object.entries(myPreds).some(([mid,p])=>p.is_joker&&matches.find(x=>x.id===mid)?.kickoff.slice(0,7)===ym);
+  const monthName=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',month:'long'}).format(new Date());
+  const ym=riyadhYM(new Date().toISOString());
+  const jokerUsed=Object.entries(myPreds).some(([mid,p])=>p.is_joker&&riyadhYM(matches.find(x=>x.id===mid)?.kickoff||0)===ym);
   $('#jokerBanner').innerHTML=jokerUsed?`🃏 جوكر ${monthName} مستخدم هذا الشهر`:`🃏 جوكر ${monthName} متاح – فعّله على مباراة وحدة لمضاعفة نقاطك`;
   let list=matches.filter(m=>fromToday(m)&&(comp==='all'||m.competition===comp));
   list=list.filter(m=>matchTab==='results'?m.status==='finished':m.status!=='finished')
            .sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
   if(!list.length){ $('#matches').innerHTML='<p class="empty">'+(matchTab==='results'?'ما فيه نتائج من اليوم وبعده بعد.':'ما فيه مباريات قادمة من اليوم وبعده لهذي البطولة.')+
-    (comp==='gulf'?' كأس الخليج ما له مصدر بيانات مجاني مباشر مؤكد، فما نعرض مباريات مخترعة.':'')+'</p>'; return; }
+   +'</p>'; return; }
   const days={}; list.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
   $('#matches').innerHTML=Object.values(days)
     .map(ms=>`<h3 class="day">${dayLabel(ms[0].kickoff)}</h3>`+ms.map(matchCard).join('')).join('');
@@ -239,7 +240,7 @@ function renderStandings(){
 document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
   starMode=b.dataset.star;
   document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',x===b)); renderStars(); });
-$('#starMonth').value=new Date().toISOString().slice(0,7);
+$('#starMonth').value=riyadhYM(new Date().toISOString());
 $('#starMonth').onchange=renderStars;
 async function renderStars(){
   let rows=[];
@@ -249,7 +250,7 @@ async function renderStars(){
       let pts=0,n=0;
       for(const [mid,p] of Object.entries(d.preds[email]||{})){
         const m=matches.find(x=>x.id===mid); if(!m) continue;
-        if(starMode==='month' && m.kickoff.slice(0,7)!==$('#starMonth').value) continue;
+        if(starMode==='month' && riyadhYM(m.kickoff)!==$('#starMonth').value) continue;
         const v=points(p,m); if(v!=null){pts+=v;n++;} }
       return {display_name:u.name,points:pts,predictions:n}; }).sort((a,b)=>b.points-a.points);
   }else{
@@ -263,12 +264,12 @@ async function renderStars(){
     :'<p class="empty">لسا ما فيه نقاط محسوبة.</p>';
 }
 function renderAccount(){
-  const month=new Date().toISOString().slice(0,7);
+  const month=riyadhYM(new Date().toISOString());
   let season=0,mon=0,count=0,jokerUsed=false;
   for(const [mid,p] of Object.entries(myPreds)){
     count++; const m=matches.find(x=>x.id===mid); if(!m) continue;
-    if(p.is_joker && m.kickoff.slice(0,7)===month) jokerUsed=true;
-    const v=points(p,m); if(v!=null){season+=v; if(m.kickoff.slice(0,7)===month) mon+=v;}
+    if(p.is_joker && riyadhYM(m.kickoff)===month) jokerUsed=true;
+    const v=points(p,m); if(v!=null){season+=v; if(riyadhYM(m.kickoff)===month) mon+=v;}
   }
   $('#accStats').innerHTML=`
     <div><b>${season}</b>نقاط الموسم</div><div><b>${mon}</b>نقاط الشهر</div>
