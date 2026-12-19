@@ -41,28 +41,34 @@ const FAV_TEAMS=[
   ['Al Ula','#0a1f44','#c9a227'],
 ];
 const FAV_MAP=Object.fromEntries(FAV_TEAMS.map(([k,c,t,st])=>[k,{shirt:c,trim:t,stripes:!!st}]));
-const AVATAR_TYPES=[['boy','ولد'],['girl','بنت'],['kid','ولد صغير']];
-const normAvatarType=t=>['boy','girl','kid'].includes(t)?t:'boy';
+const AVATAR_TYPES=[['man','رجل'],['boy','ولد'],['girl','بنت'],['kid','ولد صغير']];
+const normAvatarType=t=>['man','boy','girl','kid'].includes(t)?t:'boy';
 const normFavTeam=t=>FAV_MAP[t]?t:null;
-// رسم SVG: وجه وشعر يفرّق الولد (قصير) والبنت (طويل) والولد الصغير
-// (رأس أكبر وخدود)، وتشيرت بلون النادي وشعاره صغيرًا على الصدر.
+// رسم SVG: وجه وشعر يفرّق الرجل (وجه أطول ولحية وشارب وشعر مرتب)
+// والولد (قصير) والبنت (طويل) والولد الصغير (رأس أكبر وخدود)،
+// وتشيرت بلون النادي وشعاره صغيرًا على الصدر.
 // الافتراضي ولد بتشيرت أخضر حتى يختار المتسابق صورته وناديه.
 function avatarHTML(type,team,cls=''){
   type=normAvatarType(type); team=normFavTeam(team);
   const kit=team?FAV_MAP[team]:{shirt:'#0a7a42',trim:'#f5c542',stripes:false};
   const skin='#f2c49b',hair='#2b1a10';
-  const kid=type==='kid', girl=type==='girl';
-  const headR=kid?13.5:11, headCy=kid?25:27;
+  const kid=type==='kid', girl=type==='girl', man=type==='man';
+  const headR=kid?13.5:man?10:11, headCy=kid?25:man?26:27, headRy=kid?14.5:man?13.5:12;
   const longHair=girl?`<path d="M19 15 Q32 5 45 15 L48 46 Q40 51 32 50 Q24 51 16 46 Z" fill="#3a2415"/>`:'';
   const hairTop=girl
     ?`<path d="M20.5 27 Q19 13 32 12.5 Q45 13 43.5 27 Q40 18.5 32 18.5 Q24 18.5 20.5 27Z" fill="#3a2415"/>
       <path d="M41 13 l6-3.5 v7 Z M41 13 l-1-6.5 6 2.5Z" fill="#e85d8a"/><circle cx="41" cy="13" r="2.2" fill="#c93a6b"/>`
+    :man
+    ?`<path d="M22 25 Q20.5 12 32 12 Q43.5 12 42 25 Q40 17.5 33 17 Q25 16.5 22 25Z" fill="${hair}"/>
+      <path d="M24 16.5 Q31 13.5 39 15.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.6" stroke-linecap="round"/>`
     :kid
     ?`<path d="M19.5 24 Q20 11 32 11.5 Q44 11 44.5 24 Q39 16.5 32 17 Q25 16.5 19.5 24Z" fill="${hair}"/>
       <path d="M32 11.5 q1-5 6-4.5" fill="none" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`
     :`<path d="M21 26 Q20 13 32 13 Q44 13 43 26 Q38.5 19 32 19.5 Q25.5 19 21 26Z" fill="${hair}"/>`;
   const stripes=kit.stripes?[24.5,29.5,34.5].map(x=>`<rect x="${x}" y="47" width="3.4" height="17" fill="${kit.trim}"/>`).join(''):'';
   const cheeks=(girl||kid)?`<circle cx="${32-headR+2.5}" cy="${headCy+6}" r="2.7" fill="#f1948a" opacity=".55"/><circle cx="${32+headR-2.5}" cy="${headCy+6}" r="2.7" fill="#f1948a" opacity=".55"/>`:'';
+  const beard=man?`<path d="M22.3 27 Q22.8 38.5 32 40.3 Q41.2 38.5 41.7 27 Q40.5 34.8 36.5 34.6 Q32 36.2 27.5 34.6 Q23.5 34.8 22.3 27Z" fill="${hair}" opacity=".94"/>
+      <path d="M27.8 33.2 Q30 31.6 32 33 Q34 31.6 36.2 33.2 Q34 34.6 32 34.2 Q30 34.6 27.8 33.2Z" fill="${hair}"/>`:'';
   const eyeR=kid?2:1.6, eyeY=headCy+1.5, eyeDx=kid?5:4.5;
   const crest=team&&logoFor(team)
     ?`<img class="avatar-crest" src="${esc(logoFor(team))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
@@ -70,20 +76,20 @@ function avatarHTML(type,team,cls=''){
     <svg viewBox="0 0 64 64" aria-hidden="true">
       <circle cx="32" cy="32" r="30" fill="#0d3a28" stroke="rgba(245,197,66,.55)" stroke-width="1.6"/>
       ${longHair}
-      <rect x="28" y="35" width="8" height="9" rx="3" fill="#e0aa7e"/>
-      <path d="M24 42 L13.5 47.5 L17 56.5 L22 54.5 L22 64 L42 64 L42 54.5 L47 56.5 L50.5 47.5 L40 42 Q32 47.5 24 42Z"
+      <rect x="${man?27:28}" y="35" width="${man?10:8}" height="9" rx="3" fill="#e0aa7e"/>
+      <path d="${man?'M23 41.5 L11.5 47 L15.5 56.5 L21 54.5 L21 64 L43 64 L43 54.5 L48.5 56.5 L52.5 47 L41 41.5 Q32 47.5 23 41.5Z':'M24 42 L13.5 47.5 L17 56.5 L22 54.5 L22 64 L42 64 L42 54.5 L47 56.5 L50.5 47.5 L40 42 Q32 47.5 24 42Z'}"
         fill="${kit.shirt}" stroke="rgba(0,0,0,.28)" stroke-width="1"/>
       ${stripes}
       <path d="M24 42 Q32 47.5 40 42 L37.5 45.5 Q32 49.5 26.5 45.5Z" fill="${kit.trim}"/>
       <circle cx="${32-headR}" cy="${headCy+1}" r="2.6" fill="${skin}"/>
       <circle cx="${32+headR}" cy="${headCy+1}" r="2.6" fill="${skin}"/>
-      <ellipse cx="32" cy="${headCy}" rx="${headR}" ry="${headR+1}" fill="${skin}"/>
-      ${hairTop}${cheeks}
+      <ellipse cx="32" cy="${headCy}" rx="${headR}" ry="${headRy}" fill="${skin}"/>
+      ${hairTop}${beard}${cheeks}
       <circle cx="${32-eyeDx}" cy="${eyeY}" r="${eyeR}" fill="#222"/>
       <circle cx="${32+eyeDx}" cy="${eyeY}" r="${eyeR}" fill="#222"/>
-      <path d="M${32-eyeDx-2} ${eyeY-3.4} q2-1.4 4 0 M${32+eyeDx-2} ${eyeY-3.4} q2-1.4 4 0" fill="none" stroke="${hair}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M${32-eyeDx-2} ${eyeY-3.4} q2-1.4 4 0 M${32+eyeDx-2} ${eyeY-3.4} q2-1.4 4 0" fill="none" stroke="${hair}" stroke-width="${man?1.9:1.3}" stroke-linecap="round"/>
       <path d="M32 ${eyeY+2} q1.2 2 -.4 3" fill="none" stroke="#c98a5a" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="M27.5 ${headCy+7.5} Q32 ${headCy+11} 36.5 ${headCy+7.5}" fill="none" stroke="#8a4b2a" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M${man?28.5:27.5} ${headCy+(man?8.6:7.5)} Q32 ${headCy+(man?10.6:11)} ${man?35.5:36.5} ${headCy+(man?8.6:7.5)}" fill="none" stroke="${man?'#d99a6c':'#8a4b2a'}" stroke-width="1.7" stroke-linecap="round"/>
     </svg>${crest}</span>`;
 }
 const avatarOf=(r,cls='')=>avatarHTML(r?.avatar_type,r?.favorite_team,cls);
@@ -258,7 +264,9 @@ function renderHello(){
     `<span>أهلًا ${esc(profile.display_name)} 👋</span>`;
 }
 function renderAvatarPicker(){
-  $('#avatarPreview').innerHTML=avatarHTML(selAvatar,selFav,'avatar-lg');
+  const typeLabel=AVATAR_TYPES.find(([t])=>t===selAvatar)?.[1]||'';
+  $('#avatarPreview').innerHTML=avatarHTML(selAvatar,selFav,'avatar-lg')+
+    `<div class="avatar-preview-label">${typeLabel}${selFav?' · تشيرت '+esc(teamName(selFav)):''}</div>`;
   $('#avatarTypes').innerHTML=AVATAR_TYPES.map(([t,label])=>
     `<button type="button" class="avatar-type ${t===selAvatar?'on':''}" data-avatar-type="${t}">
        ${avatarHTML(t,selFav)}<span>${label}</span></button>`).join('');
@@ -294,7 +302,7 @@ $('#saveAvatar').onclick=async()=>{
   avatarCache=null; // عشان تظهر الصورة الجديدة بالنجوم والمشتركين فورًا
   if(error){
     // الأعمدة غير موجودة بعد: الاختيار محفوظ على الجهاز ولا ينكسر الموقع
-    msg.textContent='انحفظت صورتك على جهازك، وبتثبت بحسابك قريب ✅';
+    msg.textContent='انحفظت صورتك على جهازك ✅ وبتثبت بحسابك بعد تحديث بسيط، جرّب الحفظ بعد شوي';
   }else{
     msg.textContent='انحفظت صورتك وناديك بحسابك ✅';
   }

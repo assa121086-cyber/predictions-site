@@ -123,14 +123,15 @@ td .avatar .avatar-crest{width:34%;height:34%}
 td.teamcell .avatar{margin-inline-end:7px}
 .avatar-box{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
 .avatar-box h3{color:var(--gold);margin:14px 0 10px}
-.avatar-preview{text-align:center;margin:4px 0 12px}
-.avatar-types{display:flex;gap:10px}
-.avatar-type{flex:1;background:#052116;border:1.5px solid var(--line);color:var(--txt);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700}
+.avatar-preview{text-align:center;margin:4px auto 14px;background:#052116;border:1.5px solid var(--line);border-radius:18px;padding:14px 10px 10px;max-width:220px}
+.avatar-preview-label{margin-top:8px;font-weight:800;color:var(--gold2);font-size:15px}
+.avatar-types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.avatar-type{background:#052116;border:1.5px solid var(--line);color:var(--txt);border-radius:16px;padding:10px 2px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px}
 .avatar-type .avatar{width:52px;height:52px}
 .avatar-type.on{border-color:var(--gold2);background:rgba(232,185,62,.14);color:var(--gold2)}
 .fav-teams{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.fav-team{background:#052116;border:1.5px solid var(--line);color:var(--txt);border-radius:14px;padding:9px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13.5px;font-weight:700}
+.fav-team{background:#052116;border:1.5px solid var(--line);color:var(--txt);border-radius:14px;padding:9px 2px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:13.5px;font-weight:700;text-align:center}
 .fav-team img{width:34px;height:34px;object-fit:contain}
 .fav-team .fav-none{width:34px;height:34px;display:grid;place-items:center;font-size:20px;color:var(--muted)}
 .fav-team.on{border-color:var(--gold2);background:rgba(232,185,62,.14);color:var(--gold2)}
-@media(max-width:480px){.fav-teams{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.fav-teams{grid-template-columns:repeat(3,1fr)}.avatar-types{gap:6px}.avatar-type .avatar{width:44px;height:44px}.avatar-type{font-size:13px;min-height:88px}}
