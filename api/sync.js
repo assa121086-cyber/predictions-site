@@ -111,7 +111,9 @@ function espnMatch(comp, ev){
     group_label: null, kickoff: ev.date, status,
     home_score: status==='scheduled' ? null : Number(home.score ?? 0),
     away_score: status==='scheduled' ? null : Number(away.score ?? 0),
-    minute: status==='live' ? (ev.status?.displayClock || null) : null,
+    minute: home.shootoutScore!=null&&away.shootoutScore!=null
+      ? `ركلات الترجيح ${home.shootoutScore}-${away.shootoutScore}`
+      : (status==='live' ? (ev.status?.displayClock || null) : null),
     updated_at: new Date().toISOString(),
     _home: home.team?.displayName, _away: away.team?.displayName,
   };
@@ -250,9 +252,13 @@ function sofaUpdate(m,ev,swapped,nowSec){
   let hs=ev.homeScore?.current??ev.homeScore?.display, as=ev.awayScore?.current??ev.awayScore?.display;
   if(hs==null||as==null) return null;
   if(swapped)[hs,as]=[as,hs];
+  let hp=ev.homeScore?.penalties, ap=ev.awayScore?.penalties;
+  if(swapped)[hp,ap]=[ap,hp];
   return { status:type==='finished'?'finished':'live',
     home_score:Number(hs), away_score:Number(as),
-    minute:type==='finished'?null:sofaMinute(ev,nowSec) };
+    minute:type==='finished'
+      ? (hp!=null&&ap!=null?`ركلات الترجيح ${hp}-${ap}`:null)
+      : sofaMinute(ev,nowSec) };
 }
 function sofaMatchEvent(m,events){
   // مطابقة بالفريقين (بنفس الاتجاه أو معكوسًا) ووقت البداية ضمن 3 ساعات
@@ -292,7 +298,7 @@ async function liveSync(report){
           const r=espnMatch(comp,ev);
           if(r.status==='scheduled') continue; // لا رجوع من live إلى scheduled
           apply(m,{status:r.status,home_score:r.home_score,away_score:r.away_score,
-            minute:r.status==='live'?(r.minute?String(r.minute).replace(/'$/,''):null):null});
+            minute:r.minute?String(r.minute).replace(/'$/,''):null});
         }
       }
     }catch(e){ errors.push('espn:'+comp.key+' '+String(e.message||e)); }
