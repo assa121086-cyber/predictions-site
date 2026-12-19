@@ -312,7 +312,7 @@ function renderMatches(){
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
   const live=m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:'';
-  const logo=(url,name)=>{const src=logoFor(name)||url;return src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;};
+  const logo=(url,name)=>{const src=logoFor(name)||url;return src?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;};
   let center='', below='';
   if(st==='open'){
     center=`<div class="boxes">
@@ -377,9 +377,9 @@ function renderStandings(){
   if(['super','king'].includes(standComp)){
     const ms=matches.filter(m=>m.competition===standComp&&fromToday(m)).sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
     $('#standings').innerHTML=ms.length?ms.map((m,i)=>`${i===0||ms[i-1].round_label!==m.round_label?`<h3 class="round">${esc(COMP_FULL[standComp])} · ${esc(roundName(m.round_label))}</h3>`:''}<div class="match"><div class="when">${esc(roundName(m.round_label))}</div>
-      <div class="teams"><div class="team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy">`:''}${esc(teamName(m.home_team))}</div>
+      <div class="teams"><div class="team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.home_team))}</div>
       <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:''}</div>
-      <div class="team">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy">`:''}${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
+      <div class="team">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
       :'<p class="empty">مسار البطولة يظهر أول ما تنشر مبارياتها من المصدر.</p>';
     return;
   }
@@ -388,7 +388,7 @@ function renderStandings(){
   $('#standings').innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([g,rs])=>`<h3 class="round">${esc(groupName(g))}</h3>
     <table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
     ${rs.sort((a,b)=>a.position-b.position).map(r=>`<tr class="${isSaudiTeam(r.team)?'saudi':''}"><td>${r.position}</td>
-      <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy">`:''}${esc(teamName(r.team))}</td>
+      <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}</td>
       <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
       <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`).join('')}</table>`).join('');
 }
