@@ -49,6 +49,28 @@ const SEEDS = [
   seed('seed:gulf:r6:neom','gulf','الجولة 6',6,'Neom','Al Shabab (Oman)','2027-02-16T22:30:00+03:00'),
   seed('seed:gulf:r6:ettifaq','gulf','الجولة 6',6,'Al Ettifaq','Erbil','2027-02-17T21:30:00+03:00'),
 ];
+
+// بذرة ترتيب كأس الخليج بعد الجولة 5 (لعب 5 لكل فريق): المجموعتان أ وج من لقطات
+// عبدالله، والمجموعة ب والفوز/التعادل/الخسارة مؤكدة من GSA عبر ويكيبيديا
+// وFlashscore وScoreHub (اتفقت كلها) في 2026-12-19.
+const gulfRow=(group_label,position,team,won,drawn,lost,gf,ga,points)=>({
+  competition:'gulf',group_label,position,team,logo:null,
+  is_saudi:['Neom','Al Ettifaq'].includes(team),
+  played:5,won,drawn,lost,gf,ga,points,updated_at:new Date().toISOString()});
+const GULF_STANDINGS=[
+  gulfRow('المجموعة أ',1,'Al Duhail',3,1,1,10,8,10),
+  gulfRow('المجموعة أ',2,'Neom',3,0,2,11,6,9),
+  gulfRow('المجموعة أ',3,'Al Shabab (Oman)',2,1,2,10,8,7),
+  gulfRow('المجموعة أ',4,'Shaab Hadramaut',1,0,4,3,12,3),
+  gulfRow('المجموعة ب',1,'Al Nasr (UAE)',4,0,1,11,4,12),
+  gulfRow('المجموعة ب',2,'Al Riffa',2,1,2,10,9,7),
+  gulfRow('المجموعة ب',3,'Qatar SC',2,1,2,6,9,7),
+  gulfRow('المجموعة ب',4,'Al Zawraa',0,2,3,3,8,2),
+  gulfRow('المجموعة ج',1,'Al Ettifaq',4,0,1,8,5,12),
+  gulfRow('المجموعة ج',2,'Ajman',3,0,2,10,9,9),
+  gulfRow('المجموعة ج',3,'Erbil',2,1,2,14,8,7),
+  gulfRow('المجموعة ج',4,'Kazma',0,1,4,3,13,1),
+];
 const normTeam = n => (n||'').toLowerCase().replace(/[^a-z]/g,'');
 
 function espnMatch(comp, ev){
@@ -185,6 +207,9 @@ export default async function handler(req, res){
       updated_at: new Date().toISOString() }));
     if(seedRows.length) await supa('matches','POST',seedRows);
     report.seeds = seedRows.length; report.seeds_preserved = started.size;
+    const gulfRows=GULF_STANDINGS.map(r=>({...r,logo:logoMap[normTeam(r.team)]||null,updated_at:new Date().toISOString()}));
+    await supa('standings','POST',gulfRows);
+    report.gulf_standings=gulfRows.length;
     res.status(200).json({ ok:true, report, at:new Date().toISOString() });
   }catch(e){ res.status(502).json({ ok:false, error:String(e.message||e), report }); }
 }
