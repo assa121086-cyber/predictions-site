@@ -2,13 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>توقعات دوري روشن للأصدقاء</title>
+<title>توقعات دوري روشن السعودي</title>
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 </head>
 <body>
-<header><h1>🏆 توقعات دوري روشن</h1><p id="hello">توقّع وخلّك نجم الشهر</p></header>
+<header>
+  <button id="homeBtn" class="home-btn">الرئيسية</button>
+  <h1>توقعات دوري روشن السعودي</h1>
+  <span class="star-badge" aria-hidden="true">★</span>
+</header>
+<p id="hello"></p>
 <main>
   <section id="auth" class="card">
     <h2 id="authTitle">تسجيل الدخول</h2>
@@ -22,7 +27,12 @@
 
   <section id="page-matches" class="page" hidden>
     <div id="compFilter" class="chips"></div>
-    <p id="syncInfo" class="muted"></p>
+    <div class="seg" role="tablist">
+      <button id="tabUpcoming" class="seg-btn on">القادمة <span id="upCount" class="count"></span></button>
+      <button id="tabResults" class="seg-btn">النتائج</button>
+    </div>
+    <p id="syncInfo" class="updated"></p>
+    <div id="jokerBanner" class="joker-banner"></div>
     <div id="matches"></div>
   </section>
 
@@ -51,10 +61,10 @@
   </section>
 </main>
 <nav id="bottom" hidden>
-  <button data-page="matches" class="on">⚽<span>المباريات</span></button>
-  <button data-page="standings">📊<span>الترتيب</span></button>
-  <button data-page="stars">⭐<span>النجوم</span></button>
-  <button data-page="account">👤<span>الحساب</span></button>
+  <button data-page="matches" class="on"><span class="nav-ic">⚽<em id="navCount" class="nav-badge" hidden></em></span><span>المباريات</span></button>
+  <button data-page="standings"><span class="nav-ic">🏆</span><span>الترتيب</span></button>
+  <button data-page="stars"><span class="nav-ic">♛</span><span>النجوم</span></button>
+  <button data-page="account"><span class="nav-ic">👤</span><span>الحساب</span></button>
 </nav>
 <script src="app.js"></script>
 </body></html>

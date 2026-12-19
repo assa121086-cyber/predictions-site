@@ -1,9 +1,12 @@
-const COMPS = {league:'دوري روشن',super:'السوبر السعودي',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'كأس الخليج'};
+const COMPS = {all:'الكل',league:'الدوري',super:'السوبر',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'الخليج'};
+const COMP_FULL = {league:'دوري روشن',super:'السوبر',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'كأس الخليج'};
+const TEAM_AR = {'Al Hilal':'الهلال','Al Nassr':'النصر','Al Ittihad':'الاتحاد','Al Ahli':'الأهلي','Al Qadsiah':'القادسية','Al Taawoun':'التعاون','Al Ettifaq':'الاتفاق','Neom':'نيوم','NEOM':'نيوم','Al Shabab':'الشباب','Al Khaleej':'الخليج','Al Fayha':'الفيحاء','Al Fateh':'الفتح','Al Riyadh':'الرياض','Al Hazem':'الحزم','Al Kholood':'الخلود','Abha':'أبها','Al Diriyah':'الدرعية','Al Faisaly':'الفيصلي'};
+const teamName = n => TEAM_AR[n] || n;
 const $ = s => document.querySelector(s);
 const cfg = window.SITE_CONFIG || {};
 const demo = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
 const sb = demo ? null : window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-let user=null, profile=null, matches=[], standings=[], myPreds={}, comp='league', standComp='league', starMode='month';
+let user=null, profile=null, matches=[], standings=[], myPreds={}, comp='all', standComp='league', starMode='month', matchTab='upcoming';
 
 // وضع تجريبي محلي فقط قبل ربط Supabase: حسابات وتوقعات بـlocalStorage للاختبار.
 const demoDB = {
@@ -16,7 +19,16 @@ const DEMO_MATCHES = [
 ];
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function fmtDate(iso){return new Intl.DateTimeFormat('ar-SA',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(iso))}
+function fmtDate(iso){return new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(iso))}
+// بداية اليوم بتوقيت الرياض (UTC+3): لا تُعرض أي مباراة قبل اليوم
+function todayStart(){ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const o=Object.fromEntries(parts.map(x=>[x.type,+x.value])); return Date.UTC(o.year,o.month-1,o.day)-3*3600e3; }
+const fromToday = m => +new Date(m.kickoff) >= todayStart();
+const upcomingList = () => matches.filter(m=>fromToday(m)&&m.status!=='finished');
+function dayKey(iso){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso))}
+function dayLabel(iso){ const k=dayKey(iso), t=dayKey(new Date().toISOString()), tm=dayKey(new Date(Date.now()+86400e3).toISOString());
+  const d=new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long'}).format(new Date(iso));
+  return (k===t?'اليوم · ':k===tm?'غدًا · ':'')+d; }
 function opensAt(m){ const same=matches.filter(x=>x.competition===m.competition&&x.round_label===m.round_label);
   return Math.min(...same.map(x=>+new Date(x.kickoff))) - 86400e3; }
 function predState(m){ const now=Date.now();
@@ -97,7 +109,7 @@ async function loadData(){
       sb.from('predictions').select('*').eq('user_id',user.id)]);
     matches=m.data||[]; standings=s.data||[];
     myPreds=Object.fromEntries((p.data||[]).map(x=>[x.match_id,x]));
-    $('#syncInfo').textContent='آخر تحديث: '+new Intl.DateTimeFormat('ar-SA',{timeZone:'Asia/Riyadh',hour:'numeric',minute:'2-digit',second:'2-digit'}).format(new Date());
+    $('#syncInfo').textContent='تم التحديث '+new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date());
   }
   renderMatches(); renderStandings(); renderAccount();
 }
@@ -107,47 +119,77 @@ function showPage(p){ document.querySelectorAll('.page').forEach(x=>x.hidden=x.i
   document.querySelectorAll('#bottom button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
   if(p==='stars') renderStars(); }
 document.querySelectorAll('#bottom button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$('#homeBtn').onclick=()=>{ if(user) showPage('matches'); window.scrollTo({top:0,behavior:'smooth'}); };
+$('#tabUpcoming').onclick=()=>{matchTab='upcoming';renderMatches();};
+$('#tabResults').onclick=()=>{matchTab='results';renderMatches();};
 
 function buildChips(){
+  const up=upcomingList();
+  const cnt=k=>k==='all'?up.length:up.filter(m=>m.competition===k).length;
   $('#compFilter').innerHTML=Object.entries(COMPS).map(([k,v])=>
-    `<button class="chip ${k===comp?'on':''}" data-comp="${k}">${v}</button>`).join('');
-  $('#standFilter').innerHTML=Object.entries(COMPS).map(([k,v])=>
+    `<button class="chip ${k===comp?'on':''}" data-comp="${k}">${v}${cnt(k)?`<span class="count">${cnt(k)}</span>`:''}</button>`).join('');
+  $('#standFilter').innerHTML=Object.entries(COMPS).filter(([k])=>k!=='all').map(([k,v])=>
     `<button class="chip ${k===standComp?'on':''}" data-scomp="${k}">${v}</button>`).join('');
+  $('#upCount').textContent=up.length||'';
+  const nb=$('#navCount'); nb.hidden=!up.length; nb.textContent=up.length;
   document.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>{comp=b.dataset.comp;buildChips();renderMatches();});
   document.querySelectorAll('[data-scomp]').forEach(b=>b.onclick=()=>{standComp=b.dataset.scomp;buildChips();renderStandings();});
 }
 
 // ---------- المباريات والتوقع ----------
 function renderMatches(){
-  const list=matches.filter(m=>m.competition===comp);
-  if(!list.length){ $('#matches').innerHTML='<p class="empty">ما فيه مباريات منشورة لهذي البطولة بعد.'+
+  buildChips();
+  $('#tabUpcoming').classList.toggle('on',matchTab==='upcoming');
+  $('#tabResults').classList.toggle('on',matchTab==='results');
+  // جوكر الشهر الحالي
+  const monthName=new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',month:'long'}).format(new Date());
+  const ym=new Date().toISOString().slice(0,7);
+  const jokerUsed=Object.entries(myPreds).some(([mid,p])=>p.is_joker&&matches.find(x=>x.id===mid)?.kickoff.slice(0,7)===ym);
+  $('#jokerBanner').innerHTML=jokerUsed?`🃏 جوكر ${monthName} مستخدم هذا الشهر`:`🃏 جوكر ${monthName} متاح – فعّله على مباراة وحدة لمضاعفة نقاطك`;
+  let list=matches.filter(m=>fromToday(m)&&(comp==='all'||m.competition===comp));
+  list=list.filter(m=>matchTab==='results'?m.status==='finished':m.status!=='finished')
+           .sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
+  if(!list.length){ $('#matches').innerHTML='<p class="empty">'+(matchTab==='results'?'ما فيه نتائج من اليوم وبعده بعد.':'ما فيه مباريات قادمة من اليوم وبعده لهذي البطولة.')+
     (comp==='gulf'?' كأس الخليج ما له مصدر بيانات مجاني مباشر مؤكد، فما نعرض مباريات مخترعة.':'')+'</p>'; return; }
-  const rounds={}; list.forEach(m=>{(rounds[m.round_label]=rounds[m.round_label]||[]).push(m)});
-  $('#matches').innerHTML=Object.entries(rounds)
-    .sort((a,b)=>(a[1][0].round_sort-b[1][0].round_sort)||(+new Date(a[1][0].kickoff)-+new Date(b[1][0].kickoff)))
-    .map(([round,ms])=>`<h3 class="round">${esc(round)}</h3>`+ms.map(matchCard).join('')).join('');
+  const days={}; list.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
+  $('#matches').innerHTML=Object.values(days)
+    .map(ms=>`<h3 class="day">${dayLabel(ms[0].kickoff)}</h3>`+ms.map(matchCard).join('')).join('');
   document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>savePred(b.dataset.save));
   document.querySelectorAll('[data-joker]').forEach(b=>b.onclick=()=>{
     b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'; });
 }
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m);
-  const score=m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`;
   const live=m.status==='live'?`<div class="live">🔴 مباشر ${esc(m.minute||'')}</div>`:'';
-  let pred='';
-  if(st==='open') pred=`<div class="predict">
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="h-${m.id}" value="${p?p.home_goals:''}" aria-label="توقع ${esc(m.home_team)}">
+  const logo=(url,name)=>url?`<img src="${esc(url)}" alt="" loading="lazy">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;
+  let center='', below='';
+  if(st==='open'){
+    center=`<div class="boxes">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="h-${m.id}" value="${p?p.home_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
       <span class="dash">-</span>
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="a-${m.id}" value="${p?p.away_goals:''}" aria-label="توقع ${esc(m.away_team)}">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="a-${m.id}" value="${p?p.away_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
+    below=`<div class="predict-actions">
       <button class="joker ${p?.is_joker?'on':''}" data-joker="${m.id}">${p?.is_joker?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'}</button>
-      <button data-save="${m.id}">${p?'تعديل التوقع':'احفظ التوقع'}</button></div>`;
-  else if(st==='notyet') pred=`<p class="when">🔒 التوقعات تفتح قبل الجولة بيوم (${fmtDate(new Date(opensAt(m)).toISOString())})</p>`;
-  else pred=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:''}</p>`;
-  return `<div class="match"><div class="teams">
-    <div class="team">${m.home_logo?`<img src="${esc(m.home_logo)}" alt="" loading="lazy">`:''}<div>${esc(m.home_team)}</div></div>
-    <div class="score">${score}${live}</div>
-    <div class="team">${m.away_logo?`<img src="${esc(m.away_logo)}" alt="" loading="lazy">`:''}<div>${esc(m.away_team)}</div></div>
-    </div><div class="when">${fmtDate(m.kickoff)}${m.status==='finished'?' • انتهت':''}</div>${pred}</div>`;
+      <button class="save-btn" data-save="${m.id}">${p?'تعديل التوقع':'احفظ التوقع'}</button></div>`;
+  }else if(st==='notyet'){
+    center=`<div class="boxes">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
+      <span class="dash">-</span>
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
+    below=`<p class="when">🔒 التوقعات تفتح قبل الجولة بيوم (${fmtDate(new Date(opensAt(m)).toISOString())})</p>`;
+  }else{
+    center=`<div class="score">${m.home_score??0} - ${m.away_score??0}${live}</div>`;
+    below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:''}${m.status==='finished'?' • انتهت':''}</p>`;
+  }
+  return `<div class="match">
+    <div class="match-top"><span class="match-when">${fmtDate(m.kickoff)}</span>
+    <span class="comp-badge">${esc(COMP_FULL[m.competition]||m.competition)}${m.round_label?' · '+esc(m.round_label):''}</span></div>
+    <span class="mine">توقعي</span>
+    <div class="teams">
+      <div class="team">${logo(m.home_logo,m.home_team)}<div>${esc(teamName(m.home_team))}</div></div>
+      ${center}
+      <div class="team">${logo(m.away_logo,m.away_team)}<div>${esc(teamName(m.away_team))}</div></div>
+    </div>${below}</div>`;
 }
 async function savePred(id){
   const h=$('#h-'+CSS.escape(id)).value, a=$('#a-'+CSS.escape(id)).value;
@@ -174,11 +216,11 @@ async function savePred(id){
 function renderStandings(){
   const rows=standings.filter(s=>s.competition===standComp);
   if(['super','king'].includes(standComp)){
-    const ms=matches.filter(m=>m.competition===standComp);
+    const ms=matches.filter(m=>m.competition===standComp&&fromToday(m));
     $('#standings').innerHTML=ms.length?ms.map(m=>`<div class="match"><div class="when">${esc(m.round_label)}</div>
-      <div class="teams"><div class="team">${esc(m.home_team)}</div>
+      <div class="teams"><div class="team">${esc(teamName(m.home_team))}</div>
       <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">🔴 ${esc(m.minute||'')}</div>`:''}</div>
-      <div class="team">${esc(m.away_team)}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
+      <div class="team">${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
       :'<p class="empty">مسار البطولة يظهر أول ما تنشر مبارياتها من المصدر.</p>';
     return;
   }
@@ -188,7 +230,7 @@ function renderStandings(){
   $('#standings').innerHTML=Object.entries(groups).map(([g,rs])=>`<h3 class="round">${esc(g)}</h3>
     <table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
     ${rs.sort((a,b)=>a.position-b.position).map(r=>`<tr class="${r.is_saudi?'saudi':''}"><td>${r.position}</td>
-      <td class="teamcell">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy">`:''}${esc(r.team)}</td>
+      <td class="teamcell">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy">`:''}${esc(teamName(r.team))}</td>
       <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
       <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`).join('')}</table>`).join('');
 }
