@@ -74,13 +74,30 @@ function avatarHTML(type,team,cls=''){
   const shirtL=shade(kit.shirt,42), shirtD=shade(kit.shirt,-46);
   const stripes=kit.stripes?[58,72,86,100].map(x=>
     `<rect x="${x}" y="126" width="8" height="${hipY-118}" fill="${kit.trim}"/>`).join(''):'';
-  // الشعر الخلفي الطويل للمرأة والبنت، خلف الجسم
-  const backHair=female?`<path d="M${80-headRx-3} 74 Q${80-headRx-6} 16 80 13 Q${80+headRx+6} 16 ${80+headRx+3} 74
-      L${80+headRx+7} ${woman?192:176} Q${80+headRx-4} ${woman?206:188} ${80+headRx-13} ${woman?190:174}
-      L${80+headRx-15} 118 L${80-headRx+15} 118 L${80-headRx+13} ${woman?190:174}
-      Q${80-headRx+4} ${woman?206:188} ${80-headRx-7} ${woman?192:176} Z" fill="url(#${u}hair)"/>
-    <path d="M${80-headRx+2} 60 Q${80-headRx-1} 130 ${80-headRx+3} ${woman?186:170}" fill="none" stroke="${hairL}" stroke-width="3" opacity=".45" stroke-linecap="round"/>
-    <path d="M${80+headRx-2} 60 Q${80+headRx+1} 130 ${80+headRx-3} ${woman?186:170}" fill="none" stroke="${hairL}" stroke-width="3" opacity=".45" stroke-linecap="round"/>`:'';
+  // الشعر الخلفي الطويل للمرأة والبنت، خلف الجسم: خصلات متدفقة مموّجة
+  // بأطراف متموّجة وخطوط خصلات ولمعة، أطول للمرأة وأقصر قليلًا للبنت
+  const hairLen=woman?224:207, hairTip=woman?214:197;
+  const backHair=female?`<path d="M80 ${woman?8:10}
+      C50 ${woman?8:10} 30 24 24 54 C19 82 26 104 21 132
+      C17 158 25 180 21 ${hairLen-24} C18 ${hairLen-9} 26 ${hairLen+2} 36 ${hairLen}
+      C41 ${hairLen-9} 46 ${hairLen-13} 51 ${hairLen-4}
+      C57 ${hairLen+6} 66 ${hairLen+4} 70 ${hairLen-5}
+      C74 ${hairLen+5} 86 ${hairLen+5} 90 ${hairLen-5}
+      C94 ${hairLen+4} 103 ${hairLen+6} 109 ${hairLen-4}
+      C114 ${hairLen-13} 119 ${hairLen-9} 124 ${hairLen}
+      C134 ${hairLen+2} 142 ${hairLen-9} 139 ${hairLen-24}
+      C135 180 143 158 139 132 C134 104 141 82 136 54
+      C130 24 110 ${woman?8:10} 80 ${woman?8:10} Z" fill="url(#${u}hairF)"/>
+    <path d="M24 54 C19 82 26 104 21 132 C17 158 25 180 21 ${hairLen-24}
+      C19 ${hairLen-13} 23 ${hairLen-4} 30 ${hairLen-1}
+      C25 182 29 122 32 72 C33 50 41 32 54 22 C39 26 27 38 24 54Z" fill="${hairD}" opacity=".38"/>
+    <path d="M136 54 C141 82 134 104 139 132 C143 158 135 180 139 ${hairLen-24}
+      C141 ${hairLen-13} 137 ${hairLen-4} 130 ${hairLen-1}
+      C135 182 131 122 128 72 C127 50 119 32 106 22 C121 26 133 38 136 54Z" fill="${hairD}" opacity=".38"/>
+    <path d="M33 46 C27 84 34 116 29 150 C25 176 31 196 29 ${hairTip}" fill="none" stroke="${hairL}" stroke-width="3.2" opacity=".55" stroke-linecap="round"/>
+    <path d="M127 46 C133 84 126 116 131 150 C135 176 129 196 131 ${hairTip}" fill="none" stroke="${hairL}" stroke-width="3.2" opacity=".55" stroke-linecap="round"/>
+    <path d="M42 42 C37 80 42 112 38 146 C34 172 40 192 39 ${hairTip-6}" fill="none" stroke="${hairD}" stroke-width="2.6" opacity=".45" stroke-linecap="round"/>
+    <path d="M118 42 C123 80 118 112 122 146 C126 172 120 192 121 ${hairTip-6}" fill="none" stroke="${hairD}" stroke-width="2.6" opacity=".45" stroke-linecap="round"/>`:'';
   // الشعر الأمامي لكل نوع
   const frontHair=man
     ?`<path d="M33 84 Q24 44 44 26 Q40 38 52 28 Q58 6 84 3 Q116 1 126 26 Q132 48 124 86
@@ -88,16 +105,46 @@ function avatarHTML(type,team,cls=''){
       <path d="M46 32 Q66 12 98 14 M42 46 Q66 26 106 32 M56 22 Q80 8 110 18" fill="none" stroke="${hairL}" stroke-width="3.6" opacity=".65" stroke-linecap="round"/>
       <path d="M50 42 Q76 27 110 38" fill="none" stroke="${hairD}" stroke-width="3" opacity=".55" stroke-linecap="round"/>`
     :woman
-    ?`<path d="M37 78 Q36 28 80 25 Q124 28 123 78 Q116 44 88 39 Q84 33 80 32 Q76 33 72 39 Q44 44 37 78Z" fill="url(#${u}hair)"/>
-      <path d="M46 52 Q60 34 76 33 M114 52 Q100 34 84 33" fill="none" stroke="${hairL}" stroke-width="3" opacity=".6" stroke-linecap="round"/>
-      <path d="M41 70 Q37 128 43 176 Q50 184 53 172 Q48 122 51 78Z" fill="url(#${u}hair)"/>
-      <path d="M119 70 Q123 128 117 176 Q110 184 107 172 Q112 122 109 78Z" fill="url(#${u}hair)"/>`
+    ?`<path d="M32 88 C26 40 48 13 80 12 C112 13 134 40 128 88
+        C126 60 112 45 93 41 C87 40 82 41 80 45 C78 41 73 40 67 41
+        C48 45 34 60 32 88Z" fill="url(#${u}hairF)"/>
+      <path d="M80 15 L80 43" stroke="${hairD}" stroke-width="2.6" opacity=".55" stroke-linecap="round"/>
+      <path d="M76 25 C61 24 47 34 40 52 M84 25 C99 24 113 34 120 52" fill="none" stroke="${hairL}" stroke-width="3.2" opacity=".6" stroke-linecap="round"/>
+      <path d="M72 34 C59 34 47 42 41 56 M88 34 C101 34 113 42 119 56" fill="none" stroke="${hairD}" stroke-width="2.4" opacity=".4" stroke-linecap="round"/>
+      <path d="M50 30 C61 20 74 16 86 18" fill="none" stroke="#c09a70" stroke-width="5" opacity=".55" stroke-linecap="round"/>
+      <path d="M38 52 C29 82 36 108 30 136 C25 160 29 184 40 196
+        C47 201 54 196 53 184 C52 164 47 146 50 122 C53 96 57 72 56 58
+        C50 50 43 48 38 52Z" fill="url(#${u}hairF)"/>
+      <path d="M122 52 C131 82 124 108 130 136 C135 160 131 184 120 196
+        C113 201 106 196 107 184 C108 164 113 146 110 122 C107 96 103 72 104 58
+        C110 50 117 48 122 52Z" fill="url(#${u}hairF)"/>
+      <path d="M40 66 C34 96 40 124 36 152 C33 170 36 184 42 190 M120 66 C126 96 120 124 124 152 C127 170 124 184 118 190" fill="none" stroke="${hairL}" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+      <path d="M48 78 C44 108 48 138 45 168 M112 78 C116 108 112 138 115 168" fill="none" stroke="${hairD}" stroke-width="2.4" opacity=".45" stroke-linecap="round"/>
+      <rect x="112" y="50" width="15" height="5" rx="2.5" transform="rotate(38 119 52)" fill="#e8b64c"/>
+      <rect x="114" y="51.4" width="11" height="2" rx="1" transform="rotate(38 119 52)" fill="#ffe1a0"/>`
     :girl
-    ?`<path d="M36 78 Q35 30 80 27 Q125 30 124 78 Q112 46 80 45 Q48 46 36 78Z" fill="url(#${u}hair)"/>
-      <path d="M48 50 Q64 36 84 36" fill="none" stroke="${hairL}" stroke-width="3" opacity=".6" stroke-linecap="round"/>
-      <path d="M112 26 l17-10 v20Z M112 26 l-4-17 16 7Z" fill="#e85d8a"/><circle cx="112" cy="26" r="5.5" fill="#c93a6b"/>
-      <path d="M41 72 Q38 124 45 164 Q52 170 55 160 Q50 116 52 80Z" fill="url(#${u}hair)"/>
-      <path d="M119 72 Q122 124 115 164 Q108 170 105 160 Q110 116 108 80Z" fill="url(#${u}hair)"/>`
+    ?`<path d="M32 84 C27 38 48 14 80 13 C112 14 133 38 128 84
+        C123 62 112 54 101 57 C98 48 90 45 84 51 C82 49 78 49 76 51
+        C70 45 62 48 59 57 C48 54 37 62 32 84Z" fill="url(#${u}hairF)"/>
+      <path d="M46 40 C57 28 69 22 80 22 M114 40 C103 28 91 22 80 22" fill="none" stroke="${hairL}" stroke-width="3.2" opacity=".6" stroke-linecap="round"/>
+      <path d="M52 30 C63 20 76 16 87 18" fill="none" stroke="#c09a70" stroke-width="5" opacity=".55" stroke-linecap="round"/>
+      <path d="M38 54 C30 84 36 110 31 136 C27 156 31 174 41 181
+        C48 185 54 179 53 168 C52 150 47 134 50 112 C53 88 57 68 56 58
+        C50 51 43 50 38 54Z" fill="url(#${u}hairF)"/>
+      <path d="M122 54 C130 84 124 110 129 136 C133 156 129 174 119 181
+        C112 185 106 179 107 168 C108 150 113 134 110 112 C107 88 103 68 104 58
+        C110 51 117 50 122 54Z" fill="url(#${u}hairF)"/>
+      <path d="M40 68 C35 98 40 126 37 150 C35 164 38 174 43 178 M120 68 C125 98 120 126 123 150 C125 164 122 174 117 178" fill="none" stroke="${hairL}" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+      <path d="M48 80 C45 108 48 136 46 160 M112 80 C115 108 112 136 114 160" fill="none" stroke="${hairD}" stroke-width="2.4" opacity=".45" stroke-linecap="round"/>
+      <g transform="rotate(16 112 28)">
+        <path d="M106 34 l-6 15 10-5Z M118 34 l6 15-10-5Z" fill="#e85d8a"/>
+        <ellipse cx="98" cy="28" rx="13.5" ry="8.5" fill="#f27ba7"/>
+        <ellipse cx="126" cy="28" rx="13.5" ry="8.5" fill="#f27ba7"/>
+        <ellipse cx="96" cy="25" rx="6.5" ry="3" fill="#ffb3cd" opacity=".85"/>
+        <ellipse cx="124" cy="25" rx="6.5" ry="3" fill="#ffb3cd" opacity=".85"/>
+        <circle cx="112" cy="28" r="6.2" fill="#d94f83"/>
+        <circle cx="110" cy="26" r="2" fill="#ffb3cd"/>
+      </g>`
     :kid
     ?`<path d="M33 76 Q32 30 80 28 Q128 30 127 76 Q116 48 88 46 Q52 44 40 58 Q34 66 33 76Z" fill="url(#${u}hair)"/>
       <path d="M80 28 q2-14 16-13 q-8 3-9 10" fill="none" stroke="${hairM}" stroke-width="6" stroke-linecap="round"/>
@@ -131,6 +178,10 @@ function avatarHTML(type,team,cls=''){
         </radialGradient>
         <linearGradient id="${u}hair" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#6e4a30"/><stop offset="55%" stop-color="${hairM}"/><stop offset="100%" stop-color="${hairD}"/>
+        </linearGradient>
+        <linearGradient id="${u}hairF" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#845c3c"/><stop offset="38%" stop-color="#63422a"/>
+          <stop offset="72%" stop-color="${hairM}"/><stop offset="100%" stop-color="#33200f"/>
         </linearGradient>
         <linearGradient id="${u}shirt" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${shirtL}"/><stop offset="45%" stop-color="${kit.shirt}"/><stop offset="100%" stop-color="${shirtD}"/>
