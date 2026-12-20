@@ -4,6 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>توقعات دوري روشن السعودي</title>
 <meta name="theme-color" content="#04170f">
+<script>
+/* تطبيق ثيم النادي المحفوظ قبل رسم الصفحة حتى لا يحدث وميض ألوان */
+try{var t=JSON.parse(localStorage.getItem('clubAccentTheme')||'null');
+if(t&&t.mode==='club'&&t.color){var r=document.documentElement.style;
+r.setProperty('--accent-color',t.color);r.setProperty('--accent-light',t.light||t.color);
+r.setProperty('--accent-text',t.text||'#fff');r.setProperty('--accent-soft',t.soft||'rgba(255,255,255,.14)');
+var m=document.querySelector('meta[name="theme-color"]');
+if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="توقعات روشن">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -94,6 +103,20 @@
         <button id="saveAvatar" class="gold">حفظ الإيموجي والنادي</button>
         <p id="avatarMsg" class="muted"></p>
       </div>
+      <section class="theme-box" aria-labelledby="themeTitle">
+        <h3 id="themeTitle">🎨 مظهر التطبيق</h3>
+        <div class="theme-options">
+          <button type="button" id="themeOfficial" class="theme-option">
+            <span class="theme-dot official"></span>
+            <span>الثيم الرسمي<small>دوري روشن</small></span>
+          </button>
+          <button type="button" id="themeClub" class="theme-option">
+            <span class="theme-dot" id="themeClubDot"></span>
+            <span>لون ناديك المفضل<small id="themeClubName">اختر ناديك أولًا</small></span>
+          </button>
+        </div>
+        <p id="themeMsg" class="muted"></p>
+      </section>
       <section class="my-stats" aria-labelledby="myStatsTitle">
         <div class="my-stats-head">
           <h3 id="myStatsTitle">📊 إحصائياتي</h3>
