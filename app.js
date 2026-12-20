@@ -708,6 +708,49 @@ function paintPredCount(id){
   const m=matches.find(x=>x.id===id);
   if(el&&m) el.outerHTML=predCountBadge(m);
 }
+
+// سطر الملعب والقناة أسفل بطاقة المباراة: من قاعدة البيانات إن توفر،
+// وإلا ملعب المستضيف الرسمي وقناة البطولة الافتراضية.
+const HOME_VENUES={
+ 'Al Hilal':'المملكة أرينا','Al Nassr':'الأول بارك','Al Ittihad':'ملعب الإنماء',
+ 'Al Ahli':'ملعب الإنماء','Al Shabab':'ملعب الشباب','Al Qadsiah':'ملعب الأمير محمد بن فهد',
+ 'Al Ettifaq':'ملعب نادي الاتفاق','Al Taawoun':'ملعب مدينة الملك عبدالله الرياضية',
+ 'Al Khaleej':'ملعب الأمير نايف بن عبدالعزيز','Al Fateh':'ملعب نادي الفتح',
+ 'Al Fayha':'مدينة الملك سلمان الرياضية','Al Riyadh':'ملعب الأمير فيصل بن فهد',
+ 'Al Hazem':'ملعب نادي الحزم','Al Kholood':'ملعب مدينة الملك عبدالله الرياضية',
+ 'Neom':'ملعب مدينة الملك خالد الرياضية','Neom SC':'ملعب مدينة الملك خالد الرياضية',
+ 'Al Diriyah':'ملعب نادي الدرعية','Al Faisaly':'ملعب مدينة المجمعة الرياضية',
+ 'Abha':'ملعب مدينة الأمير سلطان بن عبدالعزيز الرياضية',
+ 'Al Akhdoud':'ملعب مدينة الأمير هذلول بن عبدالعزيز الرياضية',
+ 'Al Orubah':'ملعب نادي العروبة','Al Jabalain':'ملعب الأمير عبدالعزيز بن مساعد',
+ 'Al Ula':'ملعب نادي العلا','Al Wehda':'ملعب الملك عبدالعزيز'};
+const VENUE_AR={
+ 'Kingdom Arena':'المملكة أرينا','Al-Awwal Park':'الأول بارك','Alinma Stadium':'ملعب الإنماء',
+ 'King Abdullah Sports City':'ملعب الإنماء','Prince Faisal bin Fahd Stadium':'ملعب الأمير فيصل بن فهد',
+ 'Prince Abdullah Al-Faisal Stadium':'ملعب الأمير عبدالله الفيصل',
+ 'Prince Mohammed Bin Fahd Stadium':'ملعب الأمير محمد بن فهد',
+ 'King Abdullah Sport City Stadium':'ملعب مدينة الملك عبدالله الرياضية',
+ 'King Fahd International Stadium':'استاد الملك فهد الدولي',
+ 'Lusail Stadium':'استاد لوسيل','Jassim Bin Hamad Stadium':'استاد جاسم بن حمد',
+ 'Ahmad Bin Ali Stadium':'استاد أحمد بن علي','Khalifa International Stadium':'استاد خليفة الدولي',
+ 'Al Thumama Stadium':'استاد الثمامة','Education City Stadium':'استاد المدينة التعليمية',
+ 'Hazza Bin Zayed Stadium':'استاد هزاع بن زايد','Mohammed Bin Zayed Stadium':'استاد محمد بن زايد',
+ 'Al Maktoum Stadium':'استاد آل مكتوم','Zabeel Stadium':'استاد زعبيل',
+ 'Sharjah Stadium':'استاد الشارقة','Rashid Stadium':'استاد راشد',
+ 'Azadi Stadium':'استاد آزادي','Jaber Al-Ahmad International Stadium':'استاد جابر الأحمد الدولي'};
+const COMP_CHANNEL={league:'ثمانية',super:'ثمانية',king:'ثمانية',
+  acl_elite:'beIN SPORTS',acl2:'beIN SPORTS',gulf:'أبوظبي الرياضية'};
+const STADIUM_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="6"/><ellipse cx="12" cy="12" rx="4.5" ry="2.4"/></svg>';
+const TV_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="m17 2-5 5-5-5"/></svg>';
+function venueChannelLine(m){
+  const venue=(m.venue&&(VENUE_AR[m.venue]||(/[\u0600-\u06FF]/.test(m.venue)?m.venue:null)))
+    ||HOME_VENUES[m.home_team]||null;
+  const channel=m.channel||COMP_CHANNEL[m.competition]||null;
+  const parts=[];
+  if(venue) parts.push(`<span class="vc-item">${STADIUM_SVG}<span class="vc-text">${esc(venue)}</span></span>`);
+  if(channel) parts.push(`<span class="vc-item">${TV_SVG}<span class="vc-text">${esc(channel)}</span></span>`);
+  return parts.length?`<div class="venue-channel">${parts.join('<span class="vc-dot">•</span>')}</div>`:'';
+}
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
   const live=m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:'';
@@ -750,7 +793,7 @@ function matchCard(m){
       <div class="team">${logo(m.home_logo,m.home_team)}<div>${esc(teamName(m.home_team))}</div></div>
       ${center}
       <div class="team">${logo(m.away_logo,m.away_team)}<div>${esc(teamName(m.away_team))}</div></div>
-    </div>${below}</div>`;
+    </div>${below}${venueChannelLine(m)}</div>`;
 }
 // الحفظ التلقائي: بعد 600 مللي ثانية من آخر تعديل، دون زر حفظ.
 // يتحقق من القفل قبل الإرسال، وقاعدة البيانات تفرضه أيضًا.

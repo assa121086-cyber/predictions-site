@@ -44,7 +44,7 @@ const seed = (id, competition, round_label, round_sort, home, away, kickoffRiyad
   home_team: home, away_team: away, home_logo: null, away_logo: null,
   home_saudi: isSaudi(home), away_saudi: isSaudi(away), group_label: null,
   kickoff: new Date(kickoffRiyadh).toISOString(), status: 'scheduled',
-  home_score: null, away_score: null, minute: null,
+  home_score: null, away_score: null, minute: null, venue: null, channel: null,
   updated_at: new Date().toISOString(),
 });
 const SEEDS = [
@@ -112,6 +112,9 @@ function espnMatch(comp, ev){
     group_label: null, kickoff: ev.date, status,
     home_score: status==='scheduled' ? null : Number(home.score ?? 0),
     away_score: status==='scheduled' ? null : Number(away.score ?? 0),
+    venue: c.venue?.fullName || null,
+    channel: (c.broadcasts||[]).map(b=>b.names?.join('، ')).filter(Boolean).join('، ')
+      || (c.geoBroadcasts||[]).map(b=>b.media?.shortName).filter(Boolean).join('، ') || null,
     minute: home.shootoutScore!=null&&away.shootoutScore!=null
       ? `ركلات الترجيح ${home.shootoutScore}-${away.shootoutScore}`
       : (status==='live' ? (ev.status?.displayClock || null) : null),
@@ -471,7 +474,7 @@ export default async function handler(req, res){
         status: ev.intHomeScore!=null ? 'finished':'scheduled',
         home_score: ev.intHomeScore!=null?Number(ev.intHomeScore):null,
         away_score: ev.intAwayScore!=null?Number(ev.intAwayScore):null,
-        minute:null, updated_at:new Date().toISOString() }));
+        minute:null, venue:ev.strVenue||null, channel:ev.strChannel||null, updated_at:new Date().toISOString() }));
       // دمج نتيجة المصدر على البذرة نفسها إن طابقت مباراة مبذورة، منعًا للتكرار
       for(const r of rows){
         const sd = SEEDS.find(x=>x.competition===comp.key
