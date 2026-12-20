@@ -388,7 +388,19 @@ $('#pushToggle').onclick=async()=>{
       p256dh:json.keys.p256dh, auth:json.keys.auth,
     },{onConflict:'endpoint'});
     if(error) throw error;
-    paintPush(true,'الإشعارات مفعّلة على هذا الجهاز ✅ بيوصلك تذكير قبل المباراة بساعة إذا ما توقّعت.');
+    paintPush(true,'الإشعارات مفعّلة على هذا الجهاز ✅ جاري إرسال إشعار تجريبي…');
+    // إشعار تجريبي فوري للتأكد أن الإشعارات توصل فعلًا
+    try{
+      const {data:{session}}=await sb.auth.getSession();
+      const r=await fetch('/api/push',{method:'POST',
+        headers:{'Content-Type':'application/json',
+          Authorization:'Bearer '+(session?.access_token||'')},
+        body:JSON.stringify({test:true})});
+      const out=await r.json().catch(()=>null);
+      paintPush(true,out?.sent
+        ?'الإشعارات مفعّلة ✅ أرسلنا لك إشعارًا تجريبيًا الحين، شيّك جوالك 🔔'
+        :'الإشعارات مفعّلة ✅ بيوصلك تذكير قبل المباراة بساعة إذا ما توقّعت.');
+    }catch{ paintPush(true,'الإشعارات مفعّلة ✅ بيوصلك تذكير قبل المباراة بساعة إذا ما توقّعت.'); }
   }catch(e){
     paintPush(false,'ما قدرنا نفعّل الإشعارات، جرّب مرة ثانية.');
   }finally{ btn.disabled=false; }
