@@ -417,3 +417,16 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
 .rank-move.same{color:rgba(185,201,191,.62);font-size:13px}
 .podium-points .rank-move{margin-inline-start:2px}
 @media(max-width:380px){.rank-move{font-size:10.5px}.rank-move svg{width:9px;height:9px}.rank-cell{gap:3px}}
+
+/* بطاقة ملخص الجولة للواتساب */
+.stars-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stars-actions .share-stars{margin:0}
+.summary-btn{background:linear-gradient(180deg,#8ff5b7,#2fbf71);color:#06351c}
+.summary-card{max-width:560px}
+#summaryRound{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid #2a6b48;background:rgba(3,24,15,.82);color:var(--txt);font:inherit;font-weight:800}
+.summary-preview{display:block;width:min(100%,430px);aspect-ratio:4/5;object-fit:contain;margin:4px auto 14px;border-radius:20px;box-shadow:0 18px 38px rgba(0,0,0,.42)}
+.summary-preview[hidden]{display:none!important}
+#summaryShare{background:#25d366;color:#06351c}
+#summarySave{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);color:var(--txt)}
+#summaryShare:disabled,#summarySave:disabled{opacity:.45}
+@media(max-width:430px){.stars-actions{grid-template-columns:1fr}}
