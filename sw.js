@@ -1,6 +1,6 @@
 // Service Worker خفيف: يسرّع فتح التطبيق ويتيح تثبيته،
 // دون تخزين بيانات الحساب أو التوقعات أو نتائج المباريات.
-const CACHE = 'roshn-predictions-v1';
+const CACHE = 'roshn-predictions-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -56,5 +56,33 @@ self.addEventListener('fetch', event => {
         if (request.mode === 'navigate') return caches.match('/index.html');
         throw new Error('offline');
       })
+  );
+});
+
+// إشعارات التذكير قبل المباريات
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { /* نص عادي */ }
+  const title = data.title || '⏰ باقي ساعة على المباراة!';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || 'لا تنسَ تسجّل توقعك قبل يقفل الوقت!',
+    icon: '/icon-192.png',
+    badge: '/favicon-32.png',
+    dir: 'rtl',
+    lang: 'ar',
+    data: { url: data.url || '/?page=matches' },
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/?page=matches';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if ('focus' in client) { client.navigate(url); return client.focus(); }
+      }
+      return clients.openWindow(url);
+    })
   );
 });

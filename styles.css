@@ -555,3 +555,19 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
   border:2px solid rgba(255,255,255,.55);background:#e8b93e}
 .theme-dot.official{background:linear-gradient(135deg,#f5c542,#0a7a42)}
 @media(max-width:380px){.theme-options{grid-template-columns:1fr}}
+
+/* إشعارات التذكير */
+.push-box{margin-top:16px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}
+.push-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.push-row h3{margin:10px 0 4px}
+.push-row p{margin:0;line-height:1.6}
+.push-toggle{width:58px;height:34px;flex:0 0 58px;border-radius:999px;padding:4px;
+  background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.2);
+  display:flex;justify-content:flex-start;touch-action:manipulation;
+  transition:background .15s ease}
+.push-toggle span{width:24px;height:24px;border-radius:50%;background:#dfe9e1;
+  transition:transform .15s ease}
+.push-toggle.on{background:var(--accent-color);border-color:var(--accent-color);
+  justify-content:flex-end}
+.push-toggle.on span{background:var(--accent-text)}
+.push-toggle:disabled{opacity:.55}
