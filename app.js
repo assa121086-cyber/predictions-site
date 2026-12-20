@@ -1157,3 +1157,223 @@ $('#installBtn').onclick=async()=>{
   }
 };
 showInstallBanner();
+
+// ---------- بطاقة ملخص الجولة للواتساب ----------
+// تُرسم مباشرة على Canvas بأبعاد 1080×1350 (4:5) عالية الجودة،
+// بدل html2canvas حتى لا تنكسر العربية RTL ولا تتعطل الصورة
+// بشعارات خارجية محجوبة CORS؛ الشعار الذي لا يُحمّل يظهر بحرف النادي.
+let summaryGroups=[], summaryBlob=null, summaryFileName='round-summary.png';
+function finishedRoundGroups(){
+  const finished=matches.filter(m=>visibleMatch(m)&&m.status==='finished'
+    &&m.home_score!=null&&m.away_score!=null)
+    .sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
+  const groups=[], byKey={};
+  for(const m of finished){
+    const rn=roundName(m.round_label);
+    let g=byKey[m.competition+'|'+rn];
+    if(g&&+new Date(m.kickoff)-+new Date(g.ms[g.ms.length-1].kickoff)>5*86400e3) g=null;
+    if(!g){
+      g={key:m.competition+'|'+rn+'|'+m.kickoff,comp:m.competition,round:rn,ms:[]};
+      byKey[m.competition+'|'+rn]=g; groups.push(g);
+    }
+    g.ms.push(m);
+  }
+  return groups.sort((a,b)=>+new Date(b.ms.at(-1).kickoff)-+new Date(a.ms.at(-1).kickoff));
+}
+function summaryDemoData(group){
+  const d=demoDB.get(), ids=new Set(group.ms.map(m=>m.id));
+  const matchAgg=Object.fromEntries(group.ms.map(m=>[m.id,
+    {match_id:m.id,total_predictions:0,correct_predictions:0,exact_predictions:0}]));
+  const users=Object.entries(d.users).map(([email,u])=>{
+    let pts=0,n=0,exact=0;
+    for(const [mid,p] of Object.entries(d.preds[email]||{})){
+      if(!ids.has(mid)) continue;
+      const m=group.ms.find(x=>x.id===mid), v=points(p,m); if(v==null) continue;
+      const isExact=p.home_goals===m.home_score&&p.away_goals===m.away_score;
+      const correct=Math.sign(p.home_goals-p.away_goals)===Math.sign(m.home_score-m.away_score);
+      pts+=v;n++;if(isExact)exact++;
+      matchAgg[mid].total_predictions++;
+      if(correct)matchAgg[mid].correct_predictions++;
+      if(isExact)matchAgg[mid].exact_predictions++;
+    }
+    return {display_name:u.name,avatar_type:u.avatar_type,favorite_team:u.favorite_team,
+      points:pts,predictions:n,exact_predictions:exact};
+  });
+  const max=Math.max(0,...users.map(u=>u.points));
+  return {stars:users.filter(u=>u.points===max),
+    matches:Object.values(matchAgg),
+    exact_total:Object.values(matchAgg).reduce((s,a)=>s+a.exact_predictions,0)};
+}
+function loadSummaryImage(src){
+  return new Promise(resolve=>{
+    if(!src){ resolve(null); return; }
+    const img=new Image();
+    const timer=setTimeout(()=>resolve(null),3500);
+    img.crossOrigin='anonymous';
+    img.referrerPolicy='no-referrer';
+    img.onload=()=>{ clearTimeout(timer); resolve(img); };
+    img.onerror=()=>{ clearTimeout(timer); resolve(null); };
+    img.src=src;
+  });
+}
+async function drawSummaryCard(group,data){
+  const W=1080,H=1350,cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');ctx.direction='rtl';
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#0a3d26');grad.addColorStop(.48,'#06281c');grad.addColorStop(1,'#04170f');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#e8b93e';ctx.lineWidth=6;roundRect(ctx,24,24,W-48,H-48,42);ctx.stroke();
+  ctx.textAlign='center';
+  ctx.fillStyle='#f5c542';ctx.font='900 54px system-ui, Tahoma, sans-serif';
+  ctx.fillText('توقعات دوري روشن السعودي',W/2,104);
+  ctx.fillStyle='#f7f5ec';ctx.font='900 46px system-ui, Tahoma, sans-serif';
+  const roundLabel=(COMPS[group.comp]||group.comp)+' · '+group.round;
+  ctx.fillText(fitText(ctx,'📸 ملخص '+roundLabel,W-160),W/2,170);
+  ctx.fillStyle='#b9c9bf';ctx.font='600 29px system-ui, Tahoma, sans-serif';
+  ctx.fillText(group.ms.length+' مباراة منتهية · موسم 2026–2027',W/2,218);
+
+  const stats=Object.fromEntries((data.matches||[]).map(a=>[a.match_id,a]));
+  const withPreds=group.ms.map(m=>({...m,agg:stats[m.id]||{total_predictions:0,correct_predictions:0,exact_predictions:0}}))
+    .filter(m=>+m.agg.total_predictions>0)
+    .map(m=>({...m,pct:Math.round(100*+m.agg.correct_predictions/+m.agg.total_predictions)}));
+  const easy=[...withPreds].sort((a,b)=>b.pct-a.pct||b.agg.total_predictions-a.agg.total_predictions)[0];
+  const surprise=[...withPreds].sort((a,b)=>a.pct-b.pct||b.agg.total_predictions-a.agg.total_predictions)[0];
+  const stars=data.stars||[];
+  const starPoints=stars[0]?.points??0;
+
+  const section=(y,h,title)=>{
+    ctx.fillStyle='rgba(255,255,255,.055)';
+    roundRect(ctx,64,y,W-128,h,30);ctx.fill();
+    ctx.strokeStyle='rgba(232,185,62,.42)';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#ffd95e';ctx.font='900 38px system-ui, Tahoma, sans-serif';
+    ctx.fillText(title,W/2,y+56);
+  };
+
+  // نجم الجولة
+  section(252,300,'🏆 نجم الجولة');
+  const shownStars=stars.slice(0,4);
+  const starW=Math.min(220,(W-220)/Math.max(1,shownStars.length));
+  const startX=W/2+(shownStars.length-1)*starW/2;
+  shownStars.forEach((s,i)=>{
+    const cx=startX-i*starW, cy=392;
+    const team=normFavTeam(s.favorite_team);
+    ctx.beginPath();ctx.arc(cx,cy,58,0,Math.PI*2);
+    ctx.fillStyle=team?FAV_MAP[team].shirt:'#0a7a42';ctx.fill();
+    ctx.lineWidth=5;ctx.strokeStyle='#f5c542';ctx.stroke();
+    ctx.font='66px system-ui, sans-serif';
+    ctx.fillText(AVATAR_EMOJI[normAvatarType(s.avatar_type)],cx,cy+24);
+    ctx.fillStyle='#f7f5ec';ctx.font='900 31px system-ui, Tahoma, sans-serif';
+    ctx.fillText(fitText(ctx,s.display_name,starW-14),cx,cy+104);
+  });
+  ctx.fillStyle='#8ff5b7';ctx.font='900 34px system-ui, Tahoma, sans-serif';
+  ctx.fillText(starPoints+' نقطة في الجولة'+(stars.length>4?' · و'+(stars.length-4)+' متعادلين آخرين':''),W/2,532);
+
+  const drawMatchSection=async(y,title,m,emptyText)=>{
+    section(y,292,title);
+    if(!m){
+      ctx.fillStyle='#b9c9bf';ctx.font='700 32px system-ui, Tahoma, sans-serif';
+      ctx.fillText(emptyText,W/2,y+170);return;
+    }
+    const [homeLogo,awayLogo]=await Promise.all([
+      loadSummaryImage(logoFor(m.home_team)||m.home_logo),
+      loadSummaryImage(logoFor(m.away_team)||m.away_logo)
+    ]);
+    const drawTeam=(cx,name,logo)=>{
+      if(logo){
+        const size=104,ratio=Math.min(size/logo.width,size/logo.height);
+        ctx.drawImage(logo,cx-logo.width*ratio/2,y+82,logo.width*ratio,logo.height*ratio);
+      }else{
+        ctx.beginPath();ctx.arc(cx,y+134,50,0,Math.PI*2);
+        ctx.fillStyle='#0a7a42';ctx.fill();
+        ctx.strokeStyle='#f5c542';ctx.lineWidth=4;ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font='900 42px system-ui, Tahoma, sans-serif';
+        ctx.fillText(teamName(name).slice(0,1),cx,y+150);
+      }
+      ctx.fillStyle='#f7f5ec';ctx.font='900 32px system-ui, Tahoma, sans-serif';
+      ctx.fillText(fitText(ctx,teamName(name),300),cx,y+226);
+    };
+    drawTeam(W/2+300,m.home_team,homeLogo);
+    drawTeam(W/2-300,m.away_team,awayLogo);
+    ctx.fillStyle='#ffd95e';ctx.font='1000 62px system-ui, Tahoma, sans-serif';
+    ctx.fillText(m.home_score+' - '+m.away_score,W/2,y+158);
+    ctx.fillStyle='#8ff5b7';ctx.font='900 34px system-ui, Tahoma, sans-serif';
+    ctx.fillText(m.pct+'% توقّعوها صح',W/2,y+262);
+  };
+  await drawMatchSection(580,'✅ المباراة السهلة',easy,'ما فيه توقعات محسوبة بهذه الجولة');
+  await drawMatchSection(900,'😱 مفاجأة الجولة',surprise,'ما فيه توقعات محسوبة بهذه الجولة');
+
+  ctx.fillStyle='#f5c542';ctx.font='900 38px system-ui, Tahoma, sans-serif';
+  ctx.fillText('📊 النتائج الدقيقة في الجولة: '+(data.exact_total||0),W/2,1252);
+  ctx.fillStyle='#b9c9bf';ctx.font='600 27px system-ui, Tahoma, sans-serif';
+  ctx.fillText('predictions-site-six.vercel.app',W/2,1300);
+  return cv;
+}
+async function renderSummary(){
+  const group=summaryGroups[+$('#summaryRound').value];
+  const status=$('#summaryStatus'),msg=$('#summaryMsg'),img=$('#summaryPreview');
+  msg.textContent='';summaryBlob=null;
+  if(!group){ status.textContent='لا توجد جولات منتهية بعد';img.hidden=true;return; }
+  status.textContent='جاري تجهيز بطاقة الملخص…';
+  $('#summaryShare').disabled=true;$('#summarySave').disabled=true;
+  try{
+    let data;
+    if(demo) data=summaryDemoData(group);
+    else{
+      const {data:rpcData,error}=await sb.rpc('round_summary',
+        {p_match_ids:group.ms.map(m=>m.id)});
+      if(error) throw error;
+      data=rpcData;
+    }
+    const canvas=await drawSummaryCard(group,data);
+    summaryBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!summaryBlob) throw new Error('ما قدرنا نجهز الصورة');
+    summaryFileName='round-summary-'+group.comp+'-'+group.round.replace(/\s+/g,'-')+'.png';
+    img.src=URL.createObjectURL(summaryBlob);img.hidden=false;
+    status.textContent='بطاقة جاهزة للمشاركة 📸';
+    $('#summaryShare').disabled=false;$('#summarySave').disabled=false;
+  }catch(e){
+    status.textContent='ما قدرنا نجهز ملخص الجولة';
+    msg.textContent=e.message||'صار خطأ، حاول مرة ثانية';
+  }
+}
+function openSummary(){
+  summaryGroups=finishedRoundGroups();
+  const select=$('#summaryRound');
+  select.innerHTML=summaryGroups.map((g,i)=>
+    `<option value="${i}">${esc(COMPS[g.comp]||g.comp)} · ${esc(g.round)}</option>`).join('');
+  $('#summaryModal').hidden=false;
+  renderSummary();
+}
+function saveSummary(){
+  if(!summaryBlob) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(summaryBlob);a.download=summaryFileName;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  $('#summaryMsg').textContent='تم حفظ الصورة ✅';
+}
+$('#roundSummaryBtn').onclick=openSummary;
+$('#summaryRound').onchange=renderSummary;
+$('#summaryClose').onclick=()=>{ $('#summaryModal').hidden=true; };
+$('#summaryModal').onclick=e=>{ if(e.target===$('#summaryModal')) $('#summaryModal').hidden=true; };
+$('#summarySave').onclick=saveSummary;
+$('#summaryShare').onclick=async()=>{
+  if(!summaryBlob) return;
+  const file=new File([summaryBlob],summaryFileName,{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'ملخص الجولة',
+        text:'📸 ملخص الجولة من توقعات دوري روشن السعودي'});
+      $('#summaryMsg').textContent='تمت المشاركة ✅';
+    }else{
+      saveSummary();
+      $('#summaryMsg').textContent='حفظنا الصورة، ارفعها للواتساب من جهازك ✅';
+    }
+  }catch(e){
+    if(e.name!=='AbortError') $('#summaryMsg').textContent='ما تمت المشاركة، جرّب حفظ الصورة';
+  }
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') $('#summaryModal').hidden=true;
+});
