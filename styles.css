@@ -430,3 +430,4 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
 #summarySave{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);color:var(--txt)}
 #summaryShare:disabled,#summarySave:disabled{opacity:.45}
 @media(max-width:430px){.stars-actions{grid-template-columns:1fr}}
+.stars-actions:has(#roundSummaryBtn[hidden]){grid-template-columns:1fr}

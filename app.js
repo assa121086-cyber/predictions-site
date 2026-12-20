@@ -617,6 +617,7 @@ async function renderMembers(){
     :'<p class="empty">لسا ما فيه مشتركون.</p>';
   const cnt=$('#membersCount'); if(cnt) cnt.textContent=names.length;
   const rb=$('#groupReminderBtn'); if(rb) rb.hidden=!isAdmin();
+  const sb2=$('#roundSummaryBtn'); if(sb2) sb2.hidden=!isAdmin();
   box.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>kickMember(b));
 }
 async function kickMember(btn){
@@ -1008,6 +1009,8 @@ async function refreshAdminUI(){
   }catch{}
   const btn=$('#groupReminderBtn');
   if(btn) btn.hidden=!isAdmin();
+  const summaryBtn=$('#roundSummaryBtn');
+  if(summaryBtn) summaryBtn.hidden=!isAdmin();
 }
 function remainingText(iso){
   let sec=Math.max(0,Math.floor((+new Date(iso)-Date.now())/1000));
@@ -1338,6 +1341,7 @@ async function renderSummary(){
   }
 }
 function openSummary(){
+  if(!isAdmin()) return;
   summaryGroups=finishedRoundGroups();
   const select=$('#summaryRound');
   select.innerHTML=summaryGroups.map((g,i)=>
