@@ -603,13 +603,13 @@ function buildChips(){
 // ---------- المباريات والتوقع ----------
 
 // ---------- بطاقة «حالتك الآن» ----------
-const arCount=(n,one,two,many)=>n===1?one:n===2?two:n+' '+many;
+const arCount=(n,one,two,many,single)=>n===1?one:n===2?two:n+' '+(n<=10?many:(single||many));
 function relTime(ms){
   const min=Math.round(ms/60000);
-  if(min<60) return arCount(Math.max(min,1),'دقيقة واحدة','دقيقتين','دقائق');
+  if(min<60) return arCount(Math.max(min,1),'دقيقة واحدة','دقيقتين','دقائق','دقيقة');
   const hrs=Math.round(min/60);
-  if(hrs<24) return arCount(hrs,'ساعة واحدة','ساعتين','ساعات');
-  return arCount(Math.round(hrs/24),'يوم واحد','يومين','أيام');
+  if(hrs<24) return arCount(hrs,'ساعة واحدة','ساعتين','ساعات','ساعة');
+  return arCount(Math.round(hrs/24),'يوم واحد','يومين','أيام','يومًا');
 }
 function renderSmartBanner(){
   const el=$('#smartBanner'); if(!el) return;
@@ -626,7 +626,7 @@ function renderSmartBanner(){
     const n=openMissing.length;
     const today=openMissing.some(m=>dayKey(m.kickoff)===dayKey(new Date().toISOString()));
     cls='warn';
-    html=`<span class="smart-ico">⚠️</span><span class="smart-text">عندك <b>${arCount(n,'مباراة واحدة','مباراتين','مباريات')}</b> ${today?'اليوم':'بالجولة المفتوحة'} باقي ما توقّعتها</span>
+    html=`<span class="smart-ico">⚠️</span><span class="smart-text">عندك <b>${arCount(n,'مباراة واحدة','مباراتين','مباريات','مباراة')}</b> ${today?'اليوم':'بالجولة المفتوحة'} باقي ما توقّعتها</span>
       <button type="button" class="smart-btn" id="smartGo">توقّع الآن ‹</button>`;
   }else if(live.length){
     cls='live';
