@@ -148,3 +148,10 @@ td.teamcell .avatar{margin-inline-end:8px}
 .winner-btn img{width:22px;height:22px;object-fit:contain}
 .winner-btn .no-logo{width:22px;height:22px;font-size:12px;border-radius:50%;background:#0d3524;display:grid;place-items:center;color:var(--gold2)}
 .winner-btn.on{background:var(--gold2);color:#241a00;border-color:var(--gold2)}
+
+/* جوائز النجوم */
+.prizes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.prize{display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#0d3b26,#082a1a);border:1.5px solid #d4af37;border-radius:16px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.prize-ico{font-size:30px;line-height:1}
+.prize b{display:block;color:#fff;font-size:14px}
+.prize-amt{display:block;color:#f5d76e;font-weight:800;font-size:17px;margin-top:2px}
