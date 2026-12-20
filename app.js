@@ -529,9 +529,6 @@ async function loadData(){
   renderMatches(); renderStandings(); renderAccount();
 }
 
-// ---------- التنقل ----------
-function showPage(p){ document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='page-'+p);
-  
 // اهتزاز اللمس: آمن على كل المتصفحات، ومفعّل افتراضيًا ويُحفظ اختيار المستخدم.
 function hapticEnabled(){ try{ return localStorage.getItem('hapticEnabled')!=='0'; }catch{ return true; } }
 function triggerHaptic(type='light'){
@@ -551,6 +548,10 @@ function initHapticToggle(){
     try{ localStorage.setItem('hapticEnabled',on?'1':'0'); }catch{}
     paint(); if(on) triggerHaptic('success'); };
 }
+
+// ---------- التنقل ----------
+function showPage(p){ document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='page-'+p);
+  
 document.querySelectorAll('#bottom button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
   if(p==='stars') renderStars(); }
 document.querySelectorAll('#bottom button').forEach(b=>b.onclick=()=>{triggerHaptic('light');showPage(b.dataset.page);});
