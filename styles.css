@@ -517,3 +517,14 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
   border:2.5px solid rgba(245,197,66,.25);border-top-color:var(--gold2);
   animation:save-spin .7s linear infinite}
 @keyframes save-spin{to{transform:rotate(360deg)}}
+
+/* عدّاد المتوقعين ببطاقة المباراة */
+.match-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.match-meta .mine{margin:0}
+.pred-count{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.16);background:rgba(3,24,15,.5);
+  color:var(--muted);font-size:13px;font-weight:800;white-space:nowrap}
+.pred-count svg{flex:0 0 auto}
+.pred-count.first{color:var(--gold2);border-color:rgba(245,197,66,.45)}
+.pred-count.all{color:#241a00;background:linear-gradient(180deg,#ffd95e,var(--gold));
+  border-color:var(--gold)}
