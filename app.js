@@ -276,6 +276,30 @@ $('#authBtn').onclick=async()=>{
   }catch(e){ $('#authMsg').textContent=e.message||'صار خطأ، حاول مرة ثانية'; }
 };
 $('#logout').onclick=async()=>{ if(demo){localStorage.removeItem('demoUser')}else{await sb.auth.signOut()} location.reload(); };
+// الانسحاب: حذف التوقعات وتصفير النقاط وإخفاء الاسم، مع عودة ممكنة من الصفر
+const withdrawModal=$('#withdrawModal');
+function closeWithdraw(){ withdrawModal.hidden=true; }
+$('#withdrawBtn').onclick=()=>{ $('#withdrawMsg').textContent=''; withdrawModal.hidden=false; };
+$('#withdrawCancel').onclick=closeWithdraw;
+$('#withdrawClose').onclick=closeWithdraw;
+withdrawModal.addEventListener('click',e=>{ if(e.target===withdrawModal) closeWithdraw(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!withdrawModal.hidden) closeWithdraw(); });
+$('#withdrawConfirm').onclick=async()=>{
+  const btn=$('#withdrawConfirm'), msg=$('#withdrawMsg');
+  btn.disabled=true; btn.textContent='جاري الانسحاب…';
+  try{
+    if(demo){ const d=demoDB.get(); delete d.preds[user.id]; demoDB.set(d); localStorage.removeItem('demoUser'); }
+    else{
+      const {error}=await sb.rpc('withdraw_me');
+      if(error) throw error;
+      await sb.auth.signOut();
+    }
+    location.reload();
+  }catch(e){
+    btn.disabled=false; btn.textContent='تأكيد الانسحاب';
+    msg.textContent='تعذّر الانسحاب الحين، جرّب مرة ثانية.';
+  }
+};
 $('#saveName').onclick=async()=>{
   const name=normName($('#accName').value); if(!name) return;
   if(demo){ const d=demoDB.get();
@@ -432,7 +456,7 @@ let avatarCache=null, avatarCacheAt=0;
 async function fetchProfiles(){
   if(avatarCache && Date.now()-avatarCacheAt<15000) return avatarCache;
   let {data,error}=await sb.from('profiles')
-    .select('id,display_name,avatar_type,favorite_team')
+    .select('id,display_name,avatar_type,favorite_team,withdrawn')
     .order('created_at',{ascending:true}).order('id',{ascending:true});
   if(error){
     ({data,error}=await sb.from('profiles').select('id,display_name')
@@ -449,6 +473,11 @@ async function enter(){
     if(!data){ const name=user.user_metadata?.display_name||user.email.split('@')[0];
       await sb.from('profiles').insert({id:user.id,display_name:name}); data={display_name:name}; }
     profile=data;
+    if(profile.withdrawn){
+      await sb.rpc('reactivate_me');
+      profile.withdrawn=false;
+      setTimeout(()=>alert('أهلًا بعودتك 👋 تبدأ من الصفر، توقّع للمباريات القادمة'),600);
+    }
   }
   // لو أعمدة الصورة غير موجودة بعد بقاعدة البيانات، نأخذ اختيار الجهاز
   if(!demo && profile.avatar_type==null && profile.favorite_team==null){
@@ -862,9 +891,11 @@ async function renderMembers(){
     }else{
       const data=await fetchProfiles();
       names=data.map(r=>({...r,self:r.id===user.id}));
+      firstMemberId=names[0]?.id||null;
+      names=names.filter(r=>!r.withdrawn);
     }
   }catch(e){ box.innerHTML='<p class="empty">ما قدرنا نجلب أسماء المشتركين الحين.</p>'; return; }
-  firstMemberId=demo?null:(names[0]?.id||null); // أقدم مشترك = عبدالله، وبه تُعرف صلاحيته فيُعاد رسم القسم بزر الطرد
+  if(demo) firstMemberId=null; // أقدم مشترك = عبدالله، وبه تُعرف صلاحيته فيُعاد رسم القسم بزر الطرد
   const admin=isAdmin();
   box.innerHTML=names.length?`<div class="table-wrap"><table class="members-table"><tr><th>#</th><th>الاسم</th>${admin?'<th></th>':''}</tr>
     ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${avatarOf(r)}${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${(r.self||r.id===firstMemberId)?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table></div>`
