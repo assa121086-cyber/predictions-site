@@ -539,9 +539,26 @@ function triggerHaptic(type='light'){
     navigator.vibrate(patterns[type]??10);
   }catch{}
 }
+// آيفون: Safari لا يدعم navigator.vibrate، والاهتزاز يطلع فقط إذا لمس
+// الإصبع فعليًا label مربوطًا بمفتاح switch مخفي فوق الزر.
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)
+  ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const HAPTIC_OVERLAY=IS_IOS
+  ?'<label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>':'';
+function paintHapticSetting(){ document.body.classList.toggle('haptic-off',!hapticEnabled()); }
+document.addEventListener('click',e=>{
+  const label=e.target.closest?.('.haptic-overlay'); if(!label) return;
+  e.stopPropagation();
+  if(e.target===label) label.parentElement?.click();
+},true);
 function initHapticToggle(){
+  paintHapticSetting();
+  document.querySelectorAll('#bottom button').forEach(b=>{
+    if(IS_IOS&&!b.querySelector('.haptic-overlay'))
+      b.insertAdjacentHTML('beforeend',HAPTIC_OVERLAY);
+  });
   const t=$('#hapticToggle'); if(!t) return;
-  const paint=()=>{ const on=hapticEnabled();
+  const paint=()=>{ const on=hapticEnabled(); paintHapticSetting();
     t.classList.toggle('on',on); t.setAttribute('aria-checked',String(on)); };
   paint();
   t.onclick=()=>{ const on=!hapticEnabled();
@@ -568,9 +585,9 @@ function buildChips(){
   const up=upcomingList();
   const cnt=k=>k==='all'?up.length:up.filter(m=>m.competition===k).length;
   $('#compFilter').innerHTML=Object.entries(COMPS).map(([k,v])=>
-    `<button class="chip ${k===comp?'on':''}" data-comp="${k}">${v}${cnt(k)?`<span class="count">${cnt(k)}</span>`:''}</button>`).join('');
+    `<button class="chip ${k===comp?'on':''}" data-comp="${k}">${v}${HAPTIC_OVERLAY}${cnt(k)?`<span class="count">${cnt(k)}</span>`:''}</button>`).join('');
   $('#standFilter').innerHTML=Object.entries(COMPS).filter(([k])=>k!=='all').map(([k,v])=>
-    `<button class="chip ${k===standComp?'on':''}" data-scomp="${k}">${v}</button>`).join('');
+    `<button class="chip ${k===standComp?'on':''}" data-scomp="${k}">${v}${HAPTIC_OVERLAY}</button>`).join('');
   $('#upCount').textContent=up.length||'';
   // عدّاد الشريط السفلي: المباريات المفتوحة للتوقع الآن ولم يتوقعها بعد فقط
   const openNoPred=matches.filter(m=>visibleMatch(m)&&!myPreds[m.id]&&predState(m)==='open').length;
@@ -624,7 +641,7 @@ function renderMatches(){
     <h3 class="round-title">${esc(title)}</h3>
     <button type="button" class="round-arrow" data-round-nav="1" ${idx===groups.length-1?'disabled':''} aria-label="الجولة التالية" title="الجولة التالية">‹</button></div>
     <p class="round-sub"><b>${g.ms.length===1?'مباراة واحدة':g.ms.length===2?'مباراتان':g.ms.length+' مباريات'}</b> · ${esc(dateTxt)}${matchTab==='upcoming'&&noPred?` · ${noPred} بدون توقع`:''}</p>
-    <div class="round-pills">${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}</button>`).join('')}</div>`;
+    <div class="round-pills">${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}${HAPTIC_OVERLAY}</button>`).join('')}</div>`;
   const days={}; g.ms.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
   html+=Object.values(days).map(ms=>`<h3 class="day">${esc(dayLabel(ms[0].kickoff))}</h3>`+ms.map(matchCard).join('')).join('');
   // التحديث الدوري كل 30 ثانية لا يمسح أرقام توقع كتبها المستخدم ولم يحفظها
@@ -656,7 +673,7 @@ function renderMatches(){
   document.querySelectorAll('[data-round-nav]').forEach(b=>b.onclick=()=>{const n=idx+ +b.dataset.roundNav;
     if(groups[n]){selRound=groups[n].key;renderMatches();}});
   document.querySelectorAll('[data-joker]').forEach(b=>b.onclick=()=>{
-    b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر';
+    b.classList.toggle('on'); b.innerHTML=(b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر')+HAPTIC_OVERLAY;
     triggerHaptic(b.classList.contains('on')?'success':'light');
     scheduleAutoSave(b.dataset.joker); });
   document.querySelectorAll('[data-winner]').forEach(b=>b.onclick=()=>{
@@ -680,11 +697,11 @@ function stepper(m,side,value,team){
   const v=value==null||value===''?'':+value;
   return `<div class="stepper" role="group" aria-label="توقع ${esc(teamName(team))}">
     <button type="button" class="step-btn plus ${v!==''&&v>=STEP_MAX?'dim':''}" data-step="${m.id}:${side}:1"
-      aria-label="زيادة توقع ${esc(teamName(team))}" aria-disabled="${v!==''&&v>=STEP_MAX}">+</button>
+      aria-label="زيادة توقع ${esc(teamName(team))}" aria-disabled="${v!==''&&v>=STEP_MAX}">+${HAPTIC_OVERLAY}</button>
     <output class="step-value" id="sv-${side==='home'?'h':'a'}-${m.id}"
       aria-label="توقع ${esc(teamName(team))}">${v===''?'—':v}</output>
     <button type="button" class="step-btn minus ${v===''||v<=0?'dim':''}" data-step="${m.id}:${side}:-1"
-      aria-label="إنقاص توقع ${esc(teamName(team))}" aria-disabled="${v===''||v<=0}">−</button>
+      aria-label="إنقاص توقع ${esc(teamName(team))}" aria-disabled="${v===''||v<=0}">−${HAPTIC_OVERLAY}</button>
     <input type="hidden" id="${side==='home'?'h':'a'}-${m.id}" value="${v}">
   </div>`;
 }
@@ -795,7 +812,7 @@ function matchCard(m){
       <button type="button" class="winner-btn ${p?.winner_pick==='away'?'on':''}" data-winner="${m.id}:away">${logo(m.away_logo,m.away_team)}${esc(teamName(m.away_team))}</button>
     </div>`:'';
     below=wpick+`<div class="predict-actions">
-      <button class="joker ${p?.is_joker?'on':''}" data-joker="${m.id}">${p?.is_joker?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'}</button>
+      <button class="joker ${p?.is_joker?'on':''}" data-joker="${m.id}">${p?.is_joker?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'}${HAPTIC_OVERLAY}</button>
       <button type="button" class="save-status ${p?'saved':''}" id="save-status-${m.id}"
         data-save-status="${m.id}" ${p?'':'hidden'}>${p?'✅ تم الحفظ':''}</button></div>
       <p class="when">${closesIn(m)}</p>`;
