@@ -596,3 +596,9 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
   .step-btn,.joker,#bottom button,.chip{transition:none}
   .step-btn:active,.joker:active,#bottom button:active,.chip:active{transform:none}
 }
+
+.step-btn,.joker,#bottom button,.chip,.round-pill{position:relative}
+.haptic-overlay{position:absolute;inset:0;z-index:2;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.haptic-overlay input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+body.haptic-off .haptic-overlay{display:none}
