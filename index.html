@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>توقعات دوري روشن السعودي</title>
-<meta name="theme-color" content="#06281c">
+<meta name="theme-color" content="#04170f">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="توقعات روشن">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="توقعات روشن">
@@ -107,6 +108,15 @@
     </div>
   </section>
 </main>
+<aside id="installBanner" class="install-banner" hidden>
+  <img src="/icon-192.png" alt="" width="46" height="46">
+  <div class="install-copy">
+    <b>ثبّت التطبيق على جوالك</b>
+    <span id="installHint">افتحه بملء الشاشة مثل التطبيقات الرسمية</span>
+  </div>
+  <button id="installBtn" type="button">تثبيت</button>
+  <button id="installClose" type="button" aria-label="إغلاق بانر التثبيت">✕</button>
+</aside>
 <nav id="bottom" hidden>
   <button data-page="matches" class="on"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 7 3.2 2.3-1.2 3.7h-4L8.8 9.3Z"/><path d="M12 2v5M20.6 7.6l-5.4 1.7M17.2 20.4 14 13M6.8 20.4 10 13M3.4 7.6l5.4 1.7"/></svg><em id="navCount" class="nav-badge" hidden></em></span><span>المباريات</span></button>
   <button data-page="standings"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><span>الترتيب</span></button>

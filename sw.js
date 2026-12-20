@@ -1,0 +1,60 @@
+// Service Worker خفيف: يسرّع فتح التطبيق ويتيح تثبيته،
+// دون تخزين بيانات الحساب أو التوقعات أو نتائج المباريات.
+const CACHE = 'roshn-predictions-v1';
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/styles.css',
+  '/app.js',
+  '/config.js',
+  '/manifest.webmanifest',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
+  '/favicon-32.png'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  // لا نتدخل في API المزامنة ولا Supabase ولا أي مصدر خارجي:
+  // النتائج والتوقعات والحسابات دائمًا من الشبكة مباشرة.
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+
+  // ملفات التطبيق: الشبكة أولًا حتى تصل التحديثات فورًا،
+  // والنسخة المخزنة احتياط عند ضعف الاتصال.
+  event.respondWith(
+    fetch(request)
+      .then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        if (request.mode === 'navigate') return caches.match('/index.html');
+        throw new Error('offline');
+      })
+  );
+});

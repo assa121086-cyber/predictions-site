@@ -874,3 +874,61 @@ async function renderAccount(){
   }else{ const {data}=await sb.auth.getSession();
     if(data.session){ user=data.session.user; enter(); } }
 })();
+
+// ---------- PWA: تثبيت التطبيق على الشاشة الرئيسية ----------
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  });
+}
+const isStandaloneApp=()=>window.matchMedia('(display-mode: standalone)').matches
+  ||window.navigator.standalone===true;
+const isIOSDevice=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)
+  ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isMobileDevice=()=>isIOSDevice()||/android/i.test(navigator.userAgent);
+let deferredInstallPrompt=null;
+function installDismissed(){
+  try{ return Date.now()-(+localStorage.getItem('installBannerDismissedAt')||0)<14*86400e3; }
+  catch{ return false; }
+}
+function showInstallBanner(){
+  const banner=$('#installBanner'); if(!banner) return;
+  if(isStandaloneApp()||installDismissed()||!isMobileDevice()){ banner.hidden=true; return; }
+  if(!isIOSDevice()&&!deferredInstallPrompt){ banner.hidden=true; return; }
+  $('#installHint').textContent=isIOSDevice()
+    ?'اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»'
+    :'افتحه بملء الشاشة مثل التطبيقات الرسمية';
+  $('#installBtn').textContent=isIOSDevice()?'كيف؟':'تثبيت';
+  banner.hidden=false;
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  showInstallBanner();
+});
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  const banner=$('#installBanner'); if(banner) banner.hidden=true;
+  try{ localStorage.setItem('installBannerDismissedAt',String(Date.now())); }catch{}
+});
+$('#installClose').onclick=()=>{
+  $('#installBanner').hidden=true;
+  try{ localStorage.setItem('installBannerDismissedAt',String(Date.now())); }catch{}
+};
+$('#installBtn').onclick=async()=>{
+  if(isIOSDevice()){
+    $('#installHint').innerHTML='من Safari: اضغط <b>المشاركة ⬆️</b> أسفل الشاشة، ثم <b>إضافة إلى الشاشة الرئيسية</b>، ثم <b>إضافة</b>.';
+    $('#installBtn').textContent='تمام';
+    $('#installBtn').onclick=()=>{ $('#installBanner').hidden=true; };
+    return;
+  }
+  if(!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice.catch(()=>null);
+  deferredInstallPrompt=null;
+  $('#installBanner').hidden=true;
+  if(choice?.outcome!=='accepted'){
+    try{ localStorage.setItem('installBannerDismissedAt',String(Date.now())); }catch{}
+  }
+};
+showInstallBanner();
