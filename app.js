@@ -601,7 +601,64 @@ function buildChips(){
 }
 
 // ---------- المباريات والتوقع ----------
+
+// ---------- بطاقة «حالتك الآن» ----------
+const arCount=(n,one,two,many)=>n===1?one:n===2?two:n+' '+many;
+function relTime(ms){
+  const min=Math.round(ms/60000);
+  if(min<60) return arCount(Math.max(min,1),'دقيقة واحدة','دقيقتين','دقائق');
+  const hrs=Math.round(min/60);
+  if(hrs<24) return arCount(hrs,'ساعة واحدة','ساعتين','ساعات');
+  return arCount(Math.round(hrs/24),'يوم واحد','يومين','أيام');
+}
+function renderSmartBanner(){
+  const el=$('#smartBanner'); if(!el) return;
+  const now=Date.now();
+  const visible=matches.filter(m=>visibleMatch(m));
+  const openMissing=visible.filter(m=>predState(m)==='open'&&!myPreds[m.id])
+    .sort((x,y)=>+new Date(x.kickoff)-+new Date(y.kickoff));
+  const live=visible.filter(m=>m.status==='live');
+  const next=visible.filter(m=>m.status==='scheduled'&&+new Date(m.kickoff)>now)
+    .sort((x,y)=>+new Date(x.kickoff)-+new Date(y.kickoff))[0];
+  const near=next&&+new Date(next.kickoff)-now<=24*3600e3;
+  let cls='', html='';
+  if(openMissing.length){
+    const n=openMissing.length;
+    const today=openMissing.some(m=>dayKey(m.kickoff)===dayKey(new Date().toISOString()));
+    cls='warn';
+    html=`<span class="smart-ico">⚠️</span><span class="smart-text">عندك <b>${arCount(n,'مباراة واحدة','مباراتين','مباريات')}</b> ${today?'اليوم':'بالجولة المفتوحة'} باقي ما توقّعتها</span>
+      <button type="button" class="smart-btn" id="smartGo">توقّع الآن ‹</button>`;
+  }else if(live.length){
+    cls='live';
+    html=`<span class="live-dot"></span><span class="smart-text">فيه مباراة جارية الآن — تابع النقاط لايف 🔴</span>
+      <button type="button" class="smart-btn" id="smartStars">جدول النجوم ‹</button>`;
+  }else if(near&&myPreds[next.id]){
+    cls='done';
+    html=`<span class="smart-ico">✅</span><span class="smart-text">أقرب مباراة بعد <b>${relTime(+new Date(next.kickoff)-now)}</b> — توقعك محفوظ</span>
+      <span class="smart-badge">مكتمل</span>`;
+  }else if(near){
+    cls='done';
+    html=`<span class="smart-ico">✅</span><span class="smart-text">أقرب مباراة بعد <b>${relTime(+new Date(next.kickoff)-now)}</b> — التوقع يفتح قبل الجولة بيوم</span>`;
+  }
+  el.hidden=!html;
+  el.className='smart-banner '+cls;
+  el.innerHTML=html;
+  const go=$('#smartGo');
+  if(go) go.onclick=()=>{ triggerHaptic('light');
+    const m=openMissing[0];
+    comp='all'; matchTab='upcoming'; selRound=null; renderMatches();
+    requestAnimationFrame(()=>{
+      let card=document.querySelector(`#matches [data-match-card="${CSS.escape(m.id)}"]`);
+      if(!card){ comp=m.competition; selRound=null; renderMatches();
+        card=document.querySelector(`#matches [data-match-card="${CSS.escape(m.id)}"]`); }
+      if(card){ card.scrollIntoView({behavior:'smooth',block:'center'});
+        card.classList.add('smart-flash'); setTimeout(()=>card.classList.remove('smart-flash'),1600); }
+    }); };
+  const st=$('#smartStars');
+  if(st) st.onclick=()=>{ triggerHaptic('light'); showPage('stars'); };
+}
 function renderMatches(){
+  renderSmartBanner();
   buildChips();
   $('#tabUpcoming').classList.toggle('on',matchTab==='upcoming');
   $('#tabResults').classList.toggle('on',matchTab==='results');
@@ -910,7 +967,7 @@ async function savePred(id){
     if(firstSave&&predTotal){ predCounts[id]=(predCounts[id]||0)+1; paintPredCount(id); }
     if(firstSave) triggerHaptic('success');
     setSaveStatus(id,'saved','✅ تم الحفظ');
-    buildChips(); renderAccount();
+    buildChips(); renderAccount(); renderSmartBanner();
   }catch(e){
     const msg=/جوكر/.test(e.message||'')?e.message:'تعذّر الحفظ، اضغط لإعادة المحاولة';
     setSaveStatus(id,'error',msg);
