@@ -250,3 +250,13 @@ header h1{font-size:clamp(18px,4.8vw,25px)}
 .zone-dot.zone-elite{background:#2ee66b}.zone-dot.zone-playoff{background:#35a7ff}
 .zone-dot.zone-acl2{background:#7dd3fc}.zone-dot.zone-drop{background:#ff4d4d}
 .zone-note{color:var(--muted);text-align:center;font-size:12.5px;margin:6px 4px 0;line-height:1.6}
+
+/* إصلاح فحص الجوال: إلغاء قناع التدرج عن شريط الفلاتر لأنه ظهر أسود
+   فارغًا في متصفح الجهاز، وإبراز خط المركز الأول فوق تظليل ناديك */
+.chips-scroll{mask-image:none;-webkit-mask-image:none;background:transparent}
+.chips-scroll .chip{background:#0d3a28;color:#eef6f0;border-color:#2a6b48}
+.chips-scroll .chip.on{background:var(--gold2);color:#241a00;border-color:var(--gold2)}
+.stand-table td.pos::before{z-index:2}
+.stand-table td.pos span{position:relative;z-index:1}
+.stand-table tr.fav-row{box-shadow:none}
+.stand-table tr.fav-row td{border-top:1.5px solid rgba(245,197,66,.65);border-bottom:1.5px solid rgba(245,197,66,.65)}
