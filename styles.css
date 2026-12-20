@@ -708,3 +708,6 @@ html,body{overscroll-behavior-y:contain}
 .stars-table{min-width:0!important;width:100%;font-size:14px}
 .stars-table th,.stars-table td{padding:8px 5px}
 .stars-table .teamcell{max-width:130px}
+
+.podium-name{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;min-height:24px}
+.podium-name .me-badge{margin:0}
