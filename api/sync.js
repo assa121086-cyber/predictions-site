@@ -37,7 +37,8 @@ const COMPS = [
 const TSDB = [ { key:'king', id:'5649' }, { key:'super', id:'5650' } ];
 
 
-// بذرة مؤكدة: الأوقات بتوقيت الرياض (+03:00). النهائي لا يُضاف قبل معرفة طرفيه.
+// بذرة مؤكدة: الأوقات بتوقيت الرياض (+03:00). نهائي السوبر يُضاف تلقائيًا
+// بـensureSuperFinal بعد انتهاء نصفَي النهائي ومعرفة الفائزَين.
 const seed = (id, competition, round_label, round_sort, home, away, kickoffRiyadh) => ({
   id, competition, round_label, round_sort,
   home_team: home, away_team: away, home_logo: null, away_logo: null,
@@ -377,12 +378,37 @@ async function liveSync(report){
   if(errors.length) report.live_errors=errors;
 }
 
+// نهائي السوبر (الأربعاء 23 ديسمبر 2026، 7:00 مساءً الرياض): لا يُبذر قبل
+// معرفة طرفيه، فيُنشأ هنا فور انتهاء نصفَي النهائي من الفائزَين (حتى لو
+// حُسم نصف النهائي بركلات الترجيح المسجلة في minute)، حتى يفتح توقعه قبل
+// النهائي بيوم مثل بقية الجولات. نهائي بدأ أو انتهى لا يُمس أبدًا.
+function semiWinner(m){
+  if(!m||m.status!=='finished'||m.home_score==null||m.away_score==null) return null;
+  if(m.home_score!==m.away_score) return m.home_score>m.away_score?m.home_team:m.away_team;
+  const pen=String(m.minute||'').match(/(\d+)\s*-\s*(\d+)/);
+  if(!pen||pen[1]===pen[2]) return null;
+  return Number(pen[1])>Number(pen[2])?m.home_team:m.away_team;
+}
+async function ensureSuperFinal(report){
+  const rows=await supaGet('matches?select=*&id=in.("seed:super:sf1","seed:super:sf2","seed:super:final")');
+  const byId=Object.fromEntries(rows.map(r=>[r.id,r]));
+  const w1=semiWinner(byId['seed:super:sf1']), w2=semiWinner(byId['seed:super:sf2']);
+  if(!w1||!w2){ report.super_final='waiting'; return; }
+  const existing=byId['seed:super:final'];
+  if(existing&&(existing.status==='live'||existing.status==='finished')){
+    report.super_final='preserved'; return; }
+  const row={...seed('seed:super:final','super','النهائي',2,w1,w2,'2026-12-23T19:00:00+03:00'),
+    home_logo:logoFor(w1), away_logo:logoFor(w2)};
+  await supa('matches','POST',[row]);
+  report.super_final=`${w1} vs ${w2}`;
+}
+
 export default async function handler(req, res){
   if(!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY)
     return res.status(500).json({ error:'متغيرات SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY غير مضبوطة بالخادم' });
   const report = {}; const logoMap = {};
   if(req.query?.live){ // مزامنة حية خفيفة فقط: نتيجة ودقيقة مباريات اليوم
-    try{ await liveSync(report);
+    try{ await liveSync(report); await ensureSuperFinal(report);
       return res.status(200).json({ ok:true, live:true, report, at:new Date().toISOString() });
     }catch(e){ return res.status(502).json({ ok:false, live:true, error:String(e.message||e), report }); }
   }
@@ -472,7 +498,7 @@ export default async function handler(req, res){
     report.gulf_standings=gulfRows.length;
     // تحديث حي أخير حتى لا تمسح المزامنة الكاملة نتيجة/دقيقة مباراة جارية
     // (خصوصًا بذور السوبر والملك والخليج المحمية من الرجوع لـscheduled).
-    try{ await liveSync(report); }catch(e){ report.live_errors=[String(e.message||e)]; }
+    try{ await liveSync(report); await ensureSuperFinal(report); }catch(e){ report.live_errors=[String(e.message||e)]; }
     res.status(200).json({ ok:true, report, at:new Date().toISOString() });
   }catch(e){ res.status(502).json({ ok:false, error:String(e.message||e), report }); }
 }
