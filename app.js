@@ -86,7 +86,7 @@ const demo = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
 const sb = demo ? null : window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 let firstMemberId=null; // أول مشترك مسجل بالموقع (عبدالله) — يُعرف عند جلب المشتركين
 const isAdmin=()=>!!user&&!!firstMemberId&&user.id===firstMemberId; // عبدالله وحده: أول مشترك مسجل
-let user=null, profile=null, matches=[], standings=[], myPreds={}, comp='all', standComp='league', starMode='month', matchTab='upcoming', selRound=null, centeredRound=null;
+let user=null, profile=null, matches=[], standings=[], myPreds={}, predCounts={}, predTotal=0, comp='all', standComp='league', starMode='month', matchTab='upcoming', selRound=null, centeredRound=null;
 
 // وضع تجريبي محلي فقط قبل ربط Supabase: حسابات وتوقعات بـlocalStorage للاختبار.
 const demoDB = {
@@ -321,6 +321,8 @@ async function loadData(){
   if(demo){
     matches=DEMO_MATCHES; standings=[];
     const d=demoDB.get(); myPreds=d.preds[user.id]||{};
+    predTotal=Object.keys(d.users).length; predCounts={};
+    Object.values(d.preds).forEach(ps=>Object.keys(ps).forEach(mid=>predCounts[mid]=(predCounts[mid]||0)+1));
     $('#syncInfo').textContent='وضع تجريبي محلي — اربط Supabase من config.js عشان تنحفظ الحسابات والتوقعات فعليًا.';
   }else{
     // أثناء مباراة حية أو قبل بدايتها بقليل: مزامنة حية خفيفة كل 30 ثانية
@@ -336,12 +338,17 @@ async function loadData(){
     const last=+localStorage.getItem('lastSync')||0;
     if(Date.now()-last>600e3){ localStorage.setItem('lastSync',Date.now());
       fetch('/api/sync').catch(()=>{}); }
-    const [m,s,p]=await Promise.all([
+    const [m,s,p,c]=await Promise.all([
       sb.from('matches').select('*').order('kickoff').limit(2000),
       sb.from('standings').select('*').order('position'),
-      sb.from('predictions').select('*').eq('user_id',user.id)]);
+      sb.from('predictions').select('*').eq('user_id',user.id),
+      // عدّاد المتوقعين: استعلام مجمع واحد يرجع أعدادًا فقط، بلا أسماء أو توقعات
+      sb.rpc('prediction_counts')]);
     matches=m.data||[]; normalizeAsiaRounds(); normalizeLeagueRounds(); standings=s.data||[];
     myPreds=Object.fromEntries((p.data||[]).map(x=>[x.match_id,x]));
+    predCounts={}; predTotal=0;
+    (c.data||[]).forEach(r=>{ predTotal=+r.total||predTotal;
+      if(r.match_id) predCounts[r.match_id]=+r.predicted||0; });
     $('#syncInfo').textContent='تم التحديث '+new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date());
   }
   renderMatches(); renderStandings(); renderAccount();
@@ -512,6 +519,20 @@ function stepPrediction(mid,side,delta){
   }
   paintStepper(mid); syncWinnerBox(mid); scheduleAutoSave(mid);
 }
+// شارة عدّاد المتوقعين: عدد إجمالي فقط، بلا أسماء أو توقعات أحد.
+const USERS_SVG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+function predCountBadge(m){
+  if(!predTotal) return '';
+  const n=predCounts[m.id]||0;
+  if(n===0) return `<span class="pred-count first" data-pred-count="${m.id}">⚡ كن أول من يتوقّع</span>`;
+  if(n>=predTotal) return `<span class="pred-count all" data-pred-count="${m.id}">🔥 الكل توقّع (${predTotal}/${predTotal})</span>`;
+  return `<span class="pred-count" data-pred-count="${m.id}">${USERS_SVG} ${n} من ${predTotal} توقّعوا</span>`;
+}
+function paintPredCount(id){
+  const el=document.querySelector(`#matches [data-pred-count="${CSS.escape(id)}"]`);
+  const m=matches.find(x=>x.id===id);
+  if(el&&m) el.outerHTML=predCountBadge(m);
+}
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
   const live=m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:'';
@@ -549,7 +570,7 @@ function matchCard(m){
   return `<div class="match ${st==='open'&&p?'saved':''}" data-match-card="${m.id}">
     <div class="match-top"><span class="match-when">${fmtDate(m.kickoff)}</span>
     <span class="comp-badge">${esc(COMP_FULL[m.competition]||m.competition)}${m.round_label?' · '+esc(roundName(m.round_label)):''}</span></div>
-    <span class="mine">توقعي</span>
+    <div class="match-meta"><span class="mine">توقعي</span>${predCountBadge(m)}</div>
     <div class="teams">
       <div class="team">${logo(m.home_logo,m.home_team)}<div>${esc(teamName(m.home_team))}</div></div>
       ${center}
@@ -616,7 +637,9 @@ async function savePred(id){
       const {error}=await sb.from('predictions').upsert({user_id:user.id,...row},{onConflict:'user_id,match_id'});
       if(error) throw error; // قفل الجولة والجوكر تفرضهما قاعدة البيانات
     }
+    const firstSave=!myPreds[id];
     myPreds[id]=row;
+    if(firstSave&&predTotal){ predCounts[id]=(predCounts[id]||0)+1; paintPredCount(id); }
     setSaveStatus(id,'saved','✅ تم الحفظ');
     buildChips(); renderAccount();
   }catch(e){
