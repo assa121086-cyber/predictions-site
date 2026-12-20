@@ -351,3 +351,10 @@ td.teamcell{min-width:150px}
   .fav-team{font-size:12px}
   #bottom button{font-size:13.5px}
 }
+
+/* إصلاح شريط الجولات الأسود على الجوال: إلغاء قناع التدرج مثل الفلاتر */
+.round-pills{mask-image:none;-webkit-mask-image:none;background:transparent}
+.round-pill{background:#0d3a28;color:#eef6f0;border-color:#2a6b48}
+.round-pill.on{background:var(--green);color:#04240f;border-color:var(--green)}
+.stars-table{min-width:460px}
+@media(max-width:560px){.stand-table{min-width:600px;font-size:13px}.stand-table td,.stand-table th{padding-inline:3px}td.teamcell{min-width:132px}}
