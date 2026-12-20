@@ -557,7 +557,55 @@ document.addEventListener('click',e=>{
 },true);
 function initHapticToggle(){
   paintHapticSetting();
-  document.querySelectorAll('#bottom button').forEach(b=>{
+  
+// ---------- سحب الشاشة للتحديث ----------
+let ptrStartY=null, ptrPull=0, ptrBusy=false, ptrLast=0, ptrArmed=false;
+const ptrEl=()=>$('#ptr');
+function ptrPaint(){
+  const el=ptrEl(); if(!el) return;
+  el.style.transform=`translate(-50%,${Math.min(ptrPull,90)-70}px)`;
+  el.style.opacity=ptrPull>4||ptrBusy?'1':'0';
+  $('#ptrBall').style.transform=`rotate(${ptrPull*4}deg)`;
+  el.classList.toggle('armed',ptrPull>=60||ptrBusy);
+  $('#ptrText').textContent=ptrBusy?'جاري التحديث...':ptrPull>=60?'اترك للتحديث':'اسحب للتحديث';
+}
+async function ptrRefresh(){
+  if(ptrBusy||Date.now()-ptrLast<3000) return;
+  ptrBusy=true; ptrLast=Date.now(); ptrPull=64;
+  $('#ptrBall').classList.add('ptr-spin'); ptrPaint();
+  const started=Date.now();
+  try{
+    if(!demo) await fetch('/api/sync?live=1').catch(()=>{});
+    await loadData();
+    if(!$('#page-stars').hidden) renderStars(); else renderMatches();
+    checkExactCelebration();
+  }catch{}
+  const wait=500-(Date.now()-started);
+  if(wait>0) await new Promise(r=>setTimeout(r,wait));
+  ptrBusy=false; ptrPull=0;
+  $('#ptrBall').classList.remove('ptr-spin'); ptrPaint();
+  triggerHaptic('success');
+}
+document.addEventListener('touchstart',e=>{
+  if(ptrBusy||window.scrollY>0) return;
+  if($('#page-matches').hidden&&$('#page-stars').hidden) return;
+  ptrStartY=e.touches[0].clientY; ptrPull=0; ptrArmed=false;
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(ptrStartY==null||ptrBusy) return;
+  const dy=e.touches[0].clientY-ptrStartY;
+  if(dy<=0||window.scrollY>0){ ptrPull=0; ptrPaint(); return; }
+  ptrPull=Math.min(90,dy*0.45); // مقاومة مرنة
+  if(ptrPull>=60&&!ptrArmed){ ptrArmed=true; triggerHaptic('light'); }
+  if(ptrPull<60) ptrArmed=false;
+  ptrPaint();
+},{passive:true});
+document.addEventListener('touchend',()=>{
+  if(ptrStartY==null) return;
+  const go=ptrPull>=60; ptrStartY=null;
+  if(go) ptrRefresh(); else { ptrPull=0; ptrPaint(); }
+});
+document.querySelectorAll('#bottom button').forEach(b=>{
     if(IS_IOS&&!b.querySelector('.haptic-overlay'))
       b.insertAdjacentHTML('beforeend',HAPTIC_OVERLAY);
   });
