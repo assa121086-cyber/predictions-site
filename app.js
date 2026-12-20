@@ -263,7 +263,7 @@ function initAvatarPicker(){
 $('#saveAvatar').onclick=async()=>{
   const msg=$('#avatarMsg'); msg.textContent='';
   profile.avatar_type=selAvatar; profile.favorite_team=selFav;
-  renderHello();
+  renderHello(); renderStandings(); // ينتقل تمييز «ناديك» بالترتيب فورًا
   if(demo){
     const d=demoDB.get(); d.users[user.id].avatar_type=selAvatar;
     d.users[user.id].favorite_team=selFav; demoDB.set(d);
@@ -541,25 +541,50 @@ async function savePred(id){
 }
 
 // ---------- الترتيب ----------
+// النادي المفضل للمستخدم داخل أي جدول: مقارنة بالاسم العربي الموحد حتى
+// تنجح مع صيغ المصدر المختلفة (Neom/NEOM SC مثلًا)، دون خلط المتشابهات
+// مثل الفيصلي السعودي والأردني لأن اسميهما العربيين مختلفان.
+const isFavTeamRow = team => !!profile?.favorite_team
+  && teamName(team)===teamName(profile.favorite_team);
+// مناطق دوري روشن 2026-2027: 1-3 آسيا النخبة مباشرة، 4-5 ملحق النخبة،
+// 6 آسيا 2 إذا كان بطل كأس الملك من الخمسة الأوائل، و16-18 الهبوط.
+function leagueZone(pos,total){
+  if(pos<=3) return 'zone-elite';
+  if(pos<=5) return 'zone-playoff';
+  if(pos===6) return 'zone-acl2';
+  if(pos>total-3) return 'zone-drop';
+  return '';
+}
 function renderStandings(){
   const rows=standings.filter(s=>s.competition===standComp);
   if(['super','king'].includes(standComp)){
     const ms=matches.filter(m=>m.competition===standComp).sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
     $('#standings').innerHTML=ms.length?ms.map((m,i)=>`${i===0||ms[i-1].round_label!==m.round_label?`<h3 class="round">${esc(COMP_FULL[standComp])} · ${esc(roundName(m.round_label))}</h3>`:''}<div class="match"><div class="when">${esc(roundName(m.round_label))}</div>
-      <div class="teams"><div class="team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.home_team))}</div>
+      <div class="teams"><div class="team ${isFavTeamRow(m.home_team)?'fav-team-card':''}">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.home_team))}</div>
       <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:''}</div>
-      <div class="team">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
+      <div class="team ${isFavTeamRow(m.away_team)?'fav-team-card':''}">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
       :'<p class="empty">مسار البطولة يظهر أول ما تنشر مبارياتها من المصدر.</p>';
     return;
   }
   if(!rows.length){ $('#standings').innerHTML='<p class="empty">الترتيب ما وصل من المصدر بعد.</p>'; return; }
   const groups={}; rows.forEach(r=>{(groups[r.group_label||'الترتيب']=groups[r.group_label||'الترتيب']||[]).push(r)});
-  $('#standings').innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([g,rs])=>`<h3 class="round">${esc(groupName(g))}</h3>
-    <table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
-    ${rs.sort((a,b)=>a.position-b.position).map(r=>`<tr class="${isSaudiTeam(r.team)?'saudi':''}"><td>${r.position}</td>
-      <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}</td>
+  $('#standings').innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([g,rs])=>{
+    const sorted=[...rs].sort((a,b)=>a.position-b.position);
+    return `<h3 class="round">${esc(groupName(g))}</h3>
+    <table class="stand-table"><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
+    ${sorted.map(r=>{ const fav=isFavTeamRow(r.team);
+      const zone=standComp==='league'?leagueZone(r.position,sorted.length):'';
+      return `<tr class="${isSaudiTeam(r.team)?'saudi':''} ${fav?'fav-row':''}"><td class="pos ${zone}"><span>${r.position}</span></td>
+      <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}${fav?' <span class="fav-badge">⭐ ناديك</span>':''}</td>
       <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
-      <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`).join('')}</table>`).join('');
+      <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`; }).join('')}</table>
+    ${standComp==='league'?`<div class="zone-legend" aria-label="دليل ألوان المراكز">
+      <span><i class="zone-dot zone-elite"></i>آسيا النخبة</span>
+      <span><i class="zone-dot zone-playoff"></i>ملحق النخبة</span>
+      <span><i class="zone-dot zone-acl2"></i>آسيا 2*</span>
+      <span><i class="zone-dot zone-drop"></i>الهبوط</span>
+    </div><p class="zone-note">* المركز السادس يتأهل لآسيا 2 إذا كان بطل كأس الملك من الخمسة الأوائل.</p>`:''}`;
+  }).join('');
 }
 
 // ---------- النجوم والحساب ----------
@@ -611,18 +636,59 @@ async function kickMember(btn){
     alert('ما قدرنا نطرد «'+name+'»: '+(e.message||'صار خطأ، حاول مرة ثانية'));
   }
 }
+// مؤشرات النجوم: 🎯 عدد النتائج الدقيقة، 🔥 سلسلة صحيحة متتالية من
+// 3 فأكثر (آخر توقعات محسوبة)، 🃏 فعّل جوكر الشهر المعروض (أو الحالي
+// بترتيب الموسم). كلها أعداد مجمعة من دالة leaderboard، بلا توقعات أحد.
+let lastStarRows=[], lastStarTitle='';
+const starBadges=r=>{
+  const exact=+r.exact_predictions||0, streak=+r.streak||0;
+  return `<span class="star-badges">
+    <span class="star-badge exact" title="توقعات دقيقة بالنتيجة بالضبط">🎯 ${exact}</span>
+    ${streak>=3?`<span class="star-badge fire" title="سلسلة توقعات صحيحة متتالية">🔥×${streak}</span>`:''}
+    ${r.joker_used?'<span class="star-badge joker-badge" title="فعّل جوكر الشهر">🃏</span>':''}
+  </span>`;
+};
+const starBadgesText=r=>{
+  const exact=+r.exact_predictions||0, streak=+r.streak||0;
+  return `🎯 ${exact}${streak>=3?` · 🔥×${streak}`:''}${r.joker_used?' · 🃏':''}`;
+};
+function podiumHTML(rows){
+  const medals=['🥇','🥈','🥉'], cls=['gold','silver','bronze'];
+  // بترتيب RTL: الثاني يمينًا، الأول بالمنتصف وأعلى، الثالث يسارًا
+  const order=[1,0,2];
+  return `<div class="podium" aria-label="منصة تتويج المراكز الثلاثة الأولى">${order.map(i=>{
+    const r=rows[i];
+    if(!r) return '<div class="podium-slot empty-slot"></div>';
+    const me=profile&&r.display_name===profile.display_name;
+    return `<div class="podium-slot podium-${cls[i]} ${me?'me':''}">
+      <div class="podium-medal" aria-hidden="true">${medals[i]}</div>
+      ${avatarOf(r,'avatar-podium')}
+      <div class="podium-name">${esc(r.display_name)}${me?' <span class="me-badge">أنت</span>':''}</div>
+      <div class="podium-points"><b>${r.points}</b><span>نقطة</span></div>
+      ${starBadges(r)}
+      <div class="podium-block"><span>${i+1}</span></div>
+    </div>`; }).join('')}</div>`;
+}
 async function renderStars(){
   renderMembers();
   let rows=[];
   if(demo){
     const d=demoDB.get();
+    const jokerMonth=starMode==='month'?$('#starMonth').value:riyadhYM(new Date().toISOString());
     rows=Object.entries(d.users).map(([email,u])=>{
-      let pts=0,n=0;
+      let pts=0,n=0,exact=0,joker=false; const settled=[];
       for(const [mid,p] of Object.entries(d.preds[email]||{})){
         const m=matches.find(x=>x.id===mid); if(!m) continue;
+        if(p.is_joker&&riyadhYM(m.kickoff)===jokerMonth) joker=true;
         if(starMode==='month' && riyadhYM(m.kickoff)!==$('#starMonth').value) continue;
-        const v=points(p,m); if(v!=null){pts+=v;n++;} }
-      return {display_name:u.name,avatar_type:u.avatar_type,favorite_team:u.favorite_team,points:pts,predictions:n}; }).sort((a,b)=>b.points-a.points);
+        const v=points(p,m); if(v!=null){pts+=v;n++;
+          if(p.home_goals===m.home_score&&p.away_goals===m.away_score) exact++;
+          settled.push({kickoff:m.kickoff,correct:v>0}); } }
+      settled.sort((a,b)=>+new Date(b.kickoff)-+new Date(a.kickoff));
+      let streak=0; for(const s of settled){ if(!s.correct) break; streak++; }
+      return {display_name:u.name,avatar_type:u.avatar_type,favorite_team:u.favorite_team,
+        points:pts,predictions:n,exact_predictions:exact,streak,joker_used:joker};
+    }).sort((a,b)=>b.points-a.points||b.exact_predictions-a.exact_predictions);
   }else{
     const {data,error}=await sb.rpc('leaderboard',{p_month:starMode==='month'?$('#starMonth').value:null});
     if(error){ $('#stars').innerHTML='<p class="empty">'+esc(error.message)+'</p>'; return; }
@@ -632,11 +698,115 @@ async function renderStars(){
       rows=rows.map(r=>({...r,avatar_type:byName[r.display_name]?.avatar_type,
         favorite_team:byName[r.display_name]?.favorite_team})); }catch{}
   }
-  $('#stars').innerHTML=rows.length?`<table><tr><th>#</th><th>الاسم</th><th>النقاط</th><th>توقعات محسوبة</th></tr>
-    ${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${avatarOf(r)}${i===0?'⭐ ':''}${esc(r.display_name)}</td>
-    <td><b>${r.points}</b></td><td>${r.predictions}</td></tr>`).join('')}</table>`
-    :'<p class="empty">لسا ما فيه نقاط محسوبة.</p>';
+  lastStarRows=rows;
+  lastStarTitle=starMode==='month'
+    ? 'نجم الشهر · '+new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',month:'long',year:'numeric'}).format(new Date($('#starMonth').value+'-15T12:00:00+03:00'))
+    : 'نجم الموسم كامل';
+  const shareBtn=$('#shareStars'); if(shareBtn) shareBtn.disabled=!rows.length;
+  if(!rows.length){ $('#stars').innerHTML='<p class="empty">لسا ما فيه نقاط محسوبة.</p>'; return; }
+  const rest=rows.slice(3);
+  $('#stars').innerHTML=podiumHTML(rows)+(rest.length?`<table class="stars-table">
+    <tr><th>#</th><th>الاسم</th><th>النقاط</th><th>توقعات محسوبة</th></tr>
+    ${rest.map((r,j)=>{ const i=j+3, me=profile&&r.display_name===profile.display_name;
+      return `<tr class="${me?'me-row':''}"><td>${i+1}</td>
+      <td class="teamcell"><span class="star-name">${avatarOf(r)}<span>${esc(r.display_name)}${me?' <span class="me-badge">أنت</span>':''}</span>${starBadges(r)}</span></td>
+      <td><b>${r.points}</b></td><td>${r.predictions}</td></tr>`; }).join('')}</table>`:'')
+    +'<p class="stars-legend">🎯 نتيجة دقيقة · 🔥 سلسلة صحيحة متتالية (3 فأكثر) · 🃏 فعّل جوكر الشهر</p>';
 }
+
+// صورة مشاركة الترتيب: تُرسم مباشرة على Canvas بنفس الهوية الخضراء
+// والذهبية بدل html2canvas، حتى لا تتعطل بشعارات خارجية محجوبة CORS
+// ولا تنكسر العربية RTL. على الجوال تفتح قائمة المشاركة (واتساب منها)،
+// وإن لم تدعمها المتصفحات تُنزَّل الصورة PNG جاهزة للإرفاق.
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function fitText(ctx,text,maxW){ let t=String(text||'');
+  if(ctx.measureText(t).width<=maxW) return t;
+  while(t.length>1&&ctx.measureText(t+'…').width>maxW) t=t.slice(0,-1);
+  return t+'…'; }
+async function shareStarsImage(){
+  const btn=$('#shareStars'), msg=$('#shareStarsMsg');
+  if(!lastStarRows.length) return;
+  btn.disabled=true; const old=btn.textContent; btn.textContent='جاري تجهيز الصورة…'; msg.textContent='';
+  try{
+    const rows=lastStarRows.slice(0,30), rest=rows.slice(3);
+    const W=1080, rowH=78, H=300+430+(rest.length?70+rest.length*rowH:0)+110;
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const ctx=cv.getContext('2d'); ctx.direction='rtl';
+    const grad=ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'#0a3d26'); grad.addColorStop(.45,'#06281c'); grad.addColorStop(1,'#04170f');
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#e8b93e'; ctx.lineWidth=6; roundRect(ctx,24,24,W-48,H-48,42); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillStyle='#f5c542';
+    ctx.font='900 58px system-ui, Tahoma, sans-serif';
+    ctx.fillText('🏆 ترتيب النجوم',W/2,118);
+    ctx.fillStyle='#f7f5ec'; ctx.font='800 40px system-ui, Tahoma, sans-serif';
+    ctx.fillText(fitText(ctx,lastStarTitle,W-180),W/2,182);
+    ctx.fillStyle='#b9c9bf'; ctx.font='600 30px system-ui, Tahoma, sans-serif';
+    ctx.fillText('توقعات دوري روشن السعودي · موسم 2026–2027',W/2,238);
+    // منصة التتويج: الثاني يمينًا، الأول منتصفًا وأعلى، الثالث يسارًا
+    const slots=[{i:1,x:92,c:'#c0c8ce',h:150},{i:0,x:390,c:'#f5c542',h:220},{i:2,x:688,c:'#cd7f32',h:105}];
+    const baseY=690;
+    for(const s of slots){ const r=rows[s.i]; if(!r) continue;
+      const cx=s.x+150;
+      ctx.font='64px system-ui, sans-serif'; ctx.fillText(['🥇','🥈','🥉'][s.i],cx,baseY-s.h-218);
+      const team=normFavTeam(r.favorite_team);
+      ctx.beginPath(); ctx.arc(cx,baseY-s.h-132,54,0,Math.PI*2);
+      ctx.fillStyle=team?FAV_MAP[team].shirt:'#0a7a42'; ctx.fill();
+      ctx.lineWidth=5; ctx.strokeStyle=s.c; ctx.stroke();
+      ctx.font='62px system-ui, sans-serif';
+      ctx.fillText(AVATAR_EMOJI[normAvatarType(r.avatar_type)],cx,baseY-s.h-108);
+      ctx.fillStyle='#f7f5ec'; ctx.font='800 34px system-ui, Tahoma, sans-serif';
+      ctx.fillText(fitText(ctx,r.display_name,286),cx,baseY-s.h-42);
+      ctx.fillStyle=s.c; ctx.font='900 38px system-ui, Tahoma, sans-serif';
+      ctx.fillText(`${r.points} نقطة`,cx,baseY-s.h+2);
+      const bg=ctx.createLinearGradient(0,baseY-s.h+18,0,baseY);
+      bg.addColorStop(0,s.c); bg.addColorStop(1,'#0d3a28');
+      ctx.fillStyle=bg; roundRect(ctx,s.x,baseY-s.h+18,300,s.h,18); ctx.fill();
+      ctx.fillStyle='#102016'; ctx.font='900 72px system-ui, sans-serif';
+      ctx.fillText(String(s.i+1),cx,baseY-s.h+18+s.h/2+26);
+    }
+    let y=baseY+56;
+    if(rest.length){
+      ctx.fillStyle='#b9c9bf'; ctx.font='700 28px system-ui, Tahoma, sans-serif'; ctx.textAlign='right';
+      ctx.fillText('باقي المتسابقين',W-84,y); y+=24;
+      rest.forEach((r,j)=>{ const i=j+3; y+=rowH;
+        ctx.fillStyle=j%2?'rgba(255,255,255,.045)':'rgba(255,255,255,.09)';
+        roundRect(ctx,64,y-rowH+12,W-128,rowH-10,18); ctx.fill();
+        ctx.textAlign='center'; ctx.fillStyle='#f5c542'; ctx.font='900 34px system-ui, sans-serif';
+        ctx.fillText(String(i+1),W-112,y-16);
+        ctx.textAlign='right'; ctx.fillStyle='#f7f5ec'; ctx.font='800 34px system-ui, Tahoma, sans-serif';
+        const label=`${AVATAR_EMOJI[normAvatarType(r.avatar_type)]} ${r.display_name}`;
+        ctx.fillText(fitText(ctx,label,560),W-162,y-16);
+        ctx.textAlign='left'; ctx.fillStyle='#b9c9bf'; ctx.font='700 27px system-ui, Tahoma, sans-serif';
+        ctx.fillText(starBadgesText(r),250,y-18);
+        ctx.fillStyle='#f5c542'; ctx.font='900 38px system-ui, sans-serif';
+        ctx.fillText(String(r.points),96,y-16);
+      });
+      y+=26;
+    }
+    ctx.textAlign='center'; ctx.fillStyle='#8fae9c'; ctx.font='600 27px system-ui, Tahoma, sans-serif';
+    ctx.fillText(lastStarRows.length>30?'أفضل 30 متسابقًا · 🎯 دقيقة · 🔥 سلسلة · 🃏 جوكر الشهر'
+      :'🎯 نتيجة دقيقة · 🔥 سلسلة صحيحة · 🃏 جوكر الشهر',W/2,H-62);
+    const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+    if(!blob) throw new Error('ما تجهزت الصورة');
+    const file=new File([blob],'ترتيب-النجوم.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'ترتيب النجوم',text:'🏆 ترتيب النجوم — '+lastStarTitle});
+      msg.textContent='انفتحت قائمة المشاركة، اختر واتساب ✅';
+    }else{
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='ترتيب-النجوم.png'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      msg.textContent='نزّلت صورة الترتيب ✅ أرفقها بالواتساب.';
+    }
+  }catch(e){
+    if(e&&e.name==='AbortError') msg.textContent='';
+    else msg.textContent='ما قدرنا نجهز الصورة، جرّب مرة ثانية.';
+  }finally{ btn.disabled=!lastStarRows.length; btn.textContent=old; }
+}
+$('#shareStars').onclick=shareStarsImage;
 function renderAccount(){
   const month=riyadhYM(new Date().toISOString());
   let season=0,mon=0,count=0,jokerUsed=false;

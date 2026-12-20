@@ -47,7 +47,7 @@
   </section>
 
   <section id="page-standings" class="page" hidden>
-    <div id="standFilter" class="chips"></div>
+    <div id="standFilter" class="chips chips-scroll"></div>
     <div id="standings"></div>
   </section>
 
@@ -61,6 +61,8 @@
       <button data-star="season" class="chip">نجم الموسم كامل</button>
       <input id="starMonth" type="month">
     </div>
+    <button id="shareStars" class="share-stars" type="button">📤 مشاركة الترتيب كصورة</button>
+    <p id="shareStarsMsg" class="share-msg" role="status"></p>
     <div id="stars"></div>
     <h3 class="round">👥 المشتركون (<span id="membersCount">…</span>)</h3>
     <div id="members"><p class="empty">جاري جلب أسماء المشتركين…</p></div>

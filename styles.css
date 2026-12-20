@@ -199,3 +199,54 @@ header h1{font-size:clamp(18px,4.8vw,25px)}
 .rules-list li:last-child{border-bottom:0}
 .rules-list b{display:block;color:var(--green);font-size:16px}
 .rules-list span{color:#e6eee8;font-size:15px}
+
+/* النجوم: منصة تتويج ومؤشرات ومشاركة، والترتيب: مناطق ونادي مفضل */
+.share-stars{width:100%;margin:2px 0 4px;padding:13px 16px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,var(--gold));color:#241a00;font-size:16.5px;font-weight:900;box-shadow:0 10px 22px rgba(232,185,62,.22)}
+.share-stars:active:not(:disabled){transform:scale(.985)}
+.share-stars:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.share-msg{min-height:1.35em;margin:4px 0 2px;text-align:center;color:var(--green);font-size:14px}
+.podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:8px;margin:14px 0 16px;padding:18px 10px 0;border:1.5px solid rgba(232,185,62,.45);border-radius:22px;background:radial-gradient(420px 190px at 50% -40px,rgba(245,197,66,.2),transparent 70%),linear-gradient(180deg,#0d3a28,#07271a)}
+.podium-slot{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.podium-slot.empty-slot{min-height:10px}
+.podium-medal{font-size:34px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.podium-gold .podium-medal{font-size:44px}
+.avatar-podium{width:62px;height:62px;border-width:3px;margin-top:7px}
+.avatar-podium .avatar-emoji{font-size:40px}
+.avatar-podium .avatar-crest{width:24px;height:24px;bottom:-6px;inset-inline-end:-6px}
+.podium-gold .avatar-podium{width:78px;height:78px}
+.podium-gold .avatar-podium .avatar-emoji{font-size:50px}
+.podium-name{max-width:100%;margin-top:8px;font-weight:900;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
+.podium-gold .podium-name{font-size:17.5px;color:#ffe9a8}
+.podium-points{margin-top:2px;color:var(--muted);font-size:13px}
+.podium-points b{color:var(--gold2);font-size:23px;margin-inline-end:4px}
+.podium-gold .podium-points b{font-size:29px}
+.podium-block{width:100%;margin-top:10px;border-radius:14px 14px 0 0;display:grid;place-items:center;color:#102016;font-size:34px;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.podium-gold .podium-block{height:104px;background:linear-gradient(180deg,#ffe27a,#d9a51f 55%,#8a6508)}
+.podium-silver .podium-block{height:76px;background:linear-gradient(180deg,#f2f5f7,#aeb9c2 55%,#69737c)}
+.podium-bronze .podium-block{height:56px;background:linear-gradient(180deg,#f0b27a,#c47a3a 55%,#7c4518)}
+.podium-slot.me .podium-name{color:var(--green)}
+.star-badges{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;vertical-align:middle}
+.podium .star-badges{justify-content:center;margin-top:5px}
+.star-badge{display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:800;line-height:1.45;white-space:nowrap}
+.star-badge.fire{background:rgba(255,94,0,.16);border-color:rgba(255,140,0,.5);color:#ffb27a}
+.star-badge.joker-badge{background:rgba(232,185,62,.16);border-color:rgba(232,185,62,.55)}
+.stars-table td{padding-top:10px;padding-bottom:10px}
+.star-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.stars-table tr.me-row,.stand-table tr.fav-row{background:linear-gradient(90deg,rgba(245,197,66,.24),rgba(61,220,132,.13))!important;box-shadow:inset 0 0 0 1.5px rgba(245,197,66,.55)}
+.stars-legend{color:var(--muted);text-align:center;font-size:13px;line-height:1.7;margin:10px 4px 0}
+@media(max-width:480px){.podium{gap:5px;padding-inline:6px}.podium-name{font-size:13.5px}.podium-gold .podium-name{font-size:15px}.avatar-podium{width:52px;height:52px}.avatar-podium .avatar-emoji{font-size:33px}.podium-gold .avatar-podium{width:66px;height:66px}.podium-gold .avatar-podium .avatar-emoji{font-size:43px}.podium-medal{font-size:28px}.podium-gold .podium-medal{font-size:36px}}
+/* خط جانبي ملون بجانب رقم المركز بدوري روشن */
+.stand-table td.pos{position:relative;font-weight:900;min-width:34px}
+.stand-table td.pos::before{content:"";position:absolute;inset-inline-start:0;top:5px;bottom:5px;width:4px;border-radius:99px;background:transparent}
+.stand-table td.pos.zone-elite::before{background:#2ee66b;box-shadow:0 0 7px rgba(46,230,107,.65)}
+.stand-table td.pos.zone-playoff::before{background:#35a7ff;box-shadow:0 0 7px rgba(53,167,255,.6)}
+.stand-table td.pos.zone-acl2::before{background:#7dd3fc}
+.stand-table td.pos.zone-drop::before{background:#ff4d4d;box-shadow:0 0 7px rgba(255,77,77,.55)}
+.fav-badge{background:var(--gold2);color:#241a00;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900;white-space:nowrap}
+.fav-team-card{background:rgba(245,197,66,.14);border:1.5px solid rgba(245,197,66,.65);border-radius:16px;padding:8px 4px}
+.zone-legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:10px 2px 0;color:#dfe9e1;font-size:13px}
+.zone-legend span{display:inline-flex;align-items:center;gap:6px}
+.zone-dot{width:4px;height:18px;border-radius:99px;display:inline-block}
+.zone-dot.zone-elite{background:#2ee66b}.zone-dot.zone-playoff{background:#35a7ff}
+.zone-dot.zone-acl2{background:#7dd3fc}.zone-dot.zone-drop{background:#ff4d4d}
+.zone-note{color:var(--muted);text-align:center;font-size:12.5px;margin:6px 4px 0;line-height:1.6}
