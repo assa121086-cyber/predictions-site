@@ -352,7 +352,12 @@ function showPage(p){ document.querySelectorAll('.page').forEach(x=>x.hidden=x.i
   document.querySelectorAll('#bottom button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
   if(p==='stars') renderStars(); }
 document.querySelectorAll('#bottom button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-$('#homeBtn').onclick=()=>{ if(user) showPage('matches'); window.scrollTo({top:0,behavior:'smooth'}); };
+// نافذة القوانين: تُفتح من الهيدر وتُغلق بـ✕ أو الضغط خارجها أو Escape
+const rulesModal=$('#rulesModal');
+$('#rulesBtn').onclick=()=>{ rulesModal.hidden=false; $('#rulesClose').focus(); };
+$('#rulesClose').onclick=()=>{ rulesModal.hidden=true; };
+rulesModal.onclick=e=>{ if(e.target===rulesModal) rulesModal.hidden=true; };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') rulesModal.hidden=true; });
 $('#tabUpcoming').onclick=()=>{matchTab='upcoming';selRound=null;renderMatches();};
 $('#tabResults').onclick=()=>{matchTab='results';selRound=null;renderMatches();};
 
@@ -364,7 +369,9 @@ function buildChips(){
   $('#standFilter').innerHTML=Object.entries(COMPS).filter(([k])=>k!=='all').map(([k,v])=>
     `<button class="chip ${k===standComp?'on':''}" data-scomp="${k}">${v}</button>`).join('');
   $('#upCount').textContent=up.length||'';
-  const nb=$('#navCount'); nb.hidden=!up.length; nb.textContent=up.length;
+  // عدّاد الشريط السفلي: المباريات المفتوحة للتوقع الآن ولم يتوقعها بعد فقط
+  const openNoPred=matches.filter(m=>visibleMatch(m)&&!myPreds[m.id]&&predState(m)==='open').length;
+  const nb=$('#navCount'); nb.hidden=!openNoPred; nb.textContent=openNoPred;
   document.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>{comp=b.dataset.comp;selRound=null;buildChips();renderMatches();});
   document.querySelectorAll('[data-scomp]').forEach(b=>b.onclick=()=>{standComp=b.dataset.scomp;buildChips();renderStandings();});
 }
@@ -378,7 +385,8 @@ function renderMatches(){
   const monthName=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',month:'long'}).format(new Date());
   const ym=riyadhYM(new Date().toISOString());
   const jokerUsed=Object.entries(myPreds).some(([mid,p])=>p.is_joker&&riyadhYM(matches.find(x=>x.id===mid)?.kickoff||0)===ym);
-  $('#jokerBanner').innerHTML=jokerUsed?`🃏 جوكر ${monthName} مستخدم هذا الشهر`:`🃏 جوكر ${monthName} متاح – فعّله على مباراة وحدة لمضاعفة نقاطك`;
+  const jb=$('#jokerBanner'); jb.hidden=jokerUsed; // يختفي إذا استخدم جوكر الشهر
+  jb.textContent=`🃏 جوكر ${monthName} متاح – ضاعف نقاط مباراة وحدة`;
   let list=matches.filter(m=>visibleMatch(m)&&(matchTab==='results'||fromToday(m))&&(comp==='all'||m.competition===comp)); // النتائج تشمل الجولات السابقة كلها
   list=list.filter(m=>matchTab==='results'?m.status==='finished':m.status!=='finished')
            .sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));

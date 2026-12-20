@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
-  <button id="homeBtn" class="home-btn">الرئيسية</button>
+  <button id="rulesBtn" class="home-btn" aria-haspopup="dialog">القوانين</button>
   <h1>توقعات دوري روشن السعودي</h1>
   <span class="star-badge" aria-hidden="true">★</span>
 </header>
@@ -36,13 +36,13 @@
   </section>
 
   <section id="page-matches" class="page" hidden>
-    <div id="compFilter" class="chips"></div>
+    <div id="compFilter" class="chips chips-scroll"></div>
     <div class="seg" role="tablist">
       <button id="tabUpcoming" class="seg-btn on">القادمة <span id="upCount" class="count"></span></button>
       <button id="tabResults" class="seg-btn">النتائج</button>
     </div>
     <p id="syncInfo" class="updated"></p>
-    <div id="jokerBanner" class="joker-banner"></div>
+    <div id="jokerBanner" class="joker-banner" hidden></div>
     <div id="matches"></div>
   </section>
 
@@ -86,10 +86,26 @@
   </section>
 </main>
 <nav id="bottom" hidden>
-  <button data-page="matches" class="on"><span class="nav-ic">⚽<em id="navCount" class="nav-badge" hidden></em></span><span>المباريات</span></button>
-  <button data-page="standings"><span class="nav-ic">🏆</span><span>الترتيب</span></button>
-  <button data-page="stars"><span class="nav-ic">♛</span><span>النجوم</span></button>
-  <button data-page="account"><span class="nav-ic">👤</span><span>الحساب</span></button>
+  <button data-page="matches" class="on"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 7 3.2 2.3-1.2 3.7h-4L8.8 9.3Z"/><path d="M12 2v5M20.6 7.6l-5.4 1.7M17.2 20.4 14 13M6.8 20.4 10 13M3.4 7.6l5.4 1.7"/></svg><em id="navCount" class="nav-badge" hidden></em></span><span>المباريات</span></button>
+  <button data-page="standings"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><span>الترتيب</span></button>
+  <button data-page="stars"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></span><span>النجوم</span></button>
+  <button data-page="account"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>الحساب</span></button>
 </nav>
+<div id="rulesModal" class="modal-overlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-head">
+      <h2 id="rulesTitle">📜 قوانين التوقعات</h2>
+      <button id="rulesClose" class="modal-close" aria-label="إغلاق القوانين">✕</button>
+    </div>
+    <ul class="rules-list">
+      <li><b>النتيجة الكاملة</b><span>3 نقاط إذا أصبت النتيجة بالضبط.</span></li>
+      <li><b>الفائز أو التعادل</b><span>نقطة وحدة إذا أصبت الفائز أو التعادل دون النتيجة الكاملة.</span></li>
+      <li><b>🃏 الجوكر الشهري</b><span>مرة وحدة كل شهر، يضاعف نقاط مباراة وحدة تختارها.</span></li>
+      <li><b>وقت التوقع</b><span>يفتح التوقع قبل الجولة بيوم، ويقفل قبل بداية المباراة بدقيقة.</span></li>
+      <li><b>خروج المغلوب</b><span>إذا توقعت تعادلًا تختار من يتأهل، دون نقطة إضافية.</span></li>
+      <li><b>🏆 الجوائز</b><span>نجم الشهر 100 ريال سعودي، ونجم الموسم 500 ريال سعودي.</span></li>
+    </ul>
+  </div>
+</div>
 <script src="app.js"></script>
 </body></html>

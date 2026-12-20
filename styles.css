@@ -155,3 +155,47 @@ td.teamcell .avatar{margin-inline-end:8px}
 .prize-ico{font-size:30px;line-height:1}
 .prize b{display:block;color:#fff;font-size:14px}
 .prize-amt{display:block;color:#f5d76e;font-weight:800;font-size:17px;margin-top:2px}
+
+/* تحسينات UI/UX: أيقونات خطية، مسافة سفلية، فلاتر أفقية، نافذة القوانين */
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))} /* ما يعادل pb-28 */
+main{padding:6px 14px 0}
+header{padding:10px 16px 0}
+header h1{font-size:clamp(18px,4.8vw,25px)}
+.home-btn{padding:7px 18px;font-size:15px;font-weight:700}
+.star-badge{width:38px;height:38px;flex-basis:38px;font-size:19px}
+#hello{font-size:13px;margin:0;min-height:18px}
+/* فلاتر البطولات: شريط أفقي واحد قابل للتمرير دون شريط ظاهر */
+.chips-scroll{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:8px 2px 6px;gap:7px;mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.chips-scroll::-webkit-scrollbar{display:none}
+.chips-scroll .chip{flex:0 0 auto;padding:8px 15px;font-size:15px;gap:6px}
+.chips-scroll .chip .count{min-width:23px;height:23px;font-size:13px;padding:0 6px}
+/* تقليص المسافات العلوية حتى تظهر أول بطاقة دون تمرير */
+.seg{margin:4px 0 2px;padding:4px}
+.seg-btn{padding:9px;font-size:17px}
+.updated{margin:6px 0;font-size:13px}
+.joker-banner{padding:7px 14px;font-size:14.5px;line-height:1.45;margin:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round-nav{margin:2px 0 0}
+.round-arrow{width:48px;height:48px;flex-basis:48px;font-size:30px}
+.round-title{font-size:clamp(22px,6.5vw,32px)}
+.round-sub{margin:0 8px 4px;font-size:14px}
+.round-pills{padding-bottom:4px}
+.day{margin:8px 0 6px;font-size:18px}
+.match{padding:14px;margin:8px 0}
+/* أيقونات الشريط السفلي الخطية */
+.nav-ic{display:grid;place-items:center;width:27px;height:27px}
+.nav-ic svg{width:25px;height:25px;display:block}
+#bottom button{color:#9db8a8}
+#bottom button.on{color:var(--green)}
+#bottom button.on .nav-ic{color:var(--gold2);filter:drop-shadow(0 0 6px rgba(245,197,66,.55))}
+#bottom button:focus-visible,.home-btn:focus-visible,.modal-close:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+/* نافذة القوانين */
+.modal-overlay{position:fixed;inset:0;z-index:50;background:rgba(1,10,6,.68);backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px}
+.modal-card{width:100%;max-width:480px;max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,#0e422c,#07271a 60%,#052116);border:1.5px solid rgba(232,185,62,.6);border-radius:22px;padding:18px 20px 12px;box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.modal-head h2{margin:0;font-size:21px;font-weight:900;color:var(--gold2)}
+.modal-close{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--txt);font-size:17px;padding:0;display:grid;place-items:center}
+.rules-list{list-style:none;margin:0;padding:0}
+.rules-list li{padding:11px 2px;border-bottom:1px solid var(--line);line-height:1.65}
+.rules-list li:last-child{border-bottom:0}
+.rules-list b{display:block;color:var(--green);font-size:16px}
+.rules-list span{color:#e6eee8;font-size:15px}
