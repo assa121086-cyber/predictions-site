@@ -602,3 +602,42 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
   -webkit-tap-highlight-color:transparent}
 .haptic-overlay input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 body.haptic-off .haptic-overlay{display:none}
+
+.hall-toggle{width:100%;margin:4px 0 12px;background:linear-gradient(180deg,#3a2c07,#241a00);
+  color:var(--gold2);border:1.5px solid var(--gold);font-weight:900;font-size:16px}
+.hall-toggle.on{background:var(--gold2);color:#241a00}
+.hall-card{background:linear-gradient(180deg,#0a2e1e,#062015);border:1.5px solid rgba(232,185,62,.55);
+  border-radius:18px;padding:16px;margin:10px 0;text-align:center}
+.hall-big{padding:22px 16px;border-width:2px;box-shadow:0 0 24px rgba(232,185,62,.18)}
+.hall-card-title{color:var(--gold2);font-weight:900;font-size:17px}
+.hall-big .hall-card-title{font-size:21px}
+.hall-winner{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 4px;font-size:20px}
+.hall-big .hall-winner{font-size:26px}
+.hall-points{color:var(--muted);margin-bottom:10px}
+.hall-prize{display:inline-block;background:rgba(232,185,62,.16);color:var(--gold2);
+  border:1px solid rgba(232,185,62,.6);border-radius:999px;padding:5px 14px;font-weight:800}
+.hall-drawn{display:inline-block;margin-inline-start:6px;background:rgba(255,255,255,.08);
+  border-radius:999px;padding:5px 12px;font-size:13px}
+.hall-teaser p{line-height:1.9;margin:8px 0 0}
+.hall-admin{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px;margin:14px 0}
+.hall-admin select,.hall-admin input[type=text],.hall-admin input[type=number]{
+  width:100%;margin:4px 0 10px}
+.hall-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hall-draw-check{display:flex;gap:8px;align-items:center;margin:6px 0 12px}
+.hall-draw-btn{width:100%;background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;
+  font-weight:900;font-size:16px;margin:6px 0}
+.hall-save{width:100%;background:var(--gold2);color:#241a00;font-weight:900;margin-top:10px}
+.hall-candidates{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hall-candidates label{background:var(--card2);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;font-size:14px}
+.hall-record{display:flex;align-items:center;gap:8px;padding:8px 0;
+  border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.hall-record span{flex:1}
+.draw-card{text-align:center;max-width:440px}
+.draw-names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.draw-name{display:inline-flex;align-items:center;gap:6px;background:var(--card2);
+  border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;transition:all .12s}
+.draw-name.on{border-color:var(--gold);background:rgba(232,185,62,.2);transform:scale(1.08)}
+.draw-stage{min-height:84px;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:24px;margin:14px 0}

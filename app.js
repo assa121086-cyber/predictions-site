@@ -961,6 +961,164 @@ function renderStandings(){
 }
 
 // ---------- النجوم والحساب ----------
+
+// ---------- قاعة المشاهير وقرعة فك التعادل ----------
+let hallRows=[], hallEditId=null, drawWinner=null, drawPool=[];
+const monthTitle=ym=> 'نجم شهر '+new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',
+  {timeZone:'Asia/Riyadh',month:'long',year:'numeric'})
+  .format(new Date(ym+'-15T12:00:00+03:00'));
+function hallCard(r,big){
+  return `<div class="hall-card ${big?'hall-big':''}">
+    <div class="hall-card-title">${big?'👑':'🌟'} ${esc(r.title)}</div>
+    <div class="hall-winner">${avatarOf(r)}<b>${esc(r.display_name)}</b></div>
+    <div class="hall-points">${r.points} نقطة</div>
+    <span class="hall-prize">${big?'👑':'🎁'} الجائزة: ${esc(r.prize_text)}</span>
+    ${r.won_by_draw?'<span class="hall-drawn">🎲 حُسمت بالقرعة</span>':''}
+  </div>`;
+}
+async function renderHall(){
+  const sec=$('#hallSection'); if(!sec||sec.hidden) return;
+  let profiles=[];
+  try{ profiles=await fetchProfiles(); }catch{}
+  const byId=Object.fromEntries(profiles.map(p=>[p.id,p]));
+  if(demo){ hallRows=JSON.parse(localStorage.getItem('hallOfFame')||'[]'); }
+  else{
+    const {data,error}=await sb.from('hall_of_fame').select('*').order('crowned_at',{ascending:true});
+    hallRows=error?[]:(data||[]);
+  }
+  hallRows=hallRows.map(r=>({...r,display_name:byId[r.winner_id]?.display_name||r.display_name||'—',
+    avatar_type:byId[r.winner_id]?.avatar_type,favorite_team:byId[r.winner_id]?.favorite_team}));
+  const season=hallRows.filter(r=>r.type==='season').at(-1);
+  $('#hallSeason').innerHTML=season?hallCard(season,true)
+    :`<div class="hall-card hall-big hall-teaser">
+        <div class="hall-card-title">👑 بطل الموسم</div>
+        <p>بطل الموسم يُتوّج بنهاية الموسم 🏆 — الجائزة 500 ريال، المنافسة لا زالت مشتعلة!</p>
+      </div>`;
+  const monthly=hallRows.filter(r=>r.type==='monthly');
+  $('#hallMonthly').innerHTML=monthly.length?monthly.map(r=>hallCard(r,false)).join('')
+    :'<p class="empty">القاعة تنتظر أول نجم شهر.. الجائزة 100 ريال، من بيحفر اسمه هنا أول واحد؟ 🏆</p>';
+  // لوحة المشرف
+  const admin=isAdmin();
+  $('#hallAdmin').hidden=!admin;
+  if(admin){
+    const sel=$('#hallWinner'), cur=sel.value;
+    sel.innerHTML=profiles.filter(p=>!p.withdrawn)
+      .map(p=>`<option value="${p.id}">${esc(p.display_name)}</option>`).join('');
+    if(cur) sel.value=cur;
+    $('#hallCandidates').innerHTML=profiles.filter(p=>!p.withdrawn)
+      .map(p=>`<label><input type="checkbox" value="${p.id}" data-draw-cand> ${esc(p.display_name)}</label>`).join('');
+    $('#hallRecords').innerHTML=hallRows.length?'<h4>سجلات القاعة</h4>'+hallRows.map(r=>
+      `<div class="hall-record"><span>${esc(r.title)} — ${esc(r.display_name)} (${r.points} نقطة)</span>
+       <button type="button" data-hall-edit="${r.id}">تعديل</button>
+       <button type="button" data-hall-del="${r.id}">حذف</button></div>`).join(''):'';
+    document.querySelectorAll('[data-hall-edit]').forEach(b=>b.onclick=()=>{
+      const r=hallRows.find(x=>x.id===b.dataset.hallEdit); if(!r) return;
+      hallEditId=r.id; $('#hallType').value=r.type; $('#hallTitle').value=r.title;
+      $('#hallWinner').value=r.winner_id; $('#hallPoints').value=r.points;
+      $('#hallPrize').value=r.prize_text; $('#hallDrawn').checked=!!r.won_by_draw;
+      $('#hallSave').textContent='حفظ التعديل 🏆'; });
+    document.querySelectorAll('[data-hall-del]').forEach(b=>b.onclick=async()=>{
+      const r=hallRows.find(x=>x.id===b.dataset.hallDel);
+      if(!confirm(`تحذف سجل «${r?.title}» من قاعة المشاهير؟`)) return;
+      if(demo){ hallRows=hallRows.filter(x=>x.id!==b.dataset.hallDel);
+        localStorage.setItem('hallOfFame',JSON.stringify(hallRows)); }
+      else{ const {error}=await sb.rpc('hall_delete',{p_id:b.dataset.hallDel});
+        if(error){ $('#hallMsg').textContent=error.message; return; } }
+      renderHall(); });
+  }
+}
+function hallAutoFill(){
+  const type=$('#hallType').value;
+  $('#hallPrize').value=type==='season'?'500 ريال':'100 ريال';
+  $('#hallTitle').value=type==='season'?'بطل موسم 2026/2027'
+    :monthTitle($('#starMonth').value||riyadhYM(new Date().toISOString()));
+  hallPointsFromWinner();
+}
+function hallPointsFromWinner(){
+  const name=$('#hallWinner').selectedOptions[0]?.textContent;
+  const row=lastStarRows.find(r=>r.display_name===name);
+  if(row) $('#hallPoints').value=row.points;
+}
+$('#hallToggle').onclick=()=>{ triggerHaptic('light');
+  const sec=$('#hallSection'); sec.hidden=!sec.hidden;
+  $('#hallToggle').classList.toggle('on',!sec.hidden);
+  if(!sec.hidden){ hallAutoFill(); renderHall(); } };
+$('#hallType').onchange=hallAutoFill;
+$('#hallWinner').onchange=hallPointsFromWinner;
+$('#hallSave').onclick=async()=>{
+  const msg=$('#hallMsg');
+  const row={type:$('#hallType').value,title:$('#hallTitle').value.trim(),
+    winner_id:$('#hallWinner').value,points:+$('#hallPoints').value||0,
+    prize_text:$('#hallPrize').value.trim()||'100 ريال',
+    won_by_draw:$('#hallDrawn').checked};
+  if(!row.title||!row.winner_id){ msg.textContent='عبّ عنوان اللقب واختر الفائز.'; return; }
+  try{
+    if(demo){
+      const name=$('#hallWinner').selectedOptions[0]?.textContent;
+      if(hallEditId) hallRows=hallRows.map(r=>r.id===hallEditId?{...r,...row,display_name:name}:r);
+      else hallRows.push({id:String(Date.now()),...row,display_name:name});
+      localStorage.setItem('hallOfFame',JSON.stringify(hallRows));
+    }else{
+      const {error}=await sb.rpc('hall_save',{p_id:hallEditId,p_type:row.type,
+        p_title:row.title,p_winner:row.winner_id,p_points:row.points,
+        p_prize:row.prize_text,p_draw:row.won_by_draw});
+      if(error) throw error;
+    }
+    hallEditId=null; $('#hallSave').textContent='تثبيت البطل في قاعة المشاهير 🏆';
+    msg.textContent='انثبت البطل في قاعة المشاهير ✅'; triggerHaptic('success');
+    renderHall();
+  }catch(e){ msg.textContent=e.message||'تعذّر الحفظ.'; }
+};
+// القرعة: المتعادلون بالمركز الأول تلقائيًا أو المختارون يدويًا
+$('#hallDrawBtn').onclick=async()=>{
+  const profiles=(await fetchProfiles()).filter(p=>!p.withdrawn);
+  const byName=Object.fromEntries(profiles.map(p=>[p.display_name,p]));
+  const manual=[...document.querySelectorAll('[data-draw-cand]:checked')]
+    .map(c=>profiles.find(p=>p.id===c.value)).filter(Boolean);
+  let pool=manual;
+  if(pool.length<2){
+    const top=lastStarRows[0]?.points;
+    pool=lastStarRows.filter(r=>r.points===top).map(r=>byName[r.display_name]).filter(Boolean);
+  }
+  if(pool.length<2){ $('#hallMsg').textContent='ما فيه تعادل بالمركز الأول، اختر متسابقين يدويًا للقرعة.'; return; }
+  drawPool=pool; drawWinner=null;
+  $('#drawNames').innerHTML=pool.map(p=>
+    `<span class="draw-name" data-draw-id="${p.id}">${avatarOf(p)}${esc(p.display_name)}</span>`).join('');
+  $('#drawStage').textContent='جاهزين؟ 🎲';
+  $('#drawStart').hidden=false; $('#drawApprove').hidden=true;
+  $('#drawModal').hidden=false;
+};
+$('#drawClose').onclick=()=>{ $('#drawModal').hidden=true; };
+$('#drawModal').addEventListener('click',e=>{ if(e.target.id==='drawModal') e.target.hidden=true; });
+$('#drawStart').onclick=()=>{
+  $('#drawStart').hidden=true;
+  const stage=$('#drawStage'), chips=[...document.querySelectorAll('.draw-name')];
+  const started=Date.now(); let delay=70;
+  const spin=()=>{
+    const p=drawPool[Math.floor(Math.random()*drawPool.length)];
+    drawWinner=p;
+    stage.innerHTML=avatarOf(p)+'<b>'+esc(p.display_name)+'</b>';
+    chips.forEach(c=>c.classList.toggle('on',c.dataset.drawId===p.id));
+    triggerHaptic('light');
+    const elapsed=Date.now()-started;
+    if(elapsed<3400){ delay=70+elapsed/3400*320; setTimeout(spin,delay); }
+    else{
+      stage.innerHTML='🏆 الفائز: '+avatarOf(p)+'<b>'+esc(p.display_name)+'</b>';
+      triggerHaptic('success'); launchConfetti();
+      $('#drawApprove').hidden=false;
+    }
+  };
+  spin();
+};
+$('#drawApprove').onclick=()=>{
+  if(!drawWinner) return;
+  $('#hallWinner').value=drawWinner.id;
+  $('#hallDrawn').checked=true;
+  hallPointsFromWinner();
+  $('#drawModal').hidden=true;
+  $('#hallMsg').textContent='فاز '+drawWinner.display_name+' بالقرعة 🎲 اضغط «تثبيت البطل» لاعتماده.';
+};
+
 document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
   starMode=b.dataset.star;
   document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',x===b)); renderStars(); });
