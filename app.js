@@ -1231,7 +1231,7 @@ async function drawSummaryCard(group,data){
   const roundLabel=(COMPS[group.comp]||group.comp)+' · '+group.round;
   ctx.fillText(fitText(ctx,'📸 ملخص '+roundLabel,W-160),W/2,170);
   ctx.fillStyle='#b9c9bf';ctx.font='600 29px system-ui, Tahoma, sans-serif';
-  ctx.fillText(group.ms.length+' مباراة منتهية · موسم 2026–2027',W/2,218);
+  ctx.fillText(group.ms.length+' مباراة منتهية · موسم \u20662026–2027\u2069',W/2,218);
 
   const stats=Object.fromEntries((data.matches||[]).map(a=>[a.match_id,a]));
   const withPreds=group.ms.map(m=>({...m,agg:stats[m.id]||{total_predictions:0,correct_predictions:0,exact_predictions:0}}))
@@ -1296,7 +1296,7 @@ async function drawSummaryCard(group,data){
     drawTeam(W/2+300,m.home_team,homeLogo);
     drawTeam(W/2-300,m.away_team,awayLogo);
     ctx.fillStyle='#ffd95e';ctx.font='1000 62px system-ui, Tahoma, sans-serif';
-    ctx.fillText(m.home_score+' - '+m.away_score,W/2,y+158);
+    ctx.direction='ltr';ctx.fillText(m.away_score+' - '+m.home_score,W/2,y+158);ctx.direction='rtl';
     ctx.fillStyle='#8ff5b7';ctx.font='900 34px system-ui, Tahoma, sans-serif';
     ctx.fillText(m.pct+'% توقّعوها صح',W/2,y+262);
   };
