@@ -711,3 +711,7 @@ html,body{overscroll-behavior-y:contain}
 
 .podium-name{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;min-height:24px}
 .podium-name .me-badge{margin:0}
+
+.podium-name{flex-wrap:nowrap}
+.podium-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.podium-name .me-badge{flex:0 0 auto}
