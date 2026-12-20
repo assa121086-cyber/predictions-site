@@ -110,6 +110,12 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
       <button data-star="season" class="chip">نجم الموسم كامل</button>
       <input id="starMonth" type="month">
     </div>
+    <div class="live-table-row">
+      <button id="liveTableToggle" class="live-table-toggle" type="button" hidden>
+        <span class="live-dot"></span> الترتيب المباشر</button>
+      <button id="liveTableRefresh" class="live-table-refresh" type="button" hidden>↻ تحديث</button>
+    </div>
+    <p id="liveTableBanner" class="live-table-banner" hidden>🔴 ترتيب مؤقت بناءً على نتائج المباريات الجارية الآن — يُعتمد نهائياً بعد صافرة النهاية</p>
     <div class="stars-actions">
       <button id="shareStars" class="share-stars" type="button">📤 مشاركة الترتيب كصورة</button>
       <button id="roundSummaryBtn" class="share-stars summary-btn" type="button" hidden>📸 ملخص الجولة</button>
