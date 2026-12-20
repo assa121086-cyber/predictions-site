@@ -682,3 +682,21 @@ html,body{overscroll-behavior-y:contain}
 .ptr.armed .ptr-circle{border-color:var(--gold2);box-shadow:0 0 18px rgba(232,185,62,.55)}
 .ptr-spin{display:inline-block;animation:ptrSpin .7s linear infinite}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
+
+.micro-chip{display:inline-flex;align-items:center;gap:3px;background:#062015;
+  border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;
+  font-size:12px;font-weight:800;line-height:1.5;white-space:nowrap;vertical-align:middle}
+.micro-chip.joker-chip{border-color:rgba(232,185,62,.65);color:var(--gold2)}
+.podium .star-badges{justify-content:center;gap:6px;margin-top:7px}
+.podium-medal{margin-bottom:6px}
+.podium-points{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+.podium-points b{border-radius:999px;padding:2px 14px;font-size:17px!important;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#e2e8f0}
+.podium-gold .podium-points b{background:rgba(232,185,62,.18);border-color:var(--gold);color:var(--gold2);font-size:20px!important}
+.podium-silver .podium-points b{background:rgba(203,213,225,.14);border-color:#cbd5e1;color:#e2e8f0}
+.podium-bronze .podium-points b{background:rgba(217,119,6,.16);border-color:#d97706;color:#fbbf24}
+.podium-points span{font-size:12px}
+.stars-table td:nth-child(3){text-align:center}
+.legend-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0 6px}
+.legend-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700;line-height:1.5}
