@@ -327,6 +327,72 @@ $('#themeClub').onclick=()=>{
   if(!selFav){ $('#themeMsg').textContent='اختر ناديك المفضل من فوق أولًا، وبعدها فعّل لونه 🎨'; return; }
   applyTheme('club',selFav);
   $('#themeMsg').textContent='انحفظ لون '+teamName(selFav)+' لمظهر التطبيق ✅'; };
+// إشعارات الجوال: تذكير قبل المباراة بساعة لمن لم يتوقع بعد.
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushSupported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function paintPush(on,msg){
+  const t=$('#pushToggle'); if(!t) return;
+  t.classList.toggle('on',!!on); t.setAttribute('aria-checked',on?'true':'false');
+  if(msg!=null) $('#pushMsg').textContent=msg;
+}
+async function currentPushSub(){
+  if(!pushSupported) return null;
+  const reg=await navigator.serviceWorker.ready;
+  return reg.pushManager.getSubscription();
+}
+async function initPushToggle(){
+  if(!pushSupported){
+    paintPush(false,isIOS&&!isStandalone
+      ?'لتفعيل الإشعارات على الآيفون، ثبّت التطبيق أولاً على الشاشة الرئيسية ثم فعّل الإشعارات من داخله'
+      :'الإشعارات غير مدعومة على هذا المتصفح.');
+    return;
+  }
+  const sub=await currentPushSub().catch(()=>null);
+  paintPush(!!sub&&Notification.permission==='granted',
+    sub?'الإشعارات مفعّلة على هذا الجهاز ✅':'');
+}
+function vapidKeyBytes(){
+  const key=window.SITE_CONFIG?.VAPID_PUBLIC_KEY||'';
+  const pad='='.repeat((4-key.length%4)%4);
+  const raw=atob((key+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+$('#pushToggle').onclick=async()=>{
+  const btn=$('#pushToggle'); btn.disabled=true;
+  try{
+    if(isIOS&&!isStandalone){
+      paintPush(false,'لتفعيل الإشعارات على الآيفون، ثبّت التطبيق أولاً على الشاشة الرئيسية ثم فعّل الإشعارات من داخله');
+      return;
+    }
+    if(!pushSupported){ paintPush(false,'الإشعارات غير مدعومة على هذا المتصفح.'); return; }
+    const existing=await currentPushSub();
+    if(existing&&Notification.permission==='granted'){
+      // إلغاء التفعيل: حذف الاشتراك من الجهاز وقاعدة البيانات
+      await sb.from('push_subscriptions').delete().eq('endpoint',existing.endpoint);
+      await existing.unsubscribe();
+      paintPush(false,'أُلغي تفعيل الإشعارات على هذا الجهاز.');
+      return;
+    }
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted'){
+      paintPush(false,'ما انعطى إذن الإشعارات، فعّله من إعدادات الجهاز ثم جرّب مرة ثانية.');
+      return;
+    }
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.subscribe({
+      userVisibleOnly:true, applicationServerKey:vapidKeyBytes()});
+    const json=sub.toJSON();
+    const {error}=await sb.from('push_subscriptions').upsert({
+      user_id:user.id, endpoint:json.endpoint,
+      p256dh:json.keys.p256dh, auth:json.keys.auth,
+    },{onConflict:'endpoint'});
+    if(error) throw error;
+    paintPush(true,'الإشعارات مفعّلة على هذا الجهاز ✅ بيوصلك تذكير قبل المباراة بساعة إذا ما توقّعت.');
+  }catch(e){
+    paintPush(false,'ما قدرنا نفعّل الإشعارات، جرّب مرة ثانية.');
+  }finally{ btn.disabled=false; }
+};
 $('#saveAvatar').onclick=async()=>{
   const msg=$('#avatarMsg'); msg.textContent='';
   profile.avatar_type=selAvatar; profile.favorite_team=selFav;
@@ -380,7 +446,7 @@ async function enter(){
   $('#auth').hidden=true; $('#bottom').hidden=false;
   renderHello();
   $('#accName').value=profile.display_name;
-  initAvatarPicker();
+  initAvatarPicker(); initPushToggle();
   buildChips(); await loadData(); refreshAdminUI(); showPage('matches'); checkExactCelebration();
   setInterval(async()=>{ await loadData(); checkExactCelebration(); }, 30000); // نتيجة ودقيقة مباشرة بدون إعادة تحميل
 }
