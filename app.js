@@ -313,8 +313,8 @@ async function enter(){
   renderHello();
   $('#accName').value=profile.display_name;
   initAvatarPicker();
-  buildChips(); await loadData(); refreshAdminUI(); showPage('matches');
-  setInterval(loadData, 30000); // نتيجة ودقيقة مباشرة بدون إعادة تحميل
+  buildChips(); await loadData(); refreshAdminUI(); showPage('matches'); checkExactCelebration();
+  setInterval(async()=>{ await loadData(); checkExactCelebration(); }, 30000); // نتيجة ودقيقة مباشرة بدون إعادة تحميل
 }
 
 async function loadData(){
@@ -875,6 +875,103 @@ async function renderAccount(){
   }else{ const {data}=await sb.auth.getSession();
     if(data.session){ user=data.session.user; enter(); } }
 })();
+
+// ---------- احتفالية النتيجة الدقيقة ----------
+// مرة واحدة لكل مباراة لكل حساب، وتُجمع النتائج الدقيقة الجديدة
+// منذ آخر زيارة في نافذة واحدة. القصاصات مرسومة محليًا بخفة
+// دون مكتبة خارجية حتى تبقى سريعة على الجوال وPWA.
+let exactCelebrationOpen=false;
+function celebratedKey(){ return 'celebrated_exact_matches:'+(user?.id||'guest'); }
+function celebratedIds(){
+  try{ return new Set(JSON.parse(localStorage.getItem(celebratedKey())||'[]')); }
+  catch{ return new Set(); }
+}
+function saveCelebrated(ids){
+  try{ localStorage.setItem(celebratedKey(),JSON.stringify([...ids].slice(-300))); }catch{}
+}
+function launchConfetti(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas=document.createElement('canvas');
+  canvas.className='confetti-canvas';
+  canvas.setAttribute('aria-hidden','true');
+  document.body.appendChild(canvas);
+  const ctx=canvas.getContext('2d');
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const resize=()=>{
+    canvas.width=innerWidth*dpr; canvas.height=innerHeight*dpr;
+    canvas.style.width=innerWidth+'px'; canvas.style.height=innerHeight+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  };
+  resize();
+  const colors=['#f5c542','#e8b93e','#2fbf71','#8ff5b7','#ffffff'];
+  const pieces=Array.from({length:95},(_,i)=>({
+    x:innerWidth*(0.08+0.84*Math.random()),
+    y:-30-Math.random()*innerHeight*0.35,
+    w:6+Math.random()*7, h:9+Math.random()*10,
+    vy:2.2+Math.random()*3.2, vx:-1.4+Math.random()*2.8,
+    angle:Math.random()*Math.PI, spin:-0.16+Math.random()*0.32,
+    color:colors[i%colors.length], circle:Math.random()<0.28
+  }));
+  const started=performance.now();
+  const frame=now=>{
+    const elapsed=now-started;
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of pieces){
+      p.x+=p.vx+Math.sin(elapsed/280+p.angle)*0.7;
+      p.y+=p.vy; p.angle+=p.spin;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.angle);
+      ctx.globalAlpha=Math.max(0,Math.min(1,(2700-elapsed)/650));
+      ctx.fillStyle=p.color;
+      if(p.circle){ ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
+      else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    }
+    if(elapsed<2700) requestAnimationFrame(frame);
+    else canvas.remove();
+  };
+  requestAnimationFrame(frame);
+}
+function checkExactCelebration(){
+  if(!user||exactCelebrationOpen||!$('#exactModal').hidden) return;
+  const seen=celebratedIds();
+  const cutoff=Date.now()-14*86400e3;
+  const wins=matches.filter(m=>{
+    const p=myPreds[m.id];
+    return m.status==='finished'&&p
+      &&+new Date(m.kickoff)>=cutoff
+      &&m.home_score!=null&&m.away_score!=null
+      &&+p.home_goals===+m.home_score&&+p.away_goals===+m.away_score
+      &&!seen.has(m.id);
+  }).sort((a,b)=>+new Date(b.kickoff)-+new Date(a.kickoff));
+  if(!wins.length) return;
+  wins.forEach(m=>seen.add(m.id));
+  saveCelebrated(seen);
+  exactCelebrationOpen=true;
+  const total=wins.reduce((sum,m)=>sum+(myPreds[m.id]?.is_joker?6:3),0);
+  $('#exactIntro').textContent=wins.length===1
+    ?`توقعت النتيجة بالضبط وكسبت ${total} نقاط${myPreds[wins[0].id]?.is_joker?' بالجوكر 🃏':''}!`
+    :`جبت ${wins.length} نتائج بالضبط وكسبت ${total} نقاط!`;
+  $('#exactList').innerHTML=wins.map(m=>{
+    const joker=!!myPreds[m.id]?.is_joker;
+    return `<div class="exact-match">
+      <div class="exact-team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.home_team))}</span></div>
+      <div class="exact-score" dir="ltr">${m.home_score} - ${m.away_score}</div>
+      <div class="exact-team">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.away_team))}</span></div>
+      <div class="exact-points">+${joker?6:3} نقاط${joker?' · ضاعفتها بالجوكر 🃏':''}</div>
+    </div>`;
+  }).join('');
+  $('#exactModal').hidden=false;
+  launchConfetti();
+}
+function closeExactCelebration(){
+  $('#exactModal').hidden=true;
+  exactCelebrationOpen=false;
+}
+$('#exactClose').onclick=closeExactCelebration;
+$('#exactModal').onclick=e=>{ if(e.target===$('#exactModal')) closeExactCelebration(); };
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#exactModal').hidden) closeExactCelebration();
+});
 
 // ---------- تذكير القروب: للمشرف وحده ----------
 // الزر يظهر لأقدم مشترك فقط، وقاعدة البيانات تتحقق بنفسها في
