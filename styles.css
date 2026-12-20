@@ -571,3 +571,12 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
   justify-content:flex-end}
 .push-toggle.on span{background:var(--accent-text)}
 .push-toggle:disabled{opacity:.55}
+
+.withdraw-btn{width:100%;margin-top:10px;background:rgba(220,38,38,.12);color:#f87171;
+  border:1px solid rgba(248,113,113,.55);font-weight:800}
+.withdraw-btn:active{transform:scale(.98)}
+.withdraw-card{max-width:420px;text-align:center}
+.withdraw-text{line-height:1.9;color:var(--text);margin:6px 0 18px}
+.withdraw-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.withdraw-confirm{background:#dc2626;color:#fff;font-weight:900}
+.withdraw-cancel{background:var(--card2);color:var(--text);border:1px solid var(--line)}
