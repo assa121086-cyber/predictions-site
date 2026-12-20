@@ -1059,7 +1059,7 @@ function renderStandings(){
       return `<tr class="${isSaudiTeam(r.team)?'saudi':''} ${fav?'fav-row':''}"><td class="pos ${zone}"><span>${r.position}</span></td>
       <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}${fav?' <span class="fav-badge">⭐ ناديك</span>':''}</td>
       <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
-      <td>${r.gf-r.ga}</td><td><b class="${liveStars?'live-pts':''}">${r.points}</b>${liveStars&&r.live_points?` <span class="live-delta">(+${r.live_points})</span>`:''}</td></tr>`; }).join('')}</table></div>
+      <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`; }).join('')}</table></div>
     ${standComp==='league'?`<div class="zone-legend" aria-label="دليل ألوان المراكز">
       <span><i class="zone-dot zone-elite"></i>آسيا النخبة</span>
       <span><i class="zone-dot zone-playoff"></i>ملحق النخبة</span>
@@ -1287,9 +1287,9 @@ let lastStarRows=[], lastStarTitle='';
 const starBadges=r=>{
   const exact=+r.exact_predictions||0, streak=+r.streak||0;
   return `<span class="star-badges">
-    <span class="star-badge exact" title="توقعات دقيقة بالنتيجة بالضبط">🎯 ${exact}</span>
-    ${streak>=3?`<span class="star-badge fire" title="سلسلة توقعات صحيحة متتالية">🔥×${streak}</span>`:''}
-    ${r.joker_used?'<span class="star-badge joker-badge" title="فعّل جوكر الشهر">🃏</span>':''}
+    ${r.joker_used?'<span class="micro-chip joker-chip" title="فعّل جوكر الشهر">🃏 1</span>':''}
+    <span class="micro-chip" title="توقعات دقيقة بالنتيجة بالضبط">🎯 ${exact}</span>
+    ${streak>=3?`<span class="micro-chip" title="سلسلة توقعات صحيحة متتالية">🔥 ${streak}</span>`:''}
   </span>`;
 };
 const starBadgesText=r=>{
@@ -1318,7 +1318,7 @@ function podiumHTML(rows){
       <div class="podium-medal" aria-hidden="true">${medals[i]}</div>
       ${avatarOf(r,'avatar-podium')}
       <div class="podium-name">${esc(r.display_name)}${me?' <span class="me-badge">أنت</span>':''}</div>
-      <div class="podium-points"><b class="${liveStars?'live-pts':''}">${r.points}</b><span>نقطة</span>${rankMovement(r)}</div>
+      <div class="podium-points"><b class="${liveStars?'live-pts':''}">${r.points} ${r.points===1?'نقطة':r.points===2?'نقطتان':'نقاط'}</b>${rankMovement(r)}</div>
       ${starBadges(r)}
       <div class="podium-block"><span>${i+1}</span></div>
     </div>`; }).join('')}</div>`;
@@ -1395,12 +1395,22 @@ async function renderStars(){
   if(!rows.length){ $('#stars').innerHTML='<p class="empty">لسا ما فيه نقاط محسوبة.</p>'; return; }
   const rest=rows.slice(3);
   $('#stars').innerHTML=podiumHTML(rows)+(rest.length?`<div class="table-wrap"><table class="stars-table">
-    <tr><th>#</th><th>الاسم</th><th>النقاط</th><th>توقعات محسوبة</th></tr>
+    <tr><th>المركز</th><th>المشترك</th><th>🎯 دقيقة</th><th>النقاط</th><th>توقعات</th></tr>
     ${rest.map((r,j)=>{ const i=j+3, me=profile&&r.display_name===profile.display_name;
+      const extra=[+r.streak>=3?`<span class="micro-chip" title="سلسلة توقعات صحيحة متتالية">🔥 ${r.streak}</span>`:'',
+        r.joker_used?'<span class="micro-chip joker-chip" title="فعّل جوكر الشهر">🃏 1</span>':''].join('');
       return `<tr class="${me?'me-row':''}"><td><span class="rank-cell"><b>${i+1}</b>${rankMovement(r)}</span></td>
-      <td class="teamcell"><span class="star-name">${avatarOf(r)}<span>${esc(r.display_name)}${me?' <span class="me-badge">أنت</span>':''}</span>${starBadges(r)}</span></td>
-      <td><b>${r.points}</b></td><td>${r.predictions}</td></tr>`; }).join('')}</table></div>`:'')
-    +'<p class="stars-legend">🎯 نتيجة دقيقة · 🔥 سلسلة صحيحة متتالية (3 فأكثر) · 🃏 فعّل جوكر الشهر · '+(liveStars?'أسهم المركز مقارنة بالترتيب الرسمي قبل المباريات الجارية':'أسهم المركز مقارنة بقبل آخر يوم مباريات')+'</p>';
+      <td class="teamcell"><span class="star-name">${avatarOf(r)}<span>${esc(r.display_name)}${me?' <span class="me-badge">أنت</span>':''}</span>${extra}</span></td>
+      <td><span class="micro-chip">🎯 ${+r.exact_predictions||0}</span></td>
+      <td><b class="${liveStars?'live-pts':''}">${r.points}</b>${liveStars&&r.live_points?` <span class="live-delta">(+${r.live_points})</span>`:''}</td>
+      <td>${r.predictions}</td></tr>`; }).join('')}</table></div>`:'')
+    +`<div class="legend-chips">
+      <span class="legend-chip">🎯 نتيجة دقيقة</span>
+      <span class="legend-chip">🃏 جوكر الشهر</span>
+      <span class="legend-chip">🔥 سلسلة +3</span>
+      <span class="legend-chip">▲▼ فارق المراكز</span>
+    </div>
+    <p class="stars-legend">${liveStars?'أسهم المركز مقارنة بالترتيب الرسمي قبل المباريات الجارية':'أسهم المركز مقارنة بقبل آخر يوم مباريات'}</p>`;
 }
 
 // صورة مشاركة الترتيب: تُرسم مباشرة على Canvas بنفس الهوية الخضراء
