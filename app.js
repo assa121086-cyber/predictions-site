@@ -452,14 +452,14 @@ function renderMatches(){
   document.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{selRound=b.dataset.round;renderMatches();});
   document.querySelectorAll('[data-round-nav]').forEach(b=>b.onclick=()=>{const n=idx+ +b.dataset.roundNav;
     if(groups[n]){selRound=groups[n].key;renderMatches();}});
-  document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>savePred(b.dataset.save));
   document.querySelectorAll('[data-joker]').forEach(b=>b.onclick=()=>{
-    b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'; });
+    b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر';
+    scheduleAutoSave(b.dataset.joker); });
   document.querySelectorAll('[data-winner]').forEach(b=>b.onclick=()=>{
     const mid=b.dataset.winner.slice(0,b.dataset.winner.lastIndexOf(':')); const was=b.classList.contains('on');
     document.querySelectorAll(`#matches [data-winner^="${CSS.escape(mid)}:"]`)
       .forEach(x=>x.classList.remove('on'));
-    if(!was) b.classList.add('on'); });
+    if(!was) b.classList.add('on'); scheduleAutoSave(mid); });
   document.querySelectorAll('#matches [data-step]').forEach(b=>b.onclick=()=>{
     const i=b.dataset.step.lastIndexOf(':'), j=b.dataset.step.lastIndexOf(':',i-1);
     stepPrediction(b.dataset.step.slice(0,j),b.dataset.step.slice(j+1,i),+b.dataset.step.slice(i+1)); });
@@ -510,7 +510,7 @@ function stepPrediction(mid,side,delta){
     const inp=side==='home'?h:a;
     inp.value=Math.max(0,Math.min(STEP_MAX,+inp.value+delta));
   }
-  paintStepper(mid); syncWinnerBox(mid);
+  paintStepper(mid); syncWinnerBox(mid); scheduleAutoSave(mid);
 }
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
@@ -529,7 +529,8 @@ function matchCard(m){
     </div>`:'';
     below=wpick+`<div class="predict-actions">
       <button class="joker ${p?.is_joker?'on':''}" data-joker="${m.id}">${p?.is_joker?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'}</button>
-      <button class="save-btn" data-save="${m.id}">${p?'تعديل التوقع':'احفظ التوقع'}</button></div>
+      <button type="button" class="save-status ${p?'saved':''}" id="save-status-${m.id}"
+        data-save-status="${m.id}" ${p?'':'hidden'}>${p?'✅ تم الحفظ':''}</button></div>
       <p class="when">${closesIn(m)}</p>`;
   }else if(st==='notyet'){
     center=`<div class="boxes static-boxes" aria-label="التوقع لم يفتح بعد">
@@ -545,7 +546,7 @@ function matchCard(m){
     const pens=/ركلات الترجيح\s*\d+\s*-\s*\d+/.exec(m.minute||'');
     below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}${p.winner_pick?` · المتأهل عندي: ${esc(teamName(p.winner_pick==='home'?m.home_team:m.away_team))}`:''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:lpts!=null?` • نقاطك الحالية: <b>${lpts}</b>`:''}${m.status==='finished'&&pens?` • ${esc(pens[0])}`:''}${m.status==='finished'?' • انتهت':''}</p>`;
   }
-  return `<div class="match">
+  return `<div class="match ${st==='open'&&p?'saved':''}" data-match-card="${m.id}">
     <div class="match-top"><span class="match-when">${fmtDate(m.kickoff)}</span>
     <span class="comp-badge">${esc(COMP_FULL[m.competition]||m.competition)}${m.round_label?' · '+esc(roundName(m.round_label)):''}</span></div>
     <span class="mine">توقعي</span>
@@ -555,20 +556,58 @@ function matchCard(m){
       <div class="team">${logo(m.away_logo,m.away_team)}<div>${esc(teamName(m.away_team))}</div></div>
     </div>${below}</div>`;
 }
-async function savePred(id){
-  const h=$('#h-'+CSS.escape(id)).value, a=$('#a-'+CSS.escape(id)).value;
-  const joker=document.querySelector(`[data-joker="${CSS.escape(id)}"]`)?.classList.contains('on')||false;
-  if(h===''||a==='') return alert('اختر نتيجتك بأزرار + و− أولًا');
+// الحفظ التلقائي: بعد 600 مللي ثانية من آخر تعديل، دون زر حفظ.
+// يتحقق من القفل قبل الإرسال، وقاعدة البيانات تفرضه أيضًا.
+const autoSaveTimers={};
+function setSaveStatus(id,state,text){
+  const el=document.getElementById('save-status-'+id);
+  const card=document.querySelector(`#matches [data-match-card="${CSS.escape(id)}"]`);
+  if(card) card.classList.toggle('saved',state==='saved');
+  if(!el) return;
+  el.hidden=!text;
+  el.className='save-status '+state;
+  el.innerHTML=state==='saving'?'<span class="save-spinner"></span>'+esc(text):esc(text);
+  el.onclick=state==='error'?()=>savePred(id):null;
+}
+function scheduleAutoSave(id){
+  const h=document.getElementById('h-'+id), a=document.getElementById('a-'+id);
+  if(!h||!a||h.value===''||a.value==='') return; // جوكر وحده قبل أي نتيجة
   const m=matches.find(x=>x.id===id);
+  if(m&&isKnockout(m)&&+h.value===+a.value
+    &&!document.querySelector(`#matches [data-winner^="${CSS.escape(id)}:"].on`)){
+    clearTimeout(autoSaveTimers[id]);
+    setSaveStatus(id,'warn','اختر من يتأهل عشان ينحفظ');
+    return;
+  }
+  setSaveStatus(id,'saving','جاري الحفظ…');
+  clearTimeout(autoSaveTimers[id]);
+  autoSaveTimers[id]=setTimeout(()=>savePred(id),600);
+}
+async function savePred(id){
+  const hEl=document.getElementById('h-'+id), aEl=document.getElementById('a-'+id);
+  if(!hEl||!aEl) return;
+  if(hEl.value===''&&aEl.value!=='') hEl.value=0;
+  if(aEl.value===''&&hEl.value!=='') aEl.value=0;
+  if(hEl.value===''||aEl.value==='') return;
+  paintStepper(id);
+  const h=hEl.value, a=aEl.value;
+  const m=matches.find(x=>x.id===id);
+  if(!m||predState(m)!=='open'){
+    setSaveStatus(id,'error','انتهى وقت التوقع لهذه المباراة');
+    return;
+  }
+  const joker=document.querySelector(`[data-joker="${CSS.escape(id)}"]`)?.classList.contains('on')||false;
   const winner=document.querySelector(`#matches [data-winner^="${CSS.escape(id)}:"].on`)
     ?.dataset.winner.split(':').pop()||null;
-  if(m&&isKnockout(m)&&+h===+a&&!winner)
-    return alert('حطيت تعادل بمباراة خروج مغلوب، اختر من يتأهل أولًا');
+  if(isKnockout(m)&&+h===+a&&!winner){
+    setSaveStatus(id,'warn','اختر من يتأهل عشان ينحفظ');
+    return;
+  }
   const row={match_id:id,home_goals:+h,away_goals:+a,is_joker:joker,
-    winner_pick:m&&isKnockout(m)&&+h===+a?winner:null};
+    winner_pick:isKnockout(m)&&+h===+a?winner:null};
+  setSaveStatus(id,'saving','جاري الحفظ…');
   try{
     if(demo){
-      if(predState(m)!=='open') throw new Error('التوقع مقفل');
       const d=demoDB.get(); d.preds[user.id]=d.preds[user.id]||{};
       if(joker && Object.entries(d.preds[user.id]).some(([mid,p])=>p.is_joker&&mid!==id))
         throw new Error('الجوكر مستخدم هذا الشهر');
@@ -577,8 +616,13 @@ async function savePred(id){
       const {error}=await sb.from('predictions').upsert({user_id:user.id,...row},{onConflict:'user_id,match_id'});
       if(error) throw error; // قفل الجولة والجوكر تفرضهما قاعدة البيانات
     }
-    myPreds[id]=row; renderMatches(); renderAccount(); alert('انحفظ توقعك ✅');
-  }catch(e){ alert(e.message||'ما انحفظ التوقع'); }
+    myPreds[id]=row;
+    setSaveStatus(id,'saved','✅ تم الحفظ');
+    buildChips(); renderAccount();
+  }catch(e){
+    const msg=/جوكر/.test(e.message||'')?e.message:'تعذّر الحفظ، اضغط لإعادة المحاولة';
+    setSaveStatus(id,'error',msg);
+  }
 }
 
 // ---------- الترتيب ----------
