@@ -313,7 +313,7 @@ async function enter(){
   renderHello();
   $('#accName').value=profile.display_name;
   initAvatarPicker();
-  buildChips(); await loadData(); showPage('matches');
+  buildChips(); await loadData(); refreshAdminUI(); showPage('matches');
   setInterval(loadData, 30000); // نتيجة ودقيقة مباشرة بدون إعادة تحميل
 }
 
@@ -616,6 +616,7 @@ async function renderMembers(){
     ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${avatarOf(r)}${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${(r.self||r.id===firstMemberId)?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table></div>`
     :'<p class="empty">لسا ما فيه مشتركون.</p>';
   const cnt=$('#membersCount'); if(cnt) cnt.textContent=names.length;
+  const rb=$('#groupReminderBtn'); if(rb) rb.hidden=!isAdmin();
   box.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>kickMember(b));
 }
 async function kickMember(btn){
@@ -874,6 +875,111 @@ async function renderAccount(){
   }else{ const {data}=await sb.auth.getSession();
     if(data.session){ user=data.session.user; enter(); } }
 })();
+
+// ---------- تذكير القروب: للمشرف وحده ----------
+// الزر يظهر لأقدم مشترك فقط، وقاعدة البيانات تتحقق بنفسها في
+// admin_today_missing وترفض غيره. لا تظهر توقعات أحد، أسماء
+// المتأخرين وعدد مباريات اليوم الناقصة فقط.
+async function refreshAdminUI(){
+  try{
+    if(!demo){
+      const profiles=await fetchProfiles();
+      firstMemberId=profiles[0]?.id||null;
+    }
+  }catch{}
+  const btn=$('#groupReminderBtn');
+  if(btn) btn.hidden=!isAdmin();
+}
+function remainingText(iso){
+  let sec=Math.max(0,Math.floor((+new Date(iso)-Date.now())/1000));
+  const h=Math.floor(sec/3600); sec%=3600;
+  const m=Math.floor(sec/60);
+  if(h&&m) return `${h} ساعة و${m} دقيقة`;
+  if(h) return `${h} ساعة`;
+  if(m) return `${m} دقيقة`;
+  return 'أقل من دقيقة';
+}
+function updateReminderWhatsApp(){
+  const text=$('#reminderText').value.trim();
+  const a=$('#reminderWhatsApp');
+  a.href='https://wa.me/?text='+encodeURIComponent(text);
+  a.classList.toggle('disabled',!text);
+  a.setAttribute('aria-disabled',String(!text));
+}
+async function openGroupReminder(){
+  if(!isAdmin()) return;
+  const modal=$('#reminderModal'), status=$('#reminderStatus'),
+    textBox=$('#reminderText'), msg=$('#reminderMsg');
+  modal.hidden=false; msg.textContent='';
+  status.textContent='جاري حساب اللي باقي ما توقّعوا…';
+  textBox.value=''; updateReminderWhatsApp();
+  try{
+    let rows=[];
+    if(demo){
+      const today=dayKey(new Date().toISOString());
+      const todays=matches.filter(m=>visibleMatch(m)&&m.status==='scheduled'
+        &&dayKey(m.kickoff)===today&&+new Date(m.kickoff)>Date.now()+60e3);
+      const d=demoDB.get();
+      rows=Object.entries(d.users).map(([email,u])=>{
+        const missing=todays.filter(m=>!d.preds[email]?.[m.id]).length;
+        return {display_name:u.name,missing_count:missing,
+          total_today:todays.length,
+          next_kickoff:todays.sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff))[0]?.kickoff||null};
+      }).filter(r=>r.missing_count>0);
+      if(!rows.length) rows=[{display_name:null,missing_count:0,
+        total_today:todays.length,next_kickoff:todays[0]?.kickoff||null}];
+    }else{
+      const {data,error}=await sb.rpc('admin_today_missing');
+      if(error) throw error;
+      rows=data||[];
+    }
+    const total=+rows[0]?.total_today||0;
+    const next=rows[0]?.next_kickoff;
+    const missing=rows.filter(r=>r.display_name&&+r.missing_count>0);
+    if(!total){
+      status.textContent='لا توجد مباريات قادمة اليوم';
+      textBox.value='لا توجد مباريات قادمة اليوم';
+    }else if(!missing.length){
+      status.textContent='الجميع توقّع لمباريات اليوم ✅';
+      textBox.value='ما شاء الله، الجميع توقّع لمباريات اليوم! 🔥';
+    }else{
+      status.textContent=`باقي ${missing.length} ما كمّلوا توقعات اليوم`;
+      textBox.value=[
+        '⏰ تذكير بتوقعات اليوم!',
+        `باقي ${remainingText(next)} على أول مباراة، لا تنسون تتوقعون قبل يقفل التوقع!`,
+        '',
+        'اللي باقي ما توقّعوا:',
+        ...missing.map(r=>`- ${r.display_name}${+r.missing_count<total?` (باقي له ${r.missing_count} من ${total})`:''}`),
+        '',
+        'رابط الموقع:',
+        location.origin+'/'
+      ].join('\n');
+    }
+  }catch(e){
+    status.textContent='ما قدرنا نحسب المتأخرين الحين';
+    textBox.value='';
+    msg.textContent=e.message||'صار خطأ، حاول مرة ثانية';
+  }
+  updateReminderWhatsApp();
+  textBox.focus();
+}
+$('#groupReminderBtn').onclick=openGroupReminder;
+$('#reminderClose').onclick=()=>{ $('#reminderModal').hidden=true; };
+$('#reminderModal').onclick=e=>{ if(e.target===$('#reminderModal')) $('#reminderModal').hidden=true; };
+$('#reminderText').addEventListener('input',updateReminderWhatsApp);
+$('#reminderCopy').onclick=async()=>{
+  const text=$('#reminderText').value.trim(); if(!text) return;
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch{
+    const box=$('#reminderText'); box.select();
+    document.execCommand('copy');
+  }
+  $('#reminderMsg').textContent='تم النسخ ✅';
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') $('#reminderModal').hidden=true;
+});
 
 // ---------- PWA: تثبيت التطبيق على الشاشة الرئيسية ----------
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
