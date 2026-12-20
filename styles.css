@@ -260,3 +260,8 @@ header h1{font-size:clamp(18px,4.8vw,25px)}
 .stand-table td.pos span{position:relative;z-index:1}
 .stand-table tr.fav-row{box-shadow:none}
 .stand-table tr.fav-row td{border-top:1.5px solid rgba(245,197,66,.65);border-bottom:1.5px solid rgba(245,197,66,.65)}
+
+/* إبراز خط المركز الأول فوق تظليل صف النادي المفضل */
+.stand-table td.pos::before{inset-inline-start:2px;width:5px}
+.stand-table td.pos.zone-elite::before{background:#00e676;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 9px rgba(0,230,118,.85)}
+.stand-table tr.fav-row td.pos{background:rgba(245,197,66,.28)}
