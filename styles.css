@@ -715,3 +715,23 @@ html,body{overscroll-behavior-y:contain}
 .podium-name{flex-wrap:nowrap}
 .podium-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .podium-name .me-badge{flex:0 0 auto}
+
+body,.card,.match,.chip,.seg,.modal-card,#bottom,.hall-card,.micro-chip,.legend-chip{
+  transition:background-color .25s ease,border-color .25s ease}
+.amoled-row{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+html.amoled{--bg:#000;--bg2:#000;--card:#0b0b0b;--card2:#111;--txt:#f5f5f5;
+  --muted:#9ca3af;--line:rgba(212,175,55,.22)}
+html.amoled body{background:#000}
+html.amoled .chip{background:#111;border-color:#1f1f1f;color:#f5f5f5}
+html.amoled .chip.on{background:var(--gold2);color:#241a00;border-color:var(--gold2)}
+html.amoled .seg{background:#0b0b0b;border-color:#1f1f1f}
+html.amoled .match{border-color:rgba(212,175,55,.22)}
+html.amoled input,html.amoled select,html.amoled textarea{background:#0b0b0b;border-color:#1f1f1f}
+html.amoled #bottom{background:rgba(0,0,0,.96);border-top:1px solid rgba(212,175,55,.22)}
+html.amoled .modal-card{background:#0b0b0b;border-color:rgba(212,175,55,.3)}
+html.amoled .podium,html.amoled .hall-card{background:linear-gradient(180deg,#111,#000)}
+html.amoled .micro-chip,html.amoled .legend-chip{background:#111}
+html.amoled .theme-box,html.amoled .push-box,html.amoled .hall-admin{background:#0b0b0b}
+html.amoled table{background:#0b0b0b}
+html.amoled .round-pill{background:#111;border-color:#1f1f1f}
+html.amoled .smart-banner{background:rgba(255,255,255,.03)}

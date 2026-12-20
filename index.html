@@ -12,6 +12,8 @@ r.setProperty('--accent-color',t.color);r.setProperty('--accent-light',t.light||
 r.setProperty('--accent-text',t.text||'#fff');r.setProperty('--accent-soft',t.soft||'rgba(255,255,255,.14)');
 var m=document.querySelector('meta[name="theme-color"]');
 if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
+try{if(localStorage.getItem('amoledTheme')==='1'){document.documentElement.classList.add('amoled');
+var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute('content','#000000');}}catch(e){}
 </script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="توقعات روشن">
@@ -156,6 +158,13 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
             <span class="theme-dot" id="themeClubDot"></span>
             <span>لون ناديك المفضل<small id="themeClubName">اختر ناديك أولًا</small></span>
           </button>
+        </div>
+        <div class="push-row amoled-row">
+          <div>
+            <h3>🖤 وضع الأسود الفاحم (AMOLED)</h3>
+            <p class="muted">خلفية سوداء نقية مريحة للعين وتوفر البطارية</p>
+          </div>
+          <button type="button" id="amoledToggle" class="push-toggle" role="switch" aria-checked="false" aria-label="تفعيل وضع الأسود الفاحم"><span></span></button>
         </div>
         <p id="themeMsg" class="muted"></p>
       </section>
