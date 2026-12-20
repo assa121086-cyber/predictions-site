@@ -571,13 +571,13 @@ function renderStandings(){
   $('#standings').innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([g,rs])=>{
     const sorted=[...rs].sort((a,b)=>a.position-b.position);
     return `<h3 class="round">${esc(groupName(g))}</h3>
-    <table class="stand-table"><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
+    <div class="table-wrap"><table class="stand-table"><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفرق</th><th>النقاط</th></tr>
     ${sorted.map(r=>{ const fav=isFavTeamRow(r.team);
       const zone=standComp==='league'?leagueZone(r.position,sorted.length):'';
       return `<tr class="${isSaudiTeam(r.team)?'saudi':''} ${fav?'fav-row':''}"><td class="pos ${zone}"><span>${r.position}</span></td>
       <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}${fav?' <span class="fav-badge">⭐ ناديك</span>':''}</td>
       <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
-      <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`; }).join('')}</table>
+      <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`; }).join('')}</table></div>
     ${standComp==='league'?`<div class="zone-legend" aria-label="دليل ألوان المراكز">
       <span><i class="zone-dot zone-elite"></i>آسيا النخبة</span>
       <span><i class="zone-dot zone-playoff"></i>ملحق النخبة</span>
@@ -612,8 +612,8 @@ async function renderMembers(){
   }catch(e){ box.innerHTML='<p class="empty">ما قدرنا نجلب أسماء المشتركين الحين.</p>'; return; }
   firstMemberId=demo?null:(names[0]?.id||null); // أقدم مشترك = عبدالله، وبه تُعرف صلاحيته فيُعاد رسم القسم بزر الطرد
   const admin=isAdmin();
-  box.innerHTML=names.length?`<table><tr><th>#</th><th>الاسم</th>${admin?'<th></th>':''}</tr>
-    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${avatarOf(r)}${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${(r.self||r.id===firstMemberId)?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table>`
+  box.innerHTML=names.length?`<div class="table-wrap"><table class="members-table"><tr><th>#</th><th>الاسم</th>${admin?'<th></th>':''}</tr>
+    ${names.map((r,i)=>`<tr><td>${i+1}</td><td class="teamcell">${avatarOf(r)}${esc(r.display_name)}${r.self?' <span class="me-badge">أنت</span>':''}</td>${admin?`<td>${(r.self||r.id===firstMemberId)?'':`<button class="kick-btn" data-kick="${esc(r.id)}" data-name="${esc(r.display_name)}">طرد</button>`}</td>`:''}</tr>`).join('')}</table></div>`
     :'<p class="empty">لسا ما فيه مشتركون.</p>';
   const cnt=$('#membersCount'); if(cnt) cnt.textContent=names.length;
   box.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>kickMember(b));
@@ -705,12 +705,12 @@ async function renderStars(){
   const shareBtn=$('#shareStars'); if(shareBtn) shareBtn.disabled=!rows.length;
   if(!rows.length){ $('#stars').innerHTML='<p class="empty">لسا ما فيه نقاط محسوبة.</p>'; return; }
   const rest=rows.slice(3);
-  $('#stars').innerHTML=podiumHTML(rows)+(rest.length?`<table class="stars-table">
+  $('#stars').innerHTML=podiumHTML(rows)+(rest.length?`<div class="table-wrap"><table class="stars-table">
     <tr><th>#</th><th>الاسم</th><th>النقاط</th><th>توقعات محسوبة</th></tr>
     ${rest.map((r,j)=>{ const i=j+3, me=profile&&r.display_name===profile.display_name;
       return `<tr class="${me?'me-row':''}"><td>${i+1}</td>
       <td class="teamcell"><span class="star-name">${avatarOf(r)}<span>${esc(r.display_name)}${me?' <span class="me-badge">أنت</span>':''}</span>${starBadges(r)}</span></td>
-      <td><b>${r.points}</b></td><td>${r.predictions}</td></tr>`; }).join('')}</table>`:'')
+      <td><b>${r.points}</b></td><td>${r.predictions}</td></tr>`; }).join('')}</table></div>`:'')
     +'<p class="stars-legend">🎯 نتيجة دقيقة · 🔥 سلسلة صحيحة متتالية (3 فأكثر) · 🃏 فعّل جوكر الشهر</p>';
 }
 
@@ -807,17 +807,64 @@ async function shareStarsImage(){
   }finally{ btn.disabled=!lastStarRows.length; btn.textContent=old; }
 }
 $('#shareStars').onclick=shareStarsImage;
-function renderAccount(){
+// بطاقة «إحصائياتي»: أعلى مركز تراكمي بالموسم، نسبة التوقعات الصحيحة
+// (فائز/تعادل أو نتيجة دقيقة) من التوقعات المحسوبة، عدد الدقيقة، والجوكر.
+let myStatsCache=null, myStatsAt=0;
+function localMyStats(){
   const month=riyadhYM(new Date().toISOString());
-  let season=0,mon=0,count=0,jokerUsed=false;
+  let season=0,mon=0,count=0,settled=0,correct=0,exact=0,jokerUsed=false;
   for(const [mid,p] of Object.entries(myPreds)){
     count++; const m=matches.find(x=>x.id===mid); if(!m) continue;
     if(p.is_joker && riyadhYM(m.kickoff)===month) jokerUsed=true;
-    const v=points(p,m); if(v!=null){season+=v; if(riyadhYM(m.kickoff)===month) mon+=v;}
+    const v=points(p,m);
+    if(v!=null){ season+=v; settled++;
+      if(riyadhYM(m.kickoff)===month) mon+=v;
+      if(v>0) correct++;
+      if(p.home_goals===m.home_score&&p.away_goals===m.away_score) exact++; }
   }
-  $('#accStats').innerHTML=`
-    <div><b>${season}</b>نقاط الموسم</div><div><b>${mon}</b>نقاط الشهر</div>
-    <div><b>${count}</b>عدد توقعاتك</div><div><b>${jokerUsed?'مستخدم 🃏':'متاح 🃏'}</b>جوكر الشهر</div>`;
+  return {season,mon,count,settled,correct,exact,jokerUsed,
+    accuracy:settled?Math.round(correct/settled*1000)/10:0,bestRank:null};
+}
+function paintMyStats(s){
+  $('#statBestRank').textContent=s.bestRank?('#'+s.bestRank):'—';
+  $('#statAccuracy').textContent=s.settled?((+s.accuracy||0).toLocaleString('ar-SA-u-nu-latn',{maximumFractionDigits:1})+'٪'):'—';
+  $('#statExact').textContent=s.exact??0;
+  const j=$('#statJoker');
+  j.textContent=s.jokerUsed?'مستخدم':'متاح';
+  j.className=s.jokerUsed?'joker-used':'joker-free';
+  $('#accStats').textContent=`نقاط الموسم ${s.season} · نقاط الشهر ${s.mon} · عدد توقعاتك ${s.count}`;
+}
+async function renderAccount(){
+  const local=localMyStats();
+  paintMyStats(myStatsCache?{...local,...myStatsCache}:local);
+  if(demo){
+    // أعلى مركز محليًا: ترتيب النقاط التراكمي بعد كل مباراة محسوبة
+    const d=demoDB.get(); let best=null;
+    const events=[...new Set(matches.filter(m=>m.status==='finished').map(m=>m.kickoff))].sort();
+    for(const at of events){
+      const totals=Object.keys(d.users).map(email=>{
+        let pts=0,has=false;
+        for(const [mid,p] of Object.entries(d.preds[email]||{})){
+          const m=matches.find(x=>x.id===mid);
+          if(m&&m.kickoff<=at){ const v=points(p,m); if(v!=null){pts+=v; if(email===user.id) has=true;} } }
+        return {email,pts,has}; });
+      const mine=totals.find(t=>t.email===user.id);
+      if(mine?.has){ const rank=1+totals.filter(t=>t.pts>mine.pts).length;
+        best=best==null?rank:Math.min(best,rank); }
+    }
+    paintMyStats({...local,bestRank:best}); return;
+  }
+  if(myStatsCache&&Date.now()-myStatsAt<60000) return;
+  try{
+    const {data,error}=await sb.rpc('my_stats');
+    if(error) throw error;
+    const r=(data||[])[0]; if(!r) return;
+    myStatsCache={bestRank:r.best_rank,accuracy:+r.accuracy||0,
+      exact:+r.exact_predictions||0,settled:+r.settled_predictions||0,
+      jokerUsed:!!r.joker_used};
+    myStatsAt=Date.now();
+    paintMyStats({...localMyStats(),...myStatsCache});
+  }catch{ /* تبقى الأرقام المحلية، وأعلى مركز يظهر بعد تشغيل SQL */ }
 }
 
 // استئناف الجلسة

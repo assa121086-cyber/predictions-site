@@ -265,3 +265,89 @@ header h1{font-size:clamp(18px,4.8vw,25px)}
 .stand-table td.pos::before{inset-inline-start:2px;width:5px}
 .stand-table td.pos.zone-elite::before{background:#00e676;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 9px rgba(0,230,118,.85)}
 .stand-table tr.fav-row td.pos{background:rgba(245,197,66,.28)}
+
+/* بطاقة إحصائياتي بصفحة الحساب */
+.my-stats{margin-top:20px;padding:16px;border:1.5px solid rgba(232,185,62,.55);border-radius:20px;background:radial-gradient(360px 160px at 50% -50px,rgba(61,220,132,.22),transparent 70%),linear-gradient(160deg,#0d3b26,#07271a);box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.my-stats-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.my-stats-head h3{margin:0;color:var(--gold2);font-size:20px;font-weight:900}
+.my-stats-head span{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.my-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.my-stat{min-width:0;padding:14px 8px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(3,24,15,.55);text-align:center}
+.my-stat-ico{display:block;font-size:24px;line-height:1.2}
+.my-stat b{display:block;margin:4px 0 2px;color:#fff;font-size:27px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.my-stat b.joker-free{color:var(--green)}
+.my-stat b.joker-used{color:#ffb27a}
+.my-stat>span:last-child{display:block;color:var(--muted);font-size:13px;line-height:1.55}
+.my-stats-foot{margin:12px 2px 0;text-align:center;color:#dfe9e1;font-size:13.5px;line-height:1.7}
+
+/* تجاوب كامل مع الجوال: لا تداخل نصوص أو أزرار بأي صفحة */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,input,button{max-width:100%}
+main,section,.card,.match,.podium,.my-stats{min-width:0}
+h1,h2,h3,p,button,input,label,td,th{overflow-wrap:anywhere}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.table-wrap{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:14px;scrollbar-width:thin}
+.table-wrap table{border-radius:0}
+.stand-table{min-width:640px}
+.stars-table{min-width:520px}
+.members-table{min-width:420px}
+td.teamcell{min-width:150px}
+.match-top{flex-wrap:wrap}
+.comp-badge,.match-when{max-width:100%}
+.teams{min-width:0}
+.team{min-width:0;overflow-wrap:anywhere}
+.boxes{flex:0 0 auto}
+.predict-actions{flex-wrap:wrap}
+.predict-actions button{min-width:130px}
+.winner-pick{flex-wrap:wrap}
+.winner-btn{min-width:118px}
+.chips input[type="month"]{min-width:0}
+#bottom button{min-width:0;padding-inline:2px}
+#bottom button>span:last-child{white-space:nowrap}
+@media(max-width:560px){
+  header{gap:7px;padding-inline:10px}
+  header h1{font-size:17px;line-height:1.35}
+  .home-btn{padding:7px 12px;font-size:14px;white-space:nowrap}
+  .star-badge{width:34px;height:34px;flex-basis:34px;font-size:17px}
+  main{padding-inline:10px}
+  .card{padding:15px 13px;border-radius:17px}
+  .prizes{gap:8px}
+  .prize{padding:10px 8px;gap:7px}
+  .prize-ico{font-size:24px}
+  .prize b{font-size:12.5px}
+  .prize-amt{font-size:15px}
+  .chips{gap:7px}
+  .chip{padding:8px 13px;font-size:14.5px}
+  .seg-btn{font-size:16px;padding-inline:6px}
+  .match{padding:13px 10px;border-radius:19px}
+  .team{font-size:15px}
+  .team img,.team .no-logo{width:52px;height:52px}
+  .boxes{gap:6px}
+  .boxes input{width:54px;height:60px;font-size:24px;border-radius:15px}
+  .score{font-size:31px;min-width:88px}
+  .round-title{font-size:22px}
+  .round-arrow{width:44px;height:44px;flex-basis:44px;font-size:27px}
+  .avatar-types{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .fav-teams{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .my-stats{padding:14px 11px}
+  .my-stat b{font-size:24px}
+  .modal-overlay{padding:12px}
+  .modal-card{padding:16px 15px 10px}
+}
+@media(max-width:380px){
+  header h1{font-size:15.5px}
+  .home-btn{padding-inline:9px;font-size:13px}
+  .team{font-size:13.5px}
+  .team img,.team .no-logo{width:44px;height:44px}
+  .boxes input{width:47px;height:54px;font-size:21px}
+  .score{font-size:26px;min-width:72px}
+  .prizes{grid-template-columns:1fr}
+  .my-stats-grid{gap:8px}
+  .my-stat{padding:12px 5px}
+  .my-stat b{font-size:21px}
+  .my-stat>span:last-child{font-size:12px}
+  .avatar-type{font-size:11px}
+  .fav-team{font-size:12px}
+  #bottom button{font-size:13.5px}
+}

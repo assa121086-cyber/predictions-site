@@ -82,7 +82,19 @@
         <button id="saveAvatar" class="gold">حفظ الإيموجي والنادي</button>
         <p id="avatarMsg" class="muted"></p>
       </div>
-      <div id="accStats" class="stats"></div>
+      <section class="my-stats" aria-labelledby="myStatsTitle">
+        <div class="my-stats-head">
+          <h3 id="myStatsTitle">📊 إحصائياتي</h3>
+          <span>موسم 2026–2027</span>
+        </div>
+        <div class="my-stats-grid">
+          <div class="my-stat"><span class="my-stat-ico">🏅</span><b id="statBestRank">—</b><span>أعلى مركز وصلته</span></div>
+          <div class="my-stat"><span class="my-stat-ico">🎯</span><b id="statAccuracy">—</b><span>نسبة دقة توقعاتك</span></div>
+          <div class="my-stat"><span class="my-stat-ico">💎</span><b id="statExact">—</b><span>توقعات دقيقة بالنتيجة</span></div>
+          <div class="my-stat"><span class="my-stat-ico">🃏</span><b id="statJoker">—</b><span>جوكر الشهر</span></div>
+        </div>
+        <p id="accStats" class="my-stats-foot"></p>
+      </section>
       <button id="logout" class="ghost">تسجيل الخروج</button>
     </div>
   </section>
