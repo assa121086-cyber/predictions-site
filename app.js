@@ -487,7 +487,7 @@ async function enter(){
   $('#auth').hidden=true; $('#bottom').hidden=false;
   renderHello();
   $('#accName').value=profile.display_name;
-  initAvatarPicker(); initPushToggle();
+  initAvatarPicker(); initPushToggle(); initHapticToggle();
   buildChips(); await loadData(); refreshAdminUI(); showPage('matches'); checkExactCelebration();
   setInterval(async()=>{ await loadData(); checkExactCelebration(); }, 30000); // نتيجة ودقيقة مباشرة بدون إعادة تحميل
 }
@@ -531,9 +531,29 @@ async function loadData(){
 
 // ---------- التنقل ----------
 function showPage(p){ document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='page-'+p);
-  document.querySelectorAll('#bottom button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+  
+// اهتزاز اللمس: آمن على كل المتصفحات، ومفعّل افتراضيًا ويُحفظ اختيار المستخدم.
+function hapticEnabled(){ try{ return localStorage.getItem('hapticEnabled')!=='0'; }catch{ return true; } }
+function triggerHaptic(type='light'){
+  if(!hapticEnabled()) return;
+  try{
+    if(!navigator.vibrate) return;
+    const patterns={light:10,success:[15,30,15],warning:[20,40,20]};
+    navigator.vibrate(patterns[type]??10);
+  }catch{}
+}
+function initHapticToggle(){
+  const t=$('#hapticToggle'); if(!t) return;
+  const paint=()=>{ const on=hapticEnabled();
+    t.classList.toggle('on',on); t.setAttribute('aria-checked',String(on)); };
+  paint();
+  t.onclick=()=>{ const on=!hapticEnabled();
+    try{ localStorage.setItem('hapticEnabled',on?'1':'0'); }catch{}
+    paint(); if(on) triggerHaptic('success'); };
+}
+document.querySelectorAll('#bottom button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
   if(p==='stars') renderStars(); }
-document.querySelectorAll('#bottom button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll('#bottom button').forEach(b=>b.onclick=()=>{triggerHaptic('light');showPage(b.dataset.page);});
 // نافذة القوانين: تُفتح من الهيدر وتُغلق بـ✕ أو الضغط خارجها أو Escape
 const rulesModal=$('#rulesModal');
 $('#rulesBtn').onclick=()=>{ rulesModal.hidden=false; $('#rulesClose').focus(); };
@@ -554,7 +574,7 @@ function buildChips(){
   // عدّاد الشريط السفلي: المباريات المفتوحة للتوقع الآن ولم يتوقعها بعد فقط
   const openNoPred=matches.filter(m=>visibleMatch(m)&&!myPreds[m.id]&&predState(m)==='open').length;
   const nb=$('#navCount'); nb.hidden=!openNoPred; nb.textContent=openNoPred;
-  document.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>{comp=b.dataset.comp;selRound=null;buildChips();renderMatches();});
+  document.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>{triggerHaptic('light');comp=b.dataset.comp;selRound=null;buildChips();renderMatches();});
   document.querySelectorAll('[data-scomp]').forEach(b=>b.onclick=()=>{standComp=b.dataset.scomp;buildChips();renderStandings();});
 }
 
@@ -631,11 +651,12 @@ function renderMatches(){
     const box=document.querySelector('.round-pills'), on=box&&box.querySelector('.round-pill.on');
     if(box&&on) requestAnimationFrame(()=>{ const b=box.getBoundingClientRect(), p=on.getBoundingClientRect();
       box.scrollBy({left:(p.left+p.width/2)-(b.left+b.width/2),behavior:'smooth'}); }); }
-  document.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{selRound=b.dataset.round;renderMatches();});
+  document.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{triggerHaptic('light');selRound=b.dataset.round;renderMatches();});
   document.querySelectorAll('[data-round-nav]').forEach(b=>b.onclick=()=>{const n=idx+ +b.dataset.roundNav;
     if(groups[n]){selRound=groups[n].key;renderMatches();}});
   document.querySelectorAll('[data-joker]').forEach(b=>b.onclick=()=>{
     b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر';
+    triggerHaptic(b.classList.contains('on')?'success':'light');
     scheduleAutoSave(b.dataset.joker); });
   document.querySelectorAll('[data-winner]').forEach(b=>b.onclick=()=>{
     const mid=b.dataset.winner.slice(0,b.dataset.winner.lastIndexOf(':')); const was=b.classList.contains('on');
@@ -657,12 +678,12 @@ const STEP_MAX=15;
 function stepper(m,side,value,team){
   const v=value==null||value===''?'':+value;
   return `<div class="stepper" role="group" aria-label="توقع ${esc(teamName(team))}">
-    <button type="button" class="step-btn plus" data-step="${m.id}:${side}:1"
-      aria-label="زيادة توقع ${esc(teamName(team))}" ${v!==''&&v>=STEP_MAX?'disabled':''}>+</button>
+    <button type="button" class="step-btn plus ${v!==''&&v>=STEP_MAX?'dim':''}" data-step="${m.id}:${side}:1"
+      aria-label="زيادة توقع ${esc(teamName(team))}" aria-disabled="${v!==''&&v>=STEP_MAX}">+</button>
     <output class="step-value" id="sv-${side==='home'?'h':'a'}-${m.id}"
       aria-label="توقع ${esc(teamName(team))}">${v===''?'—':v}</output>
-    <button type="button" class="step-btn minus" data-step="${m.id}:${side}:-1"
-      aria-label="إنقاص توقع ${esc(teamName(team))}" ${v===''||v<=0?'disabled':''}>−</button>
+    <button type="button" class="step-btn minus ${v===''||v<=0?'dim':''}" data-step="${m.id}:${side}:-1"
+      aria-label="إنقاص توقع ${esc(teamName(team))}" aria-disabled="${v===''||v<=0}">−</button>
     <input type="hidden" id="${side==='home'?'h':'a'}-${m.id}" value="${v}">
   </div>`;
 }
@@ -675,8 +696,10 @@ function paintStepper(mid){
     out.textContent=v===''?'—':v;
     const plus=document.querySelector(`#matches [data-step="${CSS.escape(mid+':'+side+':1')}"]`);
     const minus=document.querySelector(`#matches [data-step="${CSS.escape(mid+':'+side+':-1')}"]`);
-    if(plus) plus.disabled=v!==''&&v>=STEP_MAX;
-    if(minus) minus.disabled=v===''||v<=0;
+    if(plus){ plus.classList.toggle('dim',v!==''&&v>=STEP_MAX);
+      plus.setAttribute('aria-disabled',String(v!==''&&v>=STEP_MAX)); }
+    if(minus){ minus.classList.toggle('dim',v===''||v<=0);
+      minus.setAttribute('aria-disabled',String(v===''||v<=0)); }
   }
 }
 function stepPrediction(mid,side,delta){
@@ -684,13 +707,17 @@ function stepPrediction(mid,side,delta){
   if(!h||!a) return;
   if(h.value===''&&a.value===''){
     // أول ضغطة (+): الفريق المضغوط 1 والآخر 0 تلقائيًا
-    if(delta<0) return;
+    if(delta<0){ triggerHaptic('warning'); return; }
+    triggerHaptic('light');
     h.value=side==='home'?1:0; a.value=side==='away'?1:0;
   }else{
     if(h.value==='') h.value=0;
     if(a.value==='') a.value=0;
     const inp=side==='home'?h:a;
-    inp.value=Math.max(0,Math.min(STEP_MAX,+inp.value+delta));
+    const next=+inp.value+delta;
+    if(next<0||next>STEP_MAX){ triggerHaptic('warning'); return; }
+    triggerHaptic('light');
+    inp.value=next;
   }
   paintStepper(mid); syncWinnerBox(mid); scheduleAutoSave(mid);
 }
@@ -832,6 +859,7 @@ async function savePred(id){
   const h=hEl.value, a=aEl.value;
   const m=matches.find(x=>x.id===id);
   if(!m||predState(m)!=='open'){
+    triggerHaptic('warning');
     setSaveStatus(id,'error','انتهى وقت التوقع لهذه المباراة');
     return;
   }
@@ -858,6 +886,7 @@ async function savePred(id){
     const firstSave=!myPreds[id];
     myPreds[id]=row;
     if(firstSave&&predTotal){ predCounts[id]=(predCounts[id]||0)+1; paintPredCount(id); }
+    if(firstSave) triggerHaptic('success');
     setSaveStatus(id,'saved','✅ تم الحفظ');
     buildChips(); renderAccount();
   }catch(e){

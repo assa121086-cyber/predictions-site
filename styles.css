@@ -588,3 +588,11 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
 .vc-item svg{width:14px;height:14px;flex:none;color:var(--gold)}
 .vc-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vc-dot{opacity:.5;flex:none}
+
+.step-btn,.joker,#bottom button,.chip{transition:transform .075s ease}
+.step-btn:active,.joker:active,#bottom button:active,.chip:active{transform:scale(.9)}
+.step-btn.dim{opacity:.28;border-color:rgba(255,255,255,.18);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){
+  .step-btn,.joker,#bottom button,.chip{transition:none}
+  .step-btn:active,.joker:active,#bottom button:active,.chip:active{transform:none}
+}
