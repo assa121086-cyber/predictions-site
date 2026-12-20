@@ -1317,7 +1317,7 @@ function podiumHTML(rows){
     return `<div class="podium-slot podium-${cls[i]} ${me?'me':''}">
       <div class="podium-medal" aria-hidden="true">${medals[i]}</div>
       ${avatarOf(r,'avatar-podium')}
-      <div class="podium-name">${esc(r.display_name)}${me?' <span class="me-badge">أنت</span>':''}</div>
+      <div class="podium-name"><span class="podium-nm">${esc(r.display_name)}</span>${me?'<span class="me-badge">أنت</span>':''}</div>
       <div class="podium-points"><b class="${liveStars?'live-pts':''}">${r.points} ${r.points===1?'نقطة':r.points===2?'نقطتان':'نقاط'}</b>${rankMovement(r)}</div>
       ${starBadges(r)}
       <div class="podium-block"><span>${i+1}</span></div>
