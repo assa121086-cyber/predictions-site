@@ -1,4 +1,4 @@
-:root{--bg:#04170f;--bg2:#06281c;--card:#0a2e1f;--card2:#0d3a28;--gold:#e8b93e;--gold2:#f5c542;--green:#3ddc84;--txt:#f7f5ec;--muted:#b9c9bf;--line:#1d5c3d}
+:root{--bg:#04170f;--bg2:#06281c;--card:#0a2e1f;--card2:#0d3a28;--accent-color:#e8b93e;--accent-light:#f5c542;--accent-text:#241a00;--accent-soft:rgba(232,185,62,.16);--gold:var(--accent-color);--gold2:var(--accent-light);--green:#3ddc84;--txt:#f7f5ec;--muted:#b9c9bf;--line:#1d5c3d}
 *{box-sizing:border-box}
 [hidden]{display:none!important}body{margin:0;background:linear-gradient(180deg,#07301f,var(--bg) 220px);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding-bottom:96px;min-height:100vh}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:auto;padding:18px 16px 4px}
@@ -528,3 +528,30 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
 .pred-count.first{color:var(--gold2);border-color:rgba(245,197,66,.45)}
 .pred-count.all{color:#241a00;background:linear-gradient(180deg,#ffd95e,var(--gold));
   border-color:var(--gold)}
+
+/* مظهر التطبيق بلون النادي المفضل */
+.gold,.chip.on,.round-pill.on,.joker.on,.nav-badge,.pred-count.all,
+.share-stars,.share-team-luck,.round-summary-btn,.group-reminder-btn{
+  background:linear-gradient(180deg,var(--accent-light),var(--accent-color));
+  color:var(--accent-text);border-color:var(--accent-color)}
+.seg-btn.on{background:var(--accent-color);color:var(--accent-text)}
+#bottom button.on{color:var(--accent-light);background:var(--accent-soft)}
+.comp-badge,.pred-count.first{background:var(--accent-soft)}
+.boxes.steppers,.boxes.static-boxes{border-color:var(--accent-soft)}
+.step-btn{color:var(--accent-light);border-color:var(--accent-color);
+  background:var(--accent-soft)}
+.theme-box{margin-top:16px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}
+.theme-box h3{margin:10px 0 12px}
+.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme-option{display:flex;align-items:center;gap:10px;text-align:right;padding:14px;
+  border-radius:16px;background:rgba(3,24,15,.55);color:var(--txt);
+  border:1.5px solid rgba(255,255,255,.16);font-weight:900;line-height:1.45;
+  touch-action:manipulation;transition:transform .08s ease}
+.theme-option:active{transform:scale(.98)}
+.theme-option.on{border-color:var(--accent-color);background:var(--accent-soft);
+  box-shadow:0 0 0 1px var(--accent-soft)}
+.theme-option small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.theme-dot{width:28px;height:28px;flex:0 0 28px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.55);background:#e8b93e}
+.theme-dot.official{background:linear-gradient(135deg,#f5c542,#0a7a42)}
+@media(max-width:380px){.theme-options{grid-template-columns:1fr}}

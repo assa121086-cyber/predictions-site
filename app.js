@@ -41,6 +41,65 @@ const FAV_TEAMS=[
   ['Al Ula','#0a1f44','#c9a227'],
 ];
 const FAV_MAP=Object.fromEntries(FAV_TEAMS.map(([k,c,t,st])=>[k,{shirt:c,trim:t,stripes:!!st}]));
+// ثيم لون النادي المفضل: اللون الثانوي فقط، والخلفية الداكنة ثابتة.
+const OFFICIAL_THEME={color:'#e8b93e',light:'#f5c542',text:'#241a00',
+  soft:'rgba(232,185,62,.16)',themeColor:'#04170f'};
+const CLUB_THEMES={
+  'Al Hilal':['#2563eb','#60a5fa','#fff','#071a3d'],
+  'Al Nassr':['#facc15','#fde047','#241a00','#2a2103'],
+  'Al Ittihad':['#f59e0b','#fbbf24','#241a00','#2a1c03'],
+  'Al Ahli':['#16a34a','#4ade80','#fff','#052e16'],
+  'Al Qadsiah':['#dc2626','#f87171','#fff','#2b0707'],
+  'Al Taawoun':['#f7b500','#fbbf24','#241a00','#2a1e03'],
+  'Al Ettifaq':['#009444','#34d399','#fff','#04291a'],
+  'Neom':['#06b6d4','#22d3ee','#04222b','#04222b'],
+  'Al Shabab':['#e2e8f0','#f8fafc','#1e293b','#111827'],
+  'Al Khaleej':['#0a7a42','#34d399','#fff','#052e1b'],
+  'Al Fayha':['#f26522','#fb923c','#fff','#2b1204'],
+  'Al Fateh':['#0072bc','#38bdf8','#fff','#041e33'],
+  'Al Riyadh':['#c8102e','#fb7185','#fff','#2b070d'],
+  'Al Hazem':['#d22630','#f87171','#fff','#2b0709'],
+  'Al Kholood':['#b91c1c','#f87171','#fff','#2b0707'],
+  'Abha':['#2563eb','#60a5fa','#fff','#071a3d'],
+  'Al Diriyah':['#c8a165','#e7c98a','#241a00','#241a0c'],
+  'Al Faisaly':['#9f1239','#fb7185','#fff','#2b0712'],
+  'Al Orubah':['#0b6e2f','#4ade80','#fff','#052e16'],
+  'Al Akhdoud':['#1d4ed8','#60a5fa','#fff','#071a3d'],
+  'Al Jabalain':['#b45309','#f59e0b','#fff','#2a1603'],
+  'Al Wehda':['#c8102e','#fb7185','#fff','#2b070d'],
+  'Al Ula':['#c9a227','#e7c98a','#241a00','#171203'],
+};
+function clubTheme(team){
+  const t=CLUB_THEMES[team];
+  if(!t) return OFFICIAL_THEME;
+  const [color,light,text,themeColor]=t;
+  const n=parseInt(color.slice(1),16);
+  const soft=`rgba(${n>>16&255},${n>>8&255},${n&255},.16)`;
+  return {color,light,text,soft,themeColor};
+}
+let themeMode='official';
+try{ themeMode=JSON.parse(localStorage.getItem('clubAccentTheme')||'null')?.mode==='club'?'club':'official'; }catch{}
+function applyTheme(mode,team){
+  themeMode=mode==='club'?'club':'official';
+  const th=themeMode==='club'&&team?clubTheme(team):OFFICIAL_THEME;
+  const r=document.documentElement.style;
+  r.setProperty('--accent-color',th.color);
+  r.setProperty('--accent-light',th.light);
+  r.setProperty('--accent-text',th.text);
+  r.setProperty('--accent-soft',th.soft);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',th.themeColor);
+  localStorage.setItem('clubAccentTheme',JSON.stringify({mode:themeMode,team:team||null,...th}));
+  paintThemePicker(team);
+}
+function paintThemePicker(team){
+  const official=$('#themeOfficial'), club=$('#themeClub');
+  if(!official||!club) return;
+  official.classList.toggle('on',themeMode==='official');
+  club.classList.toggle('on',themeMode==='club');
+  const th=team?clubTheme(team):OFFICIAL_THEME;
+  $('#themeClubDot').style.background=th.color;
+  $('#themeClubName').textContent=team?teamName(team):'اختر ناديك أولًا';
+}
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
 const normAvatarType=t=>AVATAR_EMOJI[t]?t:'boy';
@@ -253,16 +312,25 @@ function renderAvatarPicker(){
        <img src="${esc(logoFor(k))}" alt="" loading="lazy" referrerpolicy="no-referrer">
        <span>${esc(teamName(k))}</span></button>`).join('');
   document.querySelectorAll('[data-fav-team]').forEach(b=>b.onclick=()=>{
-    selFav=b.dataset.favTeam||null; renderAvatarPicker(); });
+    selFav=b.dataset.favTeam||null; renderAvatarPicker();
+    if(themeMode==='club') applyTheme('club',selFav); else paintThemePicker(selFav); });
 }
 function initAvatarPicker(){
   selAvatar=normAvatarType(profile?.avatar_type);
   selFav=normFavTeam(profile?.favorite_team);
   renderAvatarPicker();
+  applyTheme(themeMode,selFav);
 }
+$('#themeOfficial').onclick=()=>{ applyTheme('official',selFav);
+  $('#themeMsg').textContent='انحفظ الثيم الرسمي لدوري روشن ✅'; };
+$('#themeClub').onclick=()=>{
+  if(!selFav){ $('#themeMsg').textContent='اختر ناديك المفضل من فوق أولًا، وبعدها فعّل لونه 🎨'; return; }
+  applyTheme('club',selFav);
+  $('#themeMsg').textContent='انحفظ لون '+teamName(selFav)+' لمظهر التطبيق ✅'; };
 $('#saveAvatar').onclick=async()=>{
   const msg=$('#avatarMsg'); msg.textContent='';
   profile.avatar_type=selAvatar; profile.favorite_team=selFav;
+  applyTheme(themeMode,selFav);
   renderHello(); renderStandings(); // ينتقل تمييز «ناديك» بالترتيب فورًا
   if(demo){
     const d=demoDB.get(); d.users[user.id].avatar_type=selAvatar;
