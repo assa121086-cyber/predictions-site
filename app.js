@@ -87,10 +87,27 @@ function applyTheme(mode,team){
   r.setProperty('--accent-light',th.light);
   r.setProperty('--accent-text',th.text);
   r.setProperty('--accent-soft',th.soft);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',th.themeColor);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',document.documentElement.classList.contains('amoled')?'#000000':th.themeColor);
   localStorage.setItem('clubAccentTheme',JSON.stringify({mode:themeMode,team:team||null,...th}));
   paintThemePicker(team);
 }
+
+// ---------- وضع الأسود الفاحم AMOLED ----------
+function paintAmoled(){
+  const on=document.documentElement.classList.contains('amoled');
+  const btn=$('#amoledToggle');
+  if(btn){ btn.classList.toggle('on',on); btn.setAttribute('aria-checked',on); }
+}
+$('#amoledToggle').onclick=()=>{
+  const on=!document.documentElement.classList.contains('amoled');
+  document.documentElement.classList.toggle('amoled',on);
+  localStorage.setItem('amoledTheme',on?'1':'0');
+  const th=themeMode==='club'&&profile?.favorite_team?clubTheme(profile.favorite_team):OFFICIAL_THEME;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',on?'#000000':th.themeColor);
+  paintAmoled(); triggerHaptic('light');
+  $('#themeMsg').textContent=on?'انفعّل وضع الأسود الفاحم 🖤':'رجع المظهر الأخضر الغامق ✅';
+};
+paintAmoled();
 function paintThemePicker(team){
   const official=$('#themeOfficial'), club=$('#themeClub');
   if(!official||!club) return;
