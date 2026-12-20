@@ -857,7 +857,111 @@ function paintMyStats(s){
   j.textContent=s.jokerUsed?'مستخدم':'متاح';
   j.className=s.jokerUsed?'joker-used':'joker-free';
   $('#accStats').textContent=`نقاط الموسم ${s.season} · نقاط الشهر ${s.mon} · عدد توقعاتك ${s.count}`;
+  paintTeamLuck();
 }
+// أكثر فريق يبيض الوجه / يوهّقك: تُحسب محليًا من توقعات
+// المستخدم المسجل وحده (myPreds المحملة بمعرفه فقط) والمباريات
+// المنتهية، وتُعرض بصفحته الخاصة. لا استعلام عن توقعات أي مشترك آخر.
+let teamLuck=null;
+function computeTeamLuck(){
+  const byTeam=new Map(); let settled=0;
+  for(const [mid,p] of Object.entries(myPreds)){
+    const m=matches.find(x=>x.id===mid); if(!m) continue;
+    const v=points(p,m); if(v==null) continue;
+    settled++;
+    for(const [name,logo] of [[m.home_team,m.home_logo],[m.away_team,m.away_logo]]){
+      const key=teamName(name);
+      const row=byTeam.get(key)||{name,logo,points:0,zeros:0,matches:0};
+      row.points+=v; row.matches++;
+      if(v===0) row.zeros++;
+      if(!row.logo) row.logo=logo;
+      byTeam.set(key,row);
+    }
+  }
+  const rows=[...byTeam.values()];
+  const best=[...rows].sort((a,b)=>b.points-a.points||a.zeros-b.zeros
+    ||teamName(a.name).localeCompare(teamName(b.name)))[0]||null;
+  const worst=[...rows].sort((a,b)=>b.zeros-a.zeros||a.points-b.points
+    ||teamName(a.name).localeCompare(teamName(b.name)))[0]||null;
+  return {settled,best,worst};
+}
+function paintTeamLuck(){
+  teamLuck=computeTeamLuck();
+  const enough=teamLuck.settled>=3&&teamLuck.best&&teamLuck.worst;
+  $('#teamLuckEmpty').hidden=enough;
+  $('#teamLuckCards').hidden=!enough;
+  $('#shareTeamLuck').hidden=!enough;
+  if(!enough) return;
+  const paint=(prefix,row,text)=>{
+    const img=$(prefix+'Logo'), src=logoFor(row.name)||row.logo;
+    img.hidden=!src; if(src) img.src=src;
+    $(prefix+'Name').textContent=teamName(row.name);
+    $(prefix+'Text').textContent=text;
+  };
+  paint('#luckGood',teamLuck.best,`جاب لك ${teamLuck.best.points} نقطة`);
+  paint('#luckBad',teamLuck.worst,`وهّقك في ${teamLuck.worst.zeros} ${teamLuck.worst.zeros===1?'مباراة':'مباريات'}`);
+}
+async function shareTeamLuckImage(){
+  if(!teamLuck?.best||!teamLuck?.worst) return;
+  const btn=$('#shareTeamLuck'),msg=$('#shareTeamLuckMsg');
+  btn.disabled=true;msg.textContent='';
+  try{
+    const W=1080,H=1080,cv=document.createElement('canvas');
+    cv.width=W;cv.height=H;
+    const ctx=cv.getContext('2d');ctx.direction='rtl';ctx.textAlign='center';
+    const grad=ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'#0a3d26');grad.addColorStop(.5,'#06281c');grad.addColorStop(1,'#04170f');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#e8b93e';ctx.lineWidth=6;roundRect(ctx,24,24,W-48,H-48,42);ctx.stroke();
+    ctx.fillStyle='#f5c542';ctx.font='900 52px system-ui, Tahoma, sans-serif';
+    ctx.fillText('توقعات دوري روشن السعودي',W/2,108);
+    ctx.fillStyle='#f7f5ec';ctx.font='900 42px system-ui, Tahoma, sans-serif';
+    ctx.fillText('أكثر فريق يبيض الوجه وأكثر فريق يوهّقك',W/2,176);
+    const drawCard=async(x,title,row,text,color)=>{
+      ctx.fillStyle='rgba(255,255,255,.055)';
+      roundRect(ctx,x,230,452,690,34);ctx.fill();
+      ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();
+      ctx.fillStyle=color;ctx.font='900 35px system-ui, Tahoma, sans-serif';
+      ctx.fillText(title,x+226,302);
+      const logo=await loadSummaryImage(logoFor(row.name)||row.logo);
+      if(logo){
+        const size=300,ratio=Math.min(size/logo.width,size/logo.height);
+        ctx.drawImage(logo,x+226-logo.width*ratio/2,350,logo.width*ratio,logo.height*ratio);
+      }else{
+        ctx.beginPath();ctx.arc(x+226,500,130,0,Math.PI*2);
+        ctx.fillStyle='#0a7a42';ctx.fill();ctx.strokeStyle=color;ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font='900 110px system-ui, Tahoma, sans-serif';
+        ctx.fillText(teamName(row.name).slice(0,1),x+226,540);
+      }
+      ctx.fillStyle='#f7f5ec';ctx.font='900 48px system-ui, Tahoma, sans-serif';
+      ctx.fillText(fitText(ctx,teamName(row.name),400),x+226,742);
+      ctx.fillStyle=color;ctx.font='900 38px system-ui, Tahoma, sans-serif';
+      ctx.fillText(text,x+226,812);
+    };
+    await drawCard(564,'يبيض الوجه 🌟',teamLuck.best,
+      `جاب لك ${teamLuck.best.points} نقطة`,'#63e6a4');
+    await drawCard(64,'يوهّقك 😅',teamLuck.worst,
+      `وهّقك في ${teamLuck.worst.zeros} ${teamLuck.worst.zeros===1?'مباراة':'مباريات'}`,'#ff8f8f');
+    ctx.fillStyle='#b9c9bf';ctx.font='600 28px system-ui, Tahoma, sans-serif';
+    ctx.fillText('predictions-site-six.vercel.app',W/2,1006);
+    const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
+    if(!blob) throw new Error('ما تجهزت الصورة');
+    const file=new File([blob],'إحصائيتي.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'إحصائيتي',
+        text:'🌟 أكثر فريق يبيض الوجه وأكثر فريق يوهّقك 😅'});
+      msg.textContent='انفتحت قائمة المشاركة، اختر واتساب ✅';
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download='إحصائيتي.png';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      msg.textContent='نزّلت صورة إحصائيتك ✅ أرفقها بالواتساب.';
+    }
+  }catch(e){
+    if(e.name!=='AbortError') msg.textContent='ما قدرنا نجهز الصورة، جرّب مرة ثانية.';
+  }finally{ btn.disabled=false; }
+}
+$('#shareTeamLuck').onclick=shareTeamLuckImage;
 async function renderAccount(){
   const local=localMyStats();
   paintMyStats(myStatsCache?{...local,...myStatsCache}:local);
