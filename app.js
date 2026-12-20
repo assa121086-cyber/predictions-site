@@ -433,7 +433,8 @@ function renderMatches(){
     .forEach(b=>{ const i=b.dataset.winner.lastIndexOf(':');
       winnerOn[b.dataset.winner.slice(0,i)]=b.dataset.winner.slice(i+1); });
   $('#matches').innerHTML=html;
-  for(const [id,v] of Object.entries(typed)){ const inp=document.getElementById(id); if(inp&&!inp.disabled) inp.value=v; }
+  for(const [id,v] of Object.entries(typed)){ const inp=document.getElementById(id); if(inp) inp.value=v; }
+  document.querySelectorAll('#matches [data-step]').forEach(b=>paintStepper(b.dataset.step.slice(0,b.dataset.step.lastIndexOf(':',b.dataset.step.lastIndexOf(':')-1))));
   jokersOn.forEach(id=>{ const b=document.querySelector(`#matches [data-joker="${CSS.escape(id)}"]`);
     if(b&&!b.classList.contains('on')){ b.classList.add('on'); b.textContent='🃏 الجوكر مفعّل'; } });
   // إعادة اختيار «من يتأهل؟» الذي اختاره ولم يحفظه بعد، وإظهار الخانة
@@ -459,24 +460,68 @@ function renderMatches(){
     document.querySelectorAll(`#matches [data-winner^="${CSS.escape(mid)}:"]`)
       .forEach(x=>x.classList.remove('on'));
     if(!was) b.classList.add('on'); });
-  document.querySelectorAll('#matches input[id^="h-"],#matches input[id^="a-"]')
-    .forEach(inp=>inp.oninput=()=>syncWinnerBox(inp.id.slice(2)));
+  document.querySelectorAll('#matches [data-step]').forEach(b=>b.onclick=()=>{
+    const i=b.dataset.step.lastIndexOf(':'), j=b.dataset.step.lastIndexOf(':',i-1);
+    stepPrediction(b.dataset.step.slice(0,j),b.dataset.step.slice(j+1,i),+b.dataset.step.slice(i+1)); });
 }
 // خانة «من يتأهل؟» تظهر فقط إذا كتب تعادلًا بمباراة خروج مغلوب
 function syncWinnerBox(mid){ const box=document.querySelector(`#matches [data-winner-box="${CSS.escape(mid)}"]`);
   if(!box) return;
   const h=document.getElementById('h-'+mid)?.value, a=document.getElementById('a-'+mid)?.value;
   box.hidden=!(h!==''&&a!==''&&h!=null&&a!=null&&+h===+a); }
+// أزرار التوقع السريع (+ / −): القيمة محفوظة في حقل مخفي بنفس
+// معرفات المربعات السابقة، فلا يتغير منطق الحفظ أو القفل أو «من يتأهل؟».
+const STEP_MAX=15;
+function stepper(m,side,value,team){
+  const v=value==null||value===''?'':+value;
+  return `<div class="stepper" role="group" aria-label="توقع ${esc(teamName(team))}">
+    <button type="button" class="step-btn plus" data-step="${m.id}:${side}:1"
+      aria-label="زيادة توقع ${esc(teamName(team))}" ${v!==''&&v>=STEP_MAX?'disabled':''}>+</button>
+    <output class="step-value" id="sv-${side==='home'?'h':'a'}-${m.id}"
+      aria-label="توقع ${esc(teamName(team))}">${v===''?'—':v}</output>
+    <button type="button" class="step-btn minus" data-step="${m.id}:${side}:-1"
+      aria-label="إنقاص توقع ${esc(teamName(team))}" ${v===''||v<=0?'disabled':''}>−</button>
+    <input type="hidden" id="${side==='home'?'h':'a'}-${m.id}" value="${v}">
+  </div>`;
+}
+function paintStepper(mid){
+  for(const side of ['home','away']){
+    const inp=document.getElementById((side==='home'?'h-':'a-')+mid);
+    const out=document.getElementById('sv-'+(side==='home'?'h-':'a-')+mid);
+    if(!inp||!out) continue;
+    const v=inp.value===''?'':+inp.value;
+    out.textContent=v===''?'—':v;
+    const plus=document.querySelector(`#matches [data-step="${CSS.escape(mid+':'+side+':1')}"]`);
+    const minus=document.querySelector(`#matches [data-step="${CSS.escape(mid+':'+side+':-1')}"]`);
+    if(plus) plus.disabled=v!==''&&v>=STEP_MAX;
+    if(minus) minus.disabled=v===''||v<=0;
+  }
+}
+function stepPrediction(mid,side,delta){
+  const h=document.getElementById('h-'+mid), a=document.getElementById('a-'+mid);
+  if(!h||!a) return;
+  if(h.value===''&&a.value===''){
+    // أول ضغطة (+): الفريق المضغوط 1 والآخر 0 تلقائيًا
+    if(delta<0) return;
+    h.value=side==='home'?1:0; a.value=side==='away'?1:0;
+  }else{
+    if(h.value==='') h.value=0;
+    if(a.value==='') a.value=0;
+    const inp=side==='home'?h:a;
+    inp.value=Math.max(0,Math.min(STEP_MAX,+inp.value+delta));
+  }
+  paintStepper(mid); syncWinnerBox(mid);
+}
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
   const live=m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:'';
   const logo=(url,name)=>{const src=logoFor(name)||url;return src?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;};
   let center='', below='';
   if(st==='open'){
-    center=`<div class="boxes">
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="h-${m.id}" value="${p?p.home_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
+    center=`<div class="boxes steppers">
+      ${stepper(m,'home',p?p.home_goals:'',m.home_team)}
       <span class="dash">-</span>
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" id="a-${m.id}" value="${p?p.away_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
+      ${stepper(m,'away',p?p.away_goals:'',m.away_team)}</div>`;
     const wpick=isKnockout(m)?`<div class="winner-pick" data-winner-box="${m.id}" ${p&&p.home_goals===p.away_goals?'':'hidden'}>
       <span class="winner-q">من يتأهل؟</span>
       <button type="button" class="winner-btn ${p?.winner_pick==='home'?'on':''}" data-winner="${m.id}:home">${logo(m.home_logo,m.home_team)}${esc(teamName(m.home_team))}</button>
@@ -487,17 +532,13 @@ function matchCard(m){
       <button class="save-btn" data-save="${m.id}">${p?'تعديل التوقع':'احفظ التوقع'}</button></div>
       <p class="when">${closesIn(m)}</p>`;
   }else if(st==='notyet'){
-    center=`<div class="boxes">
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
-      <span class="dash">-</span>
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
+    center=`<div class="boxes static-boxes" aria-label="التوقع لم يفتح بعد">
+      <span class="static-score">—</span><span class="dash">-</span><span class="static-score">—</span></div>`;
     below=`<p class="when">🔒 التوقعات تفتح قبل الجولة بيوم: ${fmtDate(new Date(opensAt(m)).toISOString())} بتوقيت الرياض</p>`;
   }else if(m.status==='scheduled'){
     // أُقفل قبل البداية بدقيقة والمباراة لم تبدأ بعد: لا نتيجة مخترعة
-    center=`<div class="boxes">
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled value="${p?p.home_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.home_team))}">
-      <span class="dash">-</span>
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="2" disabled value="${p?p.away_goals:''}" placeholder="0" aria-label="توقع ${esc(teamName(m.away_team))}"></div>`;
+    center=`<div class="boxes static-boxes" aria-label="التوقع مقفل">
+      <span class="static-score">${p?p.home_goals:'—'}</span><span class="dash">-</span><span class="static-score">${p?p.away_goals:'—'}</span></div>`;
     below=`<p class="when">🔒 أُقفل التوقع قبل بداية المباراة بدقيقة${p?` · توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}${p.winner_pick?` · المتأهل عندي: ${esc(teamName(p.winner_pick==='home'?m.home_team:m.away_team))}`:''}`:' · ما توقعت هذي المباراة'}</p>`;
   }else{
     center=`<div class="score">${m.home_score??0} - ${m.away_score??0}${live}</div>`;
@@ -517,7 +558,7 @@ function matchCard(m){
 async function savePred(id){
   const h=$('#h-'+CSS.escape(id)).value, a=$('#a-'+CSS.escape(id)).value;
   const joker=document.querySelector(`[data-joker="${CSS.escape(id)}"]`)?.classList.contains('on')||false;
-  if(h===''||a==='') return alert('اكتب الرقمين بالمربعين');
+  if(h===''||a==='') return alert('اختر نتيجتك بأزرار + و− أولًا');
   const m=matches.find(x=>x.id===id);
   const winner=document.querySelector(`#matches [data-winner^="${CSS.escape(id)}:"].on`)
     ?.dataset.winner.split(':').pop()||null;

@@ -449,3 +449,26 @@ body:has(#installBanner:not([hidden])){padding-bottom:calc(196px + env(safe-area
 .team-luck-card small{color:var(--muted);font-size:14px;font-weight:800}
 .share-team-luck{width:100%;margin-top:12px;padding:12px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,var(--gold));color:#241a00;font-weight:900}
 @media(max-width:380px){.team-luck-cards{gap:8px}.team-luck-card{padding-inline:7px}.team-luck-card img{width:60px;height:60px}.team-luck-card b{font-size:17px}}
+
+/* أزرار التوقع السريع (+ / −) بيد واحدة دون لوحة مفاتيح */
+.boxes.steppers{align-items:center;gap:7px;padding-top:0}
+.stepper{display:grid;justify-items:center;gap:5px}
+.step-btn{width:42px;height:38px;border-radius:13px;border:1.5px solid rgba(245,197,66,.55);
+  background:linear-gradient(180deg,rgba(245,197,66,.2),rgba(245,197,66,.08));
+  color:var(--gold2);font-size:25px;font-weight:900;line-height:1;
+  display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .08s ease,opacity .12s ease}
+.step-btn:active:not(:disabled){transform:scale(.9)}
+.step-btn:disabled{opacity:.28;border-color:rgba(255,255,255,.18);color:var(--muted)}
+.step-value{min-width:48px;padding:5px 4px;border-radius:12px;background:rgba(3,24,15,.72);
+  border:1.5px solid rgba(255,255,255,.16);color:#fff;font-size:27px;font-weight:900;
+  line-height:1.15;text-align:center;font-variant-numeric:tabular-nums}
+.boxes.static-boxes{align-items:center;gap:7px;padding-top:16px}
+.static-score{min-width:48px;padding:9px 4px;border-radius:12px;background:rgba(3,24,15,.55);
+  border:1.5px solid rgba(255,255,255,.12);color:#fff;font-size:27px;font-weight:900;
+  line-height:1.15;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:380px){
+  .boxes.steppers,.boxes.static-boxes{gap:5px}
+  .step-btn{width:38px;height:36px;font-size:23px}
+  .step-value,.static-score{min-width:42px;font-size:24px}
+}
