@@ -22,6 +22,41 @@ async function sb(path, opts = {}) {
 }
 
 module.exports = async (req, res) => {
+  // إشعار تجريبي فوري عند تفعيل المستخدم للإشعارات من حسابه
+  if (req.body && req.body.test) {
+    try {
+      webpush.setVapidDetails(
+        process.env.VAPID_SUBJECT || 'mailto:assa121086@gmail.com',
+        process.env.VAPID_PUBLIC_KEY,
+        process.env.VAPID_PRIVATE_KEY);
+      const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+      const userRes = await fetch(process.env.SUPABASE_URL + '/auth/v1/user', {
+        headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: 'Bearer ' + token },
+      });
+      if (!userRes.ok) return res.status(401).json({ ok: false, error: 'unauthorized' });
+      const user = await userRes.json();
+      const subs = await sb(`push_subscriptions?select=id,endpoint,p256dh,auth&user_id=eq.${user.id}`);
+      let sent = 0;
+      for (const sub of subs) {
+        try {
+          await webpush.sendNotification(
+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            JSON.stringify({ title: '🔔 إشعار تجريبي',
+              body: 'تمام! إشعارات التذكير شغالة، بيوصلك تنبيه قبل المباراة بساعة إذا ما توقّعت.',
+              url: '/?page=matches' }));
+          sent++;
+        } catch (e) {
+          if (e.statusCode === 404 || e.statusCode === 410) {
+            await sb(`push_subscriptions?id=eq.${sub.id}`, { method: 'DELETE' });
+          }
+        }
+      }
+      return res.json({ ok: true, test: true, sent });
+    } catch (e) {
+      return res.status(500).json({ ok: false, error: String(e.message || e) });
+    }
+  }
   const secret = req.headers['x-cron-secret']
     || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
