@@ -74,6 +74,37 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
       <div class="prize"><span class="prize-ico">🏆</span><div><b>جائزة نجم الشهر</b><span class="prize-amt">١٠٠ ريال سعودي</span></div></div>
       <div class="prize"><span class="prize-ico">👑</span><div><b>جائزة نجم الموسم</b><span class="prize-amt">٥٠٠ ريال سعودي</span></div></div>
     </div>
+    <button id="hallToggle" class="hall-toggle" type="button">🏆 قاعة المشاهير</button>
+    <section id="hallSection" hidden>
+      <div id="hallSeason"></div>
+      <h3 class="round">🌟 أبطال الشهور</h3>
+      <div id="hallMonthly"></div>
+      <section id="hallAdmin" class="hall-admin" hidden>
+        <h3>👑 تتويج بطل جديد</h3>
+        <label class="reminder-label" for="hallType">نوع اللقب</label>
+        <select id="hallType">
+          <option value="monthly">🌟 نجم الشهر</option>
+          <option value="season">👑 بطل الموسم</option>
+        </select>
+        <label class="reminder-label" for="hallTitle">عنوان اللقب</label>
+        <input id="hallTitle" type="text">
+        <label class="reminder-label" for="hallWinner">الفائز</label>
+        <select id="hallWinner"></select>
+        <div class="hall-grid">
+          <div><label class="reminder-label" for="hallPoints">النقاط</label>
+            <input id="hallPoints" type="number" min="0" value="0"></div>
+          <div><label class="reminder-label" for="hallPrize">الجائزة</label>
+            <input id="hallPrize" type="text" value="100 ريال"></div>
+        </div>
+        <label class="hall-draw-check"><input id="hallDrawn" type="checkbox"> 🎲 حُسمت بالقرعة</label>
+        <button id="hallDrawBtn" class="hall-draw-btn" type="button">🎲 إجراء قرعة فك التعادل</button>
+        <p class="muted">القرعة تجمع المتعادلين بالمركز الأول تلقائيًا، أو اختر يدويًا:</p>
+        <div id="hallCandidates" class="hall-candidates"></div>
+        <button id="hallSave" class="hall-save" type="button">تثبيت البطل في قاعة المشاهير 🏆</button>
+        <p id="hallMsg" class="share-msg" role="status"></p>
+        <div id="hallRecords"></div>
+      </section>
+    </section>
     <div class="chips">
       <button data-star="month" class="chip on">نجم الشهر</button>
       <button data-star="season" class="chip">نجم الموسم كامل</button>
@@ -200,6 +231,16 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
       <button id="withdrawCancel" class="withdraw-cancel" type="button">إلغاء</button>
     </div>
     <p id="withdrawMsg" class="share-msg" role="status"></p>
+  </div>
+</div>
+<div id="drawModal" class="modal-overlay" hidden>
+  <div class="modal-card draw-card" role="dialog" aria-modal="true" aria-labelledby="drawTitle">
+    <div class="modal-head"><h2 id="drawTitle">🎲 قرعة فك التعادل</h2>
+      <button id="drawClose" class="modal-close" aria-label="إغلاق القرعة">✕</button></div>
+    <div id="drawNames" class="draw-names"></div>
+    <div id="drawStage" class="draw-stage">جاهزين؟ 🎲</div>
+    <button id="drawStart" class="hall-draw-btn" type="button">ابدأ القرعة!</button>
+    <button id="drawApprove" class="hall-save" type="button" hidden>اعتماد الفائز وتثبيته في قاعة المشاهير</button>
   </div>
 </div>
 <div id="summaryModal" class="modal-overlay" hidden>
