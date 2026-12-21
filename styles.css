@@ -782,3 +782,14 @@ button,a,input,select{touch-action:manipulation;pointer-events:auto}
 /* إصلاح تمرير متصفحات أندرويد الداخلية */
 html{overflow-x:visible!important;overflow-y:auto!important}
 body{overflow-x:clip;position:relative;overscroll-behavior-y:auto}
+
+#bottom button,.match{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;appearance:none}
+#bottom button svg{transition:transform .5s ease}
+#bottom button.tab-spin svg{transform:rotate(360deg)}
+.stand-table td,.stand-table th{font-variant-numeric:tabular-nums}
+.live-stand-badge{color:#fca5a5;font-weight:900;text-align:center;margin:8px 0 2px}
+.live-row{background:rgba(16,185,129,.14)!important;box-shadow:inset 0 0 0 1px rgba(212,175,55,.45)}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;animation:onlinePulse 1.2s infinite;vertical-align:middle}
+.live-score{color:#fca5a5;font-variant-numeric:tabular-nums}
+.mv-up{color:#34d399;font-style:normal;font-size:11px}.mv-down{color:#f87171;font-style:normal;font-size:11px}
+body{min-height:100dvh}
