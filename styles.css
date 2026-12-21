@@ -758,7 +758,7 @@ html,body{overscroll-behavior-x:contain}
 #matches{touch-action:pan-y}
 button{transition:transform .15s ease}
 button:active{transform:scale(.97)}
-.match-card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+
 .team img,.teamcell img,.exact-team img,.avatar-crest{aspect-ratio:1;object-fit:contain}
 .page{animation:pageIn .25s cubic-bezier(.22,1,.36,1)}
 @keyframes pageIn{from{transform:translate3d(24px,0,0);opacity:.3}to{transform:translate3d(0,0,0);opacity:1}}
