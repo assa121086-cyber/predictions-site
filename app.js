@@ -132,7 +132,7 @@ function avatarHTML(type,team,cls=''){
     ?`repeating-linear-gradient(90deg,${kit.shirt} 0 9px,${kit.trim} 9px 18px)`
     :kit.shirt;
   const crest=team&&logoFor(team)
-    ?`<img class="avatar-crest" src="${esc(logoFor(team))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
+    ?`<img class="avatar-crest" src="${esc(logoFor(team))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:'';
   const label=AVATAR_TYPES.find(([t])=>t===type)?.[1]||'';
   return `<span class="avatar ${cls}" style="background:${bg};border-color:${kit.trim}" role="img" aria-label="إيموجي ${label}${team?' وناديه '+esc(teamName(team)):''}"><span class="avatar-emoji" aria-hidden="true">${AVATAR_EMOJI[type]}</span>${crest}</span>`;
 }
@@ -354,7 +354,7 @@ function renderAvatarPicker(){
        <span class="fav-none">—</span><span>بدون نادي</span></button>`+
     FAV_TEAMS.map(([k])=>
     `<button type="button" class="fav-team ${k===selFav?'on':''}" data-fav-team="${esc(k)}">
-       <img src="${esc(logoFor(k))}" alt="" loading="lazy" referrerpolicy="no-referrer">
+       <img src="${esc(logoFor(k))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
        <span>${esc(teamName(k))}</span></button>`).join('');
   document.querySelectorAll('[data-fav-team]').forEach(b=>b.onclick=()=>{
     selFav=b.dataset.favTeam||null; renderAvatarPicker();
@@ -623,8 +623,8 @@ document.addEventListener('touchend',()=>{
   if(go) ptrRefresh(); else { ptrPull=0; ptrPaint(); }
 });
 
-// ---------- التنقل بالسحب بين الجولات ----------
-let swipeX=null, swipeY=null;
+// ---------- التنقل بالسحب بين الجولات: تتبع حي 1:1 + فيزياء نابض ----------
+let swipe=null;
 function paintSwipeHint(){
   const el=$('#swipeHint'); if(!el) return;
   el.hidden=localStorage.getItem('swipeHintDone')==='1';
@@ -632,30 +632,66 @@ function paintSwipeHint(){
 $('#swipeHintClose').onclick=()=>{ localStorage.setItem('swipeHintDone','1'); paintSwipeHint(); };
 paintSwipeHint();
 const matchesEl=$('#matches');
+function navBtn(dir){ return document.querySelector(`[data-round-nav="${dir}"]`); }
+function springBack(){
+  matchesEl.style.transition='transform .3s cubic-bezier(.22,1,.36,1),opacity .3s ease';
+  matchesEl.style.transform='translate3d(0,0,0)'; matchesEl.style.opacity='1';
+  setTimeout(()=>{ matchesEl.style.transition=''; matchesEl.style.transform='';
+    matchesEl.style.opacity=''; matchesEl.style.willChange=''; },320);
+}
 matchesEl.addEventListener('touchstart',e=>{
-  if(e.target.closest('[data-no-swipe],button,input,select,a')){ swipeX=null; return; }
-  swipeX=e.touches[0].clientX; swipeY=e.touches[0].clientY;
+  if(e.target.closest('[data-no-swipe],button,input,select,a')){ swipe=null; return; }
+  const t=e.touches[0];
+  swipe={x:t.clientX,y:t.clientY,axis:null,lastX:t.clientX,lastT:performance.now(),vel:0};
+},{passive:true});
+matchesEl.addEventListener('touchmove',e=>{
+  if(!swipe) return;
+  const t=e.touches[0], dx=t.clientX-swipe.x, dy=t.clientY-swipe.y;
+  if(!swipe.axis){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<10) return;
+    swipe.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+    if(swipe.axis==='x') matchesEl.style.willChange='transform';
+  }
+  if(swipe.axis!=='x') return;
+  const now=performance.now(), dt=Math.max(now-swipe.lastT,1);
+  swipe.vel=(t.clientX-swipe.lastX)/dt; swipe.lastX=t.clientX; swipe.lastT=now;
+  const dir=dx>0?1:-1, btn=navBtn(dir);
+  const atEdge=!btn||btn.disabled;
+  const move=atEdge?dx*0.25:dx; // مقاومة مطاطية عند أول/آخر جولة
+  matchesEl.style.transition='none';
+  matchesEl.style.transform=`translate3d(${move}px,0,0)`;
+  matchesEl.style.opacity=String(1-Math.min(Math.abs(move)/600,.35));
 },{passive:true});
 matchesEl.addEventListener('touchend',e=>{
-  if(swipeX==null) return;
-  const dx=e.changedTouches[0].clientX-swipeX;
-  const dy=e.changedTouches[0].clientY-swipeY;
-  swipeX=null;
-  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.5) return;
-  // RTL: السحب يمينًا للجولة التالية، ويسارًا للسابقة
-  const dir=dx>0?1:-1;
-  const btn=document.querySelector(`[data-round-nav="${dir}"]`);
+  if(!swipe) return;
+  const dx=e.changedTouches[0].clientX-swipe.x;
+  const axis=swipe.axis, vel=swipe.vel; swipe=null;
+  if(axis!=='x') return;
   localStorage.setItem('swipeHintDone','1'); paintSwipeHint();
-  if(!btn||btn.disabled){
-    matchesEl.classList.remove('swipe-bounce'); void matchesEl.offsetWidth;
-    matchesEl.classList.add('swipe-bounce');
-    triggerHaptic('warning'); return;
-  }
+  const dir=dx>0?1:-1, btn=navBtn(dir);
+  const flick=Math.abs(vel)>0.45&&Math.sign(vel)===Math.sign(dx);
+  if(!btn||btn.disabled||(Math.abs(dx)<55&&!flick)){ springBack(); return; }
   triggerHaptic('light');
-  matchesEl.classList.remove('swipe-in-r','swipe-in-l'); void matchesEl.offsetWidth;
-  btn.click();
-  matchesEl.classList.add(dir>0?'swipe-in-r':'swipe-in-l');
+  matchesEl.style.transition='transform .22s cubic-bezier(.22,1,.36,1),opacity .22s ease';
+  matchesEl.style.transform=`translate3d(${dir*70}px,0,0)`; matchesEl.style.opacity='0';
+  setTimeout(()=>{
+    btn.click(); window.scrollTo({top:0,behavior:'smooth'});
+    matchesEl.style.transition='none';
+    matchesEl.style.transform=`translate3d(${-dir*50}px,0,0)`; matchesEl.style.opacity='0';
+    requestAnimationFrame(()=>{ matchesEl.style.transition=
+      'transform .28s cubic-bezier(.22,1,.36,1),opacity .28s ease';
+      matchesEl.style.transform='translate3d(0,0,0)'; matchesEl.style.opacity='1';
+      setTimeout(()=>{ matchesEl.style.transition=''; matchesEl.style.transform='';
+        matchesEl.style.opacity=''; matchesEl.style.willChange=''; },300); });
+  },220);
 },{passive:true});
+matchesEl.addEventListener('touchcancel',()=>{ swipe=null; springBack(); },{passive:true});
+// تحميل مسبق لشعارات الجولتين المجاورتين
+function preloadRoundLogos(groups,idx){
+  [idx-1,idx+1].forEach(i=>{ const g=groups[i]; if(!g) return;
+    g.ms.forEach(m=>{[m.home_team,m.away_team].forEach(n=>{
+      const src=logoFor(n); if(src){ const im=new Image(); im.referrerPolicy='no-referrer'; im.src=src; } });}); });
+}
 document.querySelectorAll('#bottom button').forEach(b=>{
     if(IS_IOS&&!b.querySelector('.haptic-overlay'))
       b.insertAdjacentHTML('beforeend',HAPTIC_OVERLAY);
@@ -830,6 +866,7 @@ function renderMatches(){
     const box=document.querySelector('.round-pills'), on=box&&box.querySelector('.round-pill.on');
     if(box&&on) requestAnimationFrame(()=>{ const b=box.getBoundingClientRect(), p=on.getBoundingClientRect();
       box.scrollBy({left:(p.left+p.width/2)-(b.left+b.width/2),behavior:'smooth'}); }); }
+  preloadRoundLogos(groups,idx);
   document.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{triggerHaptic('light');selRound=b.dataset.round;renderMatches();});
   document.querySelectorAll('[data-round-nav]').forEach(b=>b.onclick=()=>{const n=idx+ +b.dataset.roundNav;
     if(groups[n]){selRound=groups[n].key;renderMatches();}});
@@ -960,7 +997,7 @@ function venueChannelLine(m){
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
   const live=m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:'';
-  const logo=(url,name)=>{const src=logoFor(name)||url;return src?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;};
+  const logo=(url,name)=>{const src=logoFor(name)||url;return src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;};
   let center='', below='';
   if(st==='open'){
     center=`<div class="boxes steppers">
@@ -1094,9 +1131,9 @@ function renderStandings(){
   if(['super','king'].includes(standComp)){
     const ms=matches.filter(m=>m.competition===standComp).sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
     $('#standings').innerHTML=ms.length?ms.map((m,i)=>`${i===0||ms[i-1].round_label!==m.round_label?`<h3 class="round">${esc(COMP_FULL[standComp])} · ${esc(roundName(m.round_label))}</h3>`:''}<div class="match"><div class="when">${esc(roundName(m.round_label))}</div>
-      <div class="teams"><div class="team ${isFavTeamRow(m.home_team)?'fav-team-card':''}">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.home_team))}</div>
+      <div class="teams"><div class="team ${isFavTeamRow(m.home_team)?'fav-team-card':''}">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}${esc(teamName(m.home_team))}</div>
       <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:''}</div>
-      <div class="team ${isFavTeamRow(m.away_team)?'fav-team-card':''}">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
+      <div class="team ${isFavTeamRow(m.away_team)?'fav-team-card':''}">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
       :'<p class="empty">مسار البطولة يظهر أول ما تنشر مبارياتها من المصدر.</p>';
     return;
   }
@@ -1109,7 +1146,7 @@ function renderStandings(){
     ${sorted.map(r=>{ const fav=isFavTeamRow(r.team);
       const zone=standComp==='league'?leagueZone(r.position,sorted.length):'';
       return `<tr class="${isSaudiTeam(r.team)?'saudi':''} ${fav?'fav-row':''}"><td class="pos ${zone}"><span>${r.position}</span></td>
-      <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}${fav?' <span class="fav-badge">⭐ ناديك</span>':''}</td>
+      <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}${fav?' <span class="fav-badge">⭐ ناديك</span>':''}</td>
       <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
       <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`; }).join('')}</table></div>
     ${standComp==='league'?`<div class="zone-legend" aria-label="دليل ألوان المراكز">
@@ -1808,9 +1845,9 @@ function checkExactCelebration(){
   $('#exactList').innerHTML=wins.map(m=>{
     const joker=!!myPreds[m.id]?.is_joker;
     return `<div class="exact-match">
-      <div class="exact-team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.home_team))}</span></div>
+      <div class="exact-team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.home_team))}</span></div>
       <div class="exact-score" dir="ltr">${m.home_score} - ${m.away_score}</div>
-      <div class="exact-team">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.away_team))}</span></div>
+      <div class="exact-team">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.away_team))}</span></div>
       <div class="exact-points">+${joker?6:3} نقاط${joker?' · ضاعفتها بالجوكر 🃏':''}</div>
     </div>`;
   }).join('');
