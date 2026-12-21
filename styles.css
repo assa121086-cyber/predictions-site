@@ -778,3 +778,7 @@ button,a,input,select{touch-action:manipulation;pointer-events:auto}
 .no-pager .round-pager{display:block;overflow:visible;scroll-snap-type:none}
 .no-pager .round-page{display:none}
 .no-pager .round-page.current{display:block}
+
+/* إصلاح تمرير متصفحات أندرويد الداخلية */
+html{overflow-x:visible!important;overflow-y:auto!important}
+body{overflow-x:clip;position:relative;overscroll-behavior-y:auto}
