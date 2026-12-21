@@ -805,3 +805,12 @@ body{min-height:100dvh}
 .sk-bar{display:block;height:14px;border-radius:7px;background:rgba(255,255,255,.09)}
 
 #gameCanvas{touch-action:none;will-change:transform}
+
+.stand-head{padding-top:env(safe-area-inset-top);text-align:center}
+.stand-head h2{font-size:19px;margin:8px 0 2px;color:#fff}
+.stand-head p{margin:2px 0 8px;color:var(--muted);font-weight:700}
+.fav-banner{background:rgba(13,36,24,.8);border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:9px 12px;font-weight:900;color:#f5d061;margin-bottom:8px}
+.pts-cap{display:inline-block;background:rgba(212,175,55,.15);color:#f5d061;font-weight:900;border-radius:6px;padding:2px 9px}
+#page-standings{padding-bottom:112px}
+.stand-table{font-size:13px}
+.stand-table td,.stand-table th{padding:7px 3px}
