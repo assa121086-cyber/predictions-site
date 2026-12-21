@@ -639,7 +639,7 @@ function buildChips(){
     `<button class="chip ${k===comp?'on':''}" data-comp="${k}">${v}${HAPTIC_OVERLAY}${cnt(k)?`<span class="count">${cnt(k)}</span>`:''}</button>`).join('');
   $('#standFilter').innerHTML=Object.entries(COMPS).filter(([k])=>k!=='all').map(([k,v])=>
     `<button class="chip ${k===standComp?'on':''}" data-scomp="${k}">${v}${HAPTIC_OVERLAY}</button>`).join('');
-  $('#upCount').textContent='';
+  
   // عدّاد الشريط السفلي: المباريات المفتوحة للتوقع الآن ولم يتوقعها بعد فقط
   const openNoPred=matches.filter(m=>visibleMatch(m)&&!myPreds[m.id]&&predState(m)==='open').length;
   const nb=$('#navCount'); nb.hidden=!openNoPred; nb.textContent=openNoPred;
@@ -746,8 +746,10 @@ function renderMatches(){
     return g2.round&&g2.round!=='نصف النهائي'?short+' · '+g2.round:short; };
   let html=`    <p class="round-sub"><b>${g.ms.length===1?'مباراة واحدة':g.ms.length===2?'مباراتان':g.ms.length+' مباريات'}</b> · ${esc(dateTxt)}${matchTab==='upcoming'&&noPred?` · ${noPred} بدون توقع`:''}</p>
     <div class="round-pills">${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}${HAPTIC_OVERLAY}</button>`).join('')}</div>`;
-  const days={}; g.ms.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
-  html+=Object.values(days).map(ms=>`<h3 class="day">${esc(dayLabel(ms[0].kickoff))}</h3>`+ms.map(matchCard).join('')).join('');
+  const pageHTML=gg=>{ const days={}; gg.ms.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
+    return Object.values(days).map(ms=>`<h3 class="day">${esc(dayLabel(ms[0].kickoff))}</h3>`+ms.map(matchCard).join('')).join(''); };
+  const pagerIdx=[idx-1,idx,idx+1].filter(i=>groups[i]);
+  html+=`<div class="round-pager" id="roundPager">${pagerIdx.map(i=>`<div class="round-page" data-pager-idx="${i}">${pageHTML(groups[i])}</div>`).join('')}</div>`;
   // التحديث الدوري كل 30 ثانية لا يمسح أرقام توقع كتبها المستخدم ولم يحفظها
   const typed={};
   document.querySelectorAll('#matches input[id^="h-"],#matches input[id^="a-"]')
@@ -757,6 +759,16 @@ function renderMatches(){
     .forEach(b=>{ const i=b.dataset.winner.lastIndexOf(':');
       winnerOn[b.dataset.winner.slice(0,i)]=b.dataset.winner.slice(i+1); });
   $('#matches').innerHTML=html;
+  { const pager=$('#roundPager');
+    if(pager){ const cur=pagerIdx.indexOf(idx);
+      requestAnimationFrame(()=>{ pager.scrollLeft=-(cur*pager.clientWidth); });
+      let pagerTimer=null;
+      pager.addEventListener('scroll',()=>{ clearTimeout(pagerTimer);
+        pagerTimer=setTimeout(()=>{ const pos=Math.round(Math.abs(pager.scrollLeft)/pager.clientWidth);
+          const target=pagerIdx[Math.max(0,Math.min(pagerIdx.length-1,pos))];
+          if(target!=null&&target!==idx&&groups[target]){ selRound=groups[target].key; triggerHaptic('light'); renderMatches(); }
+        },140); },{passive:true});
+    } }
   for(const [id,v] of Object.entries(typed)){ const inp=document.getElementById(id); if(inp) inp.value=v; }
   document.querySelectorAll('#matches [data-step]').forEach(b=>paintStepper(b.dataset.step.slice(0,b.dataset.step.lastIndexOf(':',b.dataset.step.lastIndexOf(':')-1))));
   jokersOn.forEach(id=>{ const b=document.querySelector(`#matches [data-joker="${CSS.escape(id)}"]`);
@@ -2166,3 +2178,16 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-tip]'); i
   tipEl.style.left=Math.max(8,Math.min(innerWidth-tipEl.offsetWidth-8,r.left+r.width/2-tipEl.offsetWidth/2))+'px';
   tipEl.style.top=Math.max(8,r.top-tipEl.offsetHeight-8)+'px';
   clearTimeout(tipTimer); tipTimer=setTimeout(()=>tipEl.hidden=true,2200); });
+
+// السحب من طرف الشاشة للتنقل بين الأقسام الأربعة
+(function(){ const order=['matches','standings','stars','account']; let sx=null,sy=null;
+  document.addEventListener('touchstart',e=>{ const t=e.touches[0];
+    sx=(t.clientX<26||t.clientX>innerWidth-26)&&!e.target.closest('button,input,select,a,.round-pager,.chips-scroll,.round-pills')?t.clientX:null;
+    sy=t.clientY; },{passive:true});
+  document.addEventListener('touchend',e=>{ if(sx==null) return;
+    const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; sx=null;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5) return;
+    const cur=order.findIndex(p=>!document.getElementById('page-'+p).hidden);
+    const next=cur+(dx<0?1:-1);
+    if(order[next]){ triggerHaptic('light'); showPage(order[next]); window.scrollTo(0,0); } },{passive:true});
+})();
