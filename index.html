@@ -228,6 +228,7 @@ var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute(
         <p id="accStats" class="my-stats-foot"></p>
       </section>
       <button id="groupReminderBtn" class="group-reminder-btn" type="button" hidden>🔔 تذكير القروب</button>
+      <button id="gameBtn" class="gold-btn">استراحة بين الشوطين ⚽</button>
       <button id="logout" class="ghost">تسجيل الخروج</button>
       <button id="withdrawBtn" class="withdraw-btn" type="button">الانسحاب وحذف التوقعات</button>
     </div>
@@ -326,6 +327,24 @@ var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute(
       <li><b>خروج المغلوب</b><span>إذا توقعت تعادلًا تختار من يتأهل، دون نقطة إضافية.</span></li>
       <li><b>🏆 الجوائز</b><span>نجم الشهر 100 ريال سعودي، ونجم الموسم 500 ريال سعودي.</span></li>
     </ul>
+  </div>
+</div>
+<div id="gameOverlay" class="game-overlay" hidden>
+  <div class="game-bar">
+    <button id="gameBack" type="button">‹ رجوع</button>
+    <b>تحدي الكرة الطائرة • للمتعة فقط</b>
+    <button id="gameSound" type="button" aria-label="الصوت">🔊</button>
+    <button id="gamePause" type="button" aria-label="إيقاف مؤقت">⏸</button>
+  </div>
+  <div class="game-best" id="gameBest">أعلى رقم اليوم: —</div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="gameOver" class="game-over" hidden>
+    <h3>انتهت المحاولة ⚽</h3>
+    <p id="gameResult"></p>
+    <div id="gameBoard"></div>
+    <p id="gameMotivate"></p>
+    <button id="gameRetry" class="gold-btn" type="button">إعادة المحاولة السريعة</button>
+    <button id="gameExit" class="ghost" type="button">عودة للتطبيق</button>
   </div>
 </div>
 <script src="app.js"></script>
