@@ -29,7 +29,7 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
 <header>
   <button id="rulesBtn" class="home-btn" aria-haspopup="dialog">القوانين</button>
   <h1>توقعات دوري روشن السعودي</h1>
-  <span class="star-badge" aria-hidden="true">★</span>
+  <button id="gameHeaderBtn" class="game-header-btn" type="button" aria-label="استراحة بين الشوطين">🎮</button>
 </header>
 <p id="hello"></p>
 <div id="ptr" class="ptr" aria-hidden="true">
@@ -217,6 +217,18 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
     </div>
   </section>
 </main>
+<div id="gameOverlay" class="game-overlay" hidden>
+  <div class="game-bar"><button id="gameBack" type="button">‹ رجوع</button>
+    <b>تحدي الكرة الطائرة • للمتعة فقط</b>
+    <span><button id="gameSound" type="button">🔊</button><button id="gamePause" type="button">⏸</button></span></div>
+  <div class="game-wrap"><canvas id="gameCanvas"></canvas>
+    <div id="gameToast" class="game-toast" hidden></div>
+    <div id="gameStart" class="game-panel"><div id="gameBoard"></div><p>انقر لتطير الكرة بين المرامي، والكرة الذهبية 🟡 بـ+3</p></div>
+    <div id="gameOver" class="game-panel" hidden><h3>انتهت المحاولة ⚽</h3><p id="gameResult"></p>
+      <button id="gameRetry" type="button">إعادة المحاولة</button>
+      <button id="gameExit" type="button">عودة للتطبيق</button></div>
+  </div>
+</div>
 <aside id="installBanner" class="install-banner" hidden>
   <img src="/icon-192.png" alt="" width="46" height="46">
   <div class="install-copy">
