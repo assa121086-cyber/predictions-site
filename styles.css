@@ -774,3 +774,7 @@ button,a,input,select{touch-action:manipulation;pointer-events:auto}
 #bottom{z-index:60;pointer-events:auto}
 .ptr{pointer-events:none}
 .tap-tip{pointer-events:none}
+
+.no-pager .round-pager{display:block;overflow:visible;scroll-snap-type:none}
+.no-pager .round-page{display:none}
+.no-pager .round-page.current{display:block}
