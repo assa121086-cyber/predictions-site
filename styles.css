@@ -753,3 +753,13 @@ html.amoled .smart-banner{background:rgba(255,255,255,.03)}
 #matches.swipe-bounce{animation:swipeBounce .3s ease}
 @keyframes swipeBounce{0%,100%{transform:translateX(0)}35%{transform:translateX(14px)}70%{transform:translateX(-8px)}}
 @media (prefers-reduced-motion:reduce){.swipe-hint{animation:none}}
+
+html,body{overscroll-behavior-x:contain}
+#matches{touch-action:pan-y}
+button{transition:transform .15s ease}
+button:active{transform:scale(.97)}
+.match-card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+.team img,.teamcell img,.exact-team img,.avatar-crest{aspect-ratio:1;object-fit:contain}
+.page{animation:pageIn .25s cubic-bezier(.22,1,.36,1)}
+@keyframes pageIn{from{transform:translate3d(24px,0,0);opacity:.3}to{transform:translate3d(0,0,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.page{animation:none}button:active{transform:none}}

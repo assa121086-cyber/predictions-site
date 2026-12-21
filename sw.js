@@ -1,6 +1,7 @@
 // Service Worker خفيف: يسرّع فتح التطبيق ويتيح تثبيته،
 // دون تخزين بيانات الحساب أو التوقعات أو نتائج المباريات.
-const CACHE = 'roshn-predictions-v2';
+const CACHE = 'roshn-predictions-v3';
+const LOGO_CACHE = 'roshn-logos-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -25,7 +26,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== LOGO_CACHE).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -35,6 +36,19 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  // شعارات الأندية: الكاش أولًا لتظهر فورًا دون إعادة تحميل
+  if (url.hostname === 'img.sofascore.com') {
+    event.respondWith(
+      caches.open(LOGO_CACHE).then(async cache => {
+        const hit = await cache.match(request);
+        if (hit) return hit;
+        const res = await fetch(request);
+        if (res.ok || res.type === 'opaque') cache.put(request, res.clone());
+        return res;
+      })
+    );
+    return;
+  }
   // لا نتدخل في API المزامنة ولا Supabase ولا أي مصدر خارجي:
   // النتائج والتوقعات والحسابات دائمًا من الشبكة مباشرة.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
