@@ -814,3 +814,16 @@ body{min-height:100dvh}
 #page-standings{padding-bottom:112px}
 .stand-table{font-size:13px}
 .stand-table td,.stand-table th{padding:7px 3px}
+
+/* جدول ترتيب كامل بدون قص */
+.table-wrap{overflow-x:visible!important}
+.stand-table{min-width:0!important;width:100%;table-layout:fixed;font-size:11px}
+.stand-table th,.stand-table td{padding:8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stand-table th:nth-child(1),.stand-table td:nth-child(1){width:8%}
+.stand-table th:nth-child(2),.stand-table td:nth-child(2){width:34%;text-align:right}
+.stand-table th:nth-child(3),.stand-table td:nth-child(3){width:9%}
+.stand-table th:nth-child(4),.stand-table td:nth-child(4),.stand-table th:nth-child(5),.stand-table td:nth-child(5),.stand-table th:nth-child(6),.stand-table td:nth-child(6){width:8%}
+.stand-table th:nth-child(7),.stand-table td:nth-child(7){width:11%}
+.stand-table th:nth-child(8),.stand-table td:nth-child(8){width:14%}
+.stand-table .teamcell img{width:20px;height:20px;vertical-align:middle}
+.stand-table td.pos{min-width:0}
