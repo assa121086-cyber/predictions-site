@@ -766,3 +766,11 @@ html,body{overscroll-behavior-y:contain}
 .online-row img{width:26px;height:26px;object-fit:contain}
 .online-dot{width:9px;height:9px;border-radius:50%;background:#10b981;flex:none}
 .online-emo{font-size:21px}
+
+/* إصلاح لمس أندرويد */
+html,body{touch-action:pan-x pan-y}
+button,a,input,select{touch-action:manipulation;pointer-events:auto}
+.round-pager{touch-action:pan-x pan-y}
+#bottom{z-index:60;pointer-events:auto}
+.ptr{pointer-events:none}
+.tap-tip{pointer-events:none}
