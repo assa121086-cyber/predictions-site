@@ -12,8 +12,6 @@ r.setProperty('--accent-color',t.color);r.setProperty('--accent-light',t.light||
 r.setProperty('--accent-text',t.text||'#fff');r.setProperty('--accent-soft',t.soft||'rgba(255,255,255,.14)');
 var m=document.querySelector('meta[name="theme-color"]');
 if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
-try{if(localStorage.getItem('amoledTheme')==='1'){document.documentElement.classList.add('amoled');
-var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute('content','#000000');}}catch(e){}
 </script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="توقعات روشن">
@@ -28,9 +26,6 @@ var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute(
 <script src="config.js"></script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="splash-logo">🏆</div>
-<div class="splash-name">توقعات روشن</div></div>
-<div id="toast" class="toast" hidden></div>
 <header>
   <button id="rulesBtn" class="home-btn" aria-haspopup="dialog">القوانين</button>
   <h1>توقعات دوري روشن السعودي</h1>
@@ -64,18 +59,14 @@ var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute(
 
   <section id="page-matches" class="page" hidden>
     <div id="smartBanner" class="smart-banner" hidden></div>
-    <div id="compFilter" class="chips chips-scroll" data-no-swipe></div>
+    <div id="compFilter" class="chips chips-scroll"></div>
     <div class="seg" role="tablist">
       <button id="tabUpcoming" class="seg-btn on">القادمة <span id="upCount" class="count"></span></button>
       <button id="tabResults" class="seg-btn">النتائج</button>
     </div>
-    <p id="syncInfo" class="updated"></p>
     <div id="jokerBanner" class="joker-banner" hidden></div>
-    <div id="swipeHint" class="swipe-hint" hidden>
-      <span>‹ اسحب يمين أو يسار للتنقل بين الجولات ›</span>
-      <button type="button" id="swipeHintClose" aria-label="إغلاق التلميح">✕</button>
-    </div>
     <div id="matches"></div>
+    <p id="syncInfo" class="updated"></p>
   </section>
 
   <section id="page-standings" class="page" hidden>
@@ -166,13 +157,6 @@ var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute(
             <span>لون ناديك المفضل<small id="themeClubName">اختر ناديك أولًا</small></span>
           </button>
         </div>
-        <div class="push-row amoled-row">
-          <div>
-            <h3>🖤 وضع الأسود الفاحم (AMOLED)</h3>
-            <p class="muted">خلفية سوداء نقية مريحة للعين وتوفر البطارية</p>
-          </div>
-          <button type="button" id="amoledToggle" class="push-toggle" role="switch" aria-checked="false" aria-label="تفعيل وضع الأسود الفاحم"><span></span></button>
-        </div>
         <p id="themeMsg" class="muted"></p>
       </section>
       <section class="push-box" aria-labelledby="pushTitle">
@@ -228,7 +212,6 @@ var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute(
         <p id="accStats" class="my-stats-foot"></p>
       </section>
       <button id="groupReminderBtn" class="group-reminder-btn" type="button" hidden>🔔 تذكير القروب</button>
-      <button id="gameBtn" class="gold-btn">استراحة بين الشوطين ⚽</button>
       <button id="logout" class="ghost">تسجيل الخروج</button>
       <button id="withdrawBtn" class="withdraw-btn" type="button">الانسحاب وحذف التوقعات</button>
     </div>
@@ -327,24 +310,6 @@ var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute(
       <li><b>خروج المغلوب</b><span>إذا توقعت تعادلًا تختار من يتأهل، دون نقطة إضافية.</span></li>
       <li><b>🏆 الجوائز</b><span>نجم الشهر 100 ريال سعودي، ونجم الموسم 500 ريال سعودي.</span></li>
     </ul>
-  </div>
-</div>
-<div id="gameOverlay" class="game-overlay" hidden>
-  <div class="game-bar">
-    <button id="gameBack" type="button">‹ رجوع</button>
-    <b>تحدي الكرة الطائرة • للمتعة فقط</b>
-    <button id="gameSound" type="button" aria-label="الصوت">🔊</button>
-    <button id="gamePause" type="button" aria-label="إيقاف مؤقت">⏸</button>
-  </div>
-  <div class="game-best" id="gameBest">أعلى رقم اليوم: —</div>
-  <canvas id="gameCanvas"></canvas>
-  <div id="gameOver" class="game-over" hidden>
-    <h3>انتهت المحاولة ⚽</h3>
-    <p id="gameResult"></p>
-    <div id="gameBoard"></div>
-    <p id="gameMotivate"></p>
-    <button id="gameRetry" class="gold-btn" type="button">إعادة المحاولة السريعة</button>
-    <button id="gameExit" class="ghost" type="button">عودة للتطبيق</button>
   </div>
 </div>
 <script src="app.js"></script>

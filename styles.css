@@ -716,109 +716,17 @@ html,body{overscroll-behavior-y:contain}
 .podium-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .podium-name .me-badge{flex:0 0 auto}
 
-body,.card,.match,.chip,.seg,.modal-card,#bottom,.hall-card,.micro-chip,.legend-chip{
-  transition:background-color .25s ease,border-color .25s ease}
-.amoled-row{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
-html.amoled{--bg:#000;--bg2:#000;--card:#0b0b0b;--card2:#111;--txt:#f5f5f5;
-  --muted:#9ca3af;--line:rgba(212,175,55,.22)}
-html.amoled body{background:#000}
-html.amoled .chip{background:#111;border-color:#1f1f1f;color:#f5f5f5}
-html.amoled .chip.on{background:var(--gold2);color:#241a00;border-color:var(--gold2)}
-html.amoled .seg{background:#0b0b0b;border-color:#1f1f1f}
-html.amoled .match{border-color:rgba(212,175,55,.22)}
-html.amoled input,html.amoled select,html.amoled textarea{background:#0b0b0b;border-color:#1f1f1f}
-html.amoled #bottom{background:rgba(0,0,0,.96);border-top:1px solid rgba(212,175,55,.22)}
-html.amoled .modal-card{background:#0b0b0b;border-color:rgba(212,175,55,.3)}
-html.amoled .podium,html.amoled .hall-card{background:linear-gradient(180deg,#111,#000)}
-html.amoled .micro-chip,html.amoled .legend-chip{background:#111}
-html.amoled .theme-box,html.amoled .push-box,html.amoled .hall-admin{background:#0b0b0b}
-html.amoled table{background:#0b0b0b}
-html.amoled .round-pill{background:#111;border-color:#1f1f1f}
-html.amoled .smart-banner{background:rgba(255,255,255,.03)}
-
-.round-progress{height:4px;background:rgba(255,255,255,.1);border-radius:999px;
-  margin:2px 6px 8px;overflow:hidden}
-.round-progress span{display:block;height:100%;background:var(--gold2);
-  border-radius:999px;transition:width .25s ease}
-.swipe-hint{display:flex;align-items:center;justify-content:center;gap:10px;
-  background:rgba(232,185,62,.12);border:1px dashed rgba(232,185,62,.55);
-  color:var(--gold2);border-radius:14px;padding:9px 14px;margin:8px 0;
-  font-size:14px;font-weight:700;animation:swipeHintMove 1.6s ease-in-out infinite}
-.swipe-hint button{background:transparent;color:var(--gold2);padding:2px 6px;font-size:15px}
-@keyframes swipeHintMove{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
-#matches.swipe-in-r{animation:swipeInR .25s ease}
-#matches.swipe-in-l{animation:swipeInL .25s ease}
-@keyframes swipeInR{from{transform:translateX(-36px);opacity:.25}to{transform:translateX(0);opacity:1}}
-@keyframes swipeInL{from{transform:translateX(36px);opacity:.25}to{transform:translateX(0);opacity:1}}
-#matches.swipe-bounce{animation:swipeBounce .3s ease}
-@keyframes swipeBounce{0%,100%{transform:translateX(0)}35%{transform:translateX(14px)}70%{transform:translateX(-8px)}}
-@media (prefers-reduced-motion:reduce){.swipe-hint{animation:none}}
-
-html,body{overscroll-behavior-x:contain}
-#matches{touch-action:pan-y}
-button{transition:transform .15s ease}
-button:active{transform:scale(.97)}
-
-.team img,.teamcell img,.exact-team img,.avatar-crest{aspect-ratio:1;object-fit:contain}
-.page{animation:pageIn .25s cubic-bezier(.22,1,.36,1)}
-@keyframes pageIn{from{transform:translate3d(24px,0,0);opacity:.3}to{transform:translate3d(0,0,0);opacity:1}}
-@media (prefers-reduced-motion:reduce){.page{animation:none}button:active{transform:none}}
-
-*{-webkit-tap-highlight-color:transparent}
-body{overscroll-behavior-y:none;user-select:none;-webkit-user-select:none}
-input,textarea,select{user-select:text;-webkit-user-select:text}
-button:active{transform:scale(.96)}
-/* نوافذ منزلقة من الأسفل */
-.modal-overlay{align-items:end;justify-items:center;padding:0;
-  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.modal-card{max-width:560px;border-radius:26px 26px 0 0;border-bottom:none;
-  padding-bottom:calc(16px + env(safe-area-inset-bottom));
-  animation:sheetUp .34s cubic-bezier(.22,1,.36,1);position:relative}
-.modal-card::before{content:'';display:block;width:44px;height:5px;border-radius:999px;
-  background:rgba(255,255,255,.35);margin:0 auto 12px}
-@keyframes sheetUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
-/* كبسولة إشعار عائمة */
-.toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;
-  transform:translate(-50%,-90px);z-index:90;background:rgba(10,40,26,.92);
-  border:1.5px solid rgba(232,185,62,.65);color:#fff;font-weight:800;font-size:15px;
-  padding:11px 22px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.5);
-  transition:transform .45s cubic-bezier(.22,1.4,.36,1),opacity .3s;opacity:0;
-  backdrop-filter:blur(8px);white-space:nowrap;max-width:92vw}
-.toast.show{transform:translate(-50%,0);opacity:1}
-html.amoled .toast{background:rgba(17,17,17,.94)}
-/* شاشة افتتاحية */
-#splash{position:fixed;inset:0;z-index:200;background:#04170f;display:flex;
-  flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  transition:opacity .45s ease}
-html.amoled #splash{background:#000}
-#splash.hide{opacity:0;pointer-events:none}
-.splash-logo{font-size:84px;animation:splashPulse .8s ease-in-out infinite alternate;
-  filter:drop-shadow(0 0 26px rgba(245,197,66,.55))}
-.splash-name{color:var(--gold2,#f5c542);font-size:26px;font-weight:900}
-@keyframes splashPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
-/* مؤشر الشريط السفلي */
-#bottom button{border-radius:16px;transition:background .3s ease,color .3s ease,transform .15s ease}
-#bottom button.on{background:rgba(232,185,62,.16)}
-#bottom button.on svg{animation:tabPulse .35s ease}
-@keyframes tabPulse{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.modal-card,.splash-logo,#bottom button.on svg{animation:none}}
-
-.game-overlay{position:fixed;inset:0;z-index:120;background:#04170f;
-  display:flex;flex-direction:column;touch-action:none;user-select:none;
-  -webkit-user-select:none;padding-top:env(safe-area-inset-top)}
-html.amoled .game-overlay{background:#000}
-.game-bar{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff}
-.game-bar b{flex:1;text-align:center;color:var(--gold2,#f5c542);font-size:16px}
-.game-bar button{background:rgba(255,255,255,.1);color:#fff;border-radius:12px;
-  padding:8px 12px;font-weight:800}
-.game-best{text-align:center;color:#d8e6dc;font-size:14px;padding-bottom:6px;
-  font-variant-numeric:tabular-nums}
-#gameCanvas{display:block;touch-action:none}
-.game-over{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(92vw,400px);background:rgba(7,39,26,.97);
-  border:1.5px solid rgba(232,185,62,.65);border-radius:24px;padding:22px;
-  text-align:center;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-html.amoled .game-over{background:#111}
-.game-over h3{color:var(--gold2,#f5c542);margin:0 0 10px}
-.game-over .me{color:var(--gold2,#f5c542);font-weight:900}
-.game-over button{width:100%;margin-top:10px}
+/* تحسينات تصميمية: تخفيف الأعلى + مسافة سفلية */
+.page{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.smart-banner{padding:6px 12px!important;font-size:13.5px!important;margin:2px 0 6px!important}
+.joker-banner{padding:5px 12px!important;font-size:13.5px!important;margin:2px 0 6px!important}
+.round-sub{margin:2px 0 6px!important;font-size:13px}
+.updated{text-align:center;opacity:.65;font-size:12.5px;margin:14px 0 4px}
+.prizes{gap:8px;margin:2px 0 8px}
+.prize{padding:7px 10px;border-radius:12px}
+.prize-ico{font-size:20px!important}
+.hall-toggle{padding:7px 12px!important;font-size:14px!important;margin:0 0 8px!important}
+.stars-actions{display:flex;gap:8px}
+.stars-actions .share-stars{flex:1;width:auto;padding:8px 10px;font-size:14px;background:#0a2e1c;color:#f5c542;border:1.5px solid rgba(212,175,55,.55);box-shadow:none}
+.tap-tip{position:fixed;z-index:99;background:#0a2e1c;color:#fff;border:1.5px solid #d4af37;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.45);pointer-events:none}
+[data-tip]{cursor:pointer}
