@@ -224,9 +224,14 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
   <div class="game-wrap"><canvas id="gameCanvas"></canvas>
     <div id="gameToast" class="game-toast" hidden></div>
     <div id="gameStart" class="game-panel"><div id="gameBoard"></div><p>انقر لتطير الكرة بين المرامي، والكرة الذهبية 🟡 بـ+3</p></div>
-    <div id="gameOver" class="game-panel" hidden><h3>انتهت المحاولة ⚽</h3><p id="gameResult"></p>
-      <button id="gameRetry" type="button">إعادة المحاولة</button>
-      <button id="gameExit" type="button">عودة للتطبيق</button></div>
+    <div id="gameOver" class="game-panel game-end" hidden>
+      <div class="game-avatars"><div class="game-ava"><span class="game-ava-circle">👑</span><small>1st</small><b id="gameLeaderName"></b></div>
+      <div class="game-ava"><span class="game-ava-circle">🪽⚽🪽</span><small>أنت</small></div></div>
+      <div class="game-trophy">🏆</div><p id="gameResult" class="game-result"></p>
+      <button id="gameRetry" class="game-again" type="button">↻ اللعب مرة أخرى</button>
+      <button id="gameAllTime" class="game-link" type="button">📊 لوحة المتصدرين طوال الوقت &gt;</button>
+      <div id="gameAllTimeList" hidden></div>
+      <button id="gameExit" class="game-link" type="button">عودة للتطبيق</button></div>
   </div>
 </div>
 <aside id="installBanner" class="install-banner" hidden>
