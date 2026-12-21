@@ -793,3 +793,13 @@ body{overflow-x:clip;position:relative;overscroll-behavior-y:auto}
 .live-score{color:#fca5a5;font-variant-numeric:tabular-nums}
 .mv-up{color:#34d399;font-style:normal;font-size:11px}.mv-down{color:#f87171;font-style:normal;font-size:11px}
 body{min-height:100dvh}
+
+.sk-wrap{display:grid;gap:12px;margin:10px 0;animation:skFade .18s ease}
+.sk-card{background:rgba(13,36,24,.6);border:1px solid rgba(212,175,55,.15);border-radius:16px;padding:16px;position:relative;overflow:hidden}
+.sk-card::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(245,197,66,.08) 50%,transparent 70%);transform:translateX(100%);animation:skShimmer 1.2s infinite}
+@keyframes skShimmer{to{transform:translateX(-100%)}}
+@keyframes skFade{from{opacity:0}to{opacity:1}}
+.sk-row{display:flex;align-items:center;gap:12px}
+.sk-circle{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.09);flex:none}
+.sk-circle.big{width:52px;height:52px}
+.sk-bar{display:block;height:14px;border-radius:7px;background:rgba(255,255,255,.09)}
