@@ -850,3 +850,11 @@ body{min-height:100dvh}
 .stand-table tr.live-row td{background:rgba(255,255,255,.04)!important;box-shadow:none}
 .live-score{display:inline-block;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.3);color:#fff;padding:1px 6px;border-radius:6px;font-size:11px}
 .zone-legend{padding-bottom:112px}
+
+/* ترتيب داكن نظيف بدون ذهبي */
+.table-wrap{background:#060f0b}
+.stand-table th{background:#0a1712;color:rgba(255,255,255,.6)}
+.stand-table tr.fav-row td{background:rgba(16,185,129,.08);border-bottom:1px solid rgba(255,255,255,.1)}
+.pts-cap{background:rgba(255,255,255,.06);border:none;color:#fff;border-radius:6px}
+.zone-legend{padding-bottom:0;margin-top:12px}
+.zone-note{margin-top:8px;padding-bottom:96px}
