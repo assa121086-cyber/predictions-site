@@ -735,3 +735,21 @@ html.amoled .theme-box,html.amoled .push-box,html.amoled .hall-admin{background:
 html.amoled table{background:#0b0b0b}
 html.amoled .round-pill{background:#111;border-color:#1f1f1f}
 html.amoled .smart-banner{background:rgba(255,255,255,.03)}
+
+.round-progress{height:4px;background:rgba(255,255,255,.1);border-radius:999px;
+  margin:2px 6px 8px;overflow:hidden}
+.round-progress span{display:block;height:100%;background:var(--gold2);
+  border-radius:999px;transition:width .25s ease}
+.swipe-hint{display:flex;align-items:center;justify-content:center;gap:10px;
+  background:rgba(232,185,62,.12);border:1px dashed rgba(232,185,62,.55);
+  color:var(--gold2);border-radius:14px;padding:9px 14px;margin:8px 0;
+  font-size:14px;font-weight:700;animation:swipeHintMove 1.6s ease-in-out infinite}
+.swipe-hint button{background:transparent;color:var(--gold2);padding:2px 6px;font-size:15px}
+@keyframes swipeHintMove{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+#matches.swipe-in-r{animation:swipeInR .25s ease}
+#matches.swipe-in-l{animation:swipeInL .25s ease}
+@keyframes swipeInR{from{transform:translateX(-36px);opacity:.25}to{transform:translateX(0);opacity:1}}
+@keyframes swipeInL{from{transform:translateX(36px);opacity:.25}to{transform:translateX(0);opacity:1}}
+#matches.swipe-bounce{animation:swipeBounce .3s ease}
+@keyframes swipeBounce{0%,100%{transform:translateX(0)}35%{transform:translateX(14px)}70%{transform:translateX(-8px)}}
+@media (prefers-reduced-motion:reduce){.swipe-hint{animation:none}}
