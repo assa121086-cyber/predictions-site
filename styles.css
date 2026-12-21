@@ -756,3 +756,6 @@ html,body{overscroll-behavior-y:contain}
 .game-result{font-size:21px;font-weight:900;margin:4px 0 10px}
 .game-again{display:block;width:100%;background:#0a2e1c!important;color:#f5c542!important;border:2px solid #f5c542!important;padding:14px!important;font-size:17px}
 .game-link{background:none!important;color:#0a5a34!important;font-weight:900}
+
+.game-end{background:rgba(4,23,15,.88)!important;color:#fff!important;backdrop-filter:blur(10px)}
+.game-result{color:#fff}
