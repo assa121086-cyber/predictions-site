@@ -840,3 +840,13 @@ body{min-height:100dvh}
 .stand-table tr.fav-row td{background:linear-gradient(to left,rgba(212,175,55,.15),rgba(212,175,55,.05),transparent);border-top:1px solid rgba(212,175,55,.3);border-bottom:1px solid rgba(212,175,55,.3)}
 .pts-cap{background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.25);border-radius:8px}
 .gd-pos{color:#34d399}.gd-neg{color:#fb7185}
+
+/* توحيد ألوان الترتيب */
+.table-wrap{background:#07110d;border-color:rgba(255,255,255,.08)}
+.stand-table th{background:#0b1913;color:rgba(255,255,255,.55)}
+.stand-table td{background:transparent}
+.stand-table tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+.stand-table tr.fav-row td{background:rgba(212,175,55,.09);border-bottom:1px solid rgba(212,175,55,.3)}
+.stand-table tr.live-row td{background:rgba(255,255,255,.04)!important;box-shadow:none}
+.live-score{display:inline-block;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.3);color:#fff;padding:1px 6px;border-radius:6px;font-size:11px}
+.zone-legend{padding-bottom:112px}
