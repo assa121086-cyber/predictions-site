@@ -564,8 +564,7 @@ function triggerHaptic(type='light'){
 // الإصبع فعليًا label مربوطًا بمفتاح switch مخفي فوق الزر.
 const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)
   ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const HAPTIC_OVERLAY=IS_IOS
-  ?'<label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>':'';
+const HAPTIC_OVERLAY='';
 function paintHapticSetting(){ document.body.classList.toggle('haptic-off',!hapticEnabled()); }
 document.addEventListener('click',e=>{
   const label=e.target.closest?.('.haptic-overlay'); if(!label) return;
@@ -754,7 +753,7 @@ gcv.addEventListener('pointerdown',e=>{ e.preventDefault();
   if(sp){ if(sessionStorage.getItem('splashShown')) sp.remove();
     else { sessionStorage.setItem('splashShown','1');
       setTimeout(()=>{ sp.classList.add('hide');
-        setTimeout(()=>sp.remove(),250); },300); } }
+        setTimeout(()=>sp.remove(),250); },0); } }
 })();
 let toastTimer=null;
 function showToast(msg){
