@@ -763,3 +763,42 @@ button:active{transform:scale(.97)}
 .page{animation:pageIn .25s cubic-bezier(.22,1,.36,1)}
 @keyframes pageIn{from{transform:translate3d(24px,0,0);opacity:.3}to{transform:translate3d(0,0,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.page{animation:none}button:active{transform:none}}
+
+*{-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none;user-select:none;-webkit-user-select:none}
+input,textarea,select{user-select:text;-webkit-user-select:text}
+button:active{transform:scale(.96)}
+/* نوافذ منزلقة من الأسفل */
+.modal-overlay{align-items:end;justify-items:center;padding:0;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal-card{max-width:560px;border-radius:26px 26px 0 0;border-bottom:none;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  animation:sheetUp .34s cubic-bezier(.22,1,.36,1);position:relative}
+.modal-card::before{content:'';display:block;width:44px;height:5px;border-radius:999px;
+  background:rgba(255,255,255,.35);margin:0 auto 12px}
+@keyframes sheetUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
+/* كبسولة إشعار عائمة */
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;
+  transform:translate(-50%,-90px);z-index:90;background:rgba(10,40,26,.92);
+  border:1.5px solid rgba(232,185,62,.65);color:#fff;font-weight:800;font-size:15px;
+  padding:11px 22px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.5);
+  transition:transform .45s cubic-bezier(.22,1.4,.36,1),opacity .3s;opacity:0;
+  backdrop-filter:blur(8px);white-space:nowrap;max-width:92vw}
+.toast.show{transform:translate(-50%,0);opacity:1}
+html.amoled .toast{background:rgba(17,17,17,.94)}
+/* شاشة افتتاحية */
+#splash{position:fixed;inset:0;z-index:200;background:#04170f;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .45s ease}
+html.amoled #splash{background:#000}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-logo{font-size:84px;animation:splashPulse .8s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 26px rgba(245,197,66,.55))}
+.splash-name{color:var(--gold2,#f5c542);font-size:26px;font-weight:900}
+@keyframes splashPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+/* مؤشر الشريط السفلي */
+#bottom button{border-radius:16px;transition:background .3s ease,color .3s ease,transform .15s ease}
+#bottom button.on{background:rgba(232,185,62,.16)}
+#bottom button.on svg{animation:tabPulse .35s ease}
+@keyframes tabPulse{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.modal-card,.splash-logo,#bottom button.on svg{animation:none}}
