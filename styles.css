@@ -759,3 +759,10 @@ html,body{overscroll-behavior-y:contain}
 
 .game-end{background:rgba(4,23,15,.88)!important;color:#fff!important;backdrop-filter:blur(10px)}
 .game-result{color:#fff}
+
+.online-badge{background:rgba(16,185,129,.16);color:#6ee7b7;border:1.5px solid rgba(16,185,129,.55);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:900;cursor:pointer;animation:onlinePulse 2s infinite}
+@keyframes onlinePulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.45)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+.online-row{display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px solid rgba(212,175,55,.18);color:#fff}
+.online-row img{width:26px;height:26px;object-fit:contain}
+.online-dot{width:9px;height:9px;border-radius:50%;background:#10b981;flex:none}
+.online-emo{font-size:21px}
