@@ -1,5 +1,4 @@
 const COMPS = {all:'الكل',league:'الدوري',super:'السوبر',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'الخليج'};
-const $ = s => document.querySelector(s);
 const COMP_FULL = {league:'دوري روشن',super:'السوبر',king:'كأس الملك',acl_elite:'آسيا النخبة',acl2:'آسيا 2',gulf:'كأس الخليج'};
 const COMP_SHORT = {league:'روشن',super:'السوبر',king:'الملك',acl_elite:'النخبة',acl2:'آسيا 2',gulf:'الخليج'};
 const TEAM_AR = {'Al Hilal':'الهلال','Al Nassr':'النصر','Al Ittihad':'الاتحاد','Al Ahli':'الأهلي','Al Qadsiah':'القادسية','Al Taawoun':'التعاون','Al Ettifaq':'الاتفاق','Neom':'نيوم','NEOM':'نيوم','Neom SC':'نيوم','Al Shabab':'الشباب','Al Khaleej':'الخليج','Al Fayha':'الفيحاء','Al Fateh':'الفتح','Al Riyadh':'الرياض','Al Hazem':'الحزم','Al Kholood':'الخلود','Abha':'أبها','Al Diriyah':'الدرعية','Al Faisaly':'الفيصلي','Al Orubah':'العروبة','Al Orobah':'العروبة','Al Akhdoud':'الأخدود','Al Jabalain':'الجبلين','Al Wehda':'الوحدة','Al Ula':'العلا','Erbil':'أربيل','Al Shabab (Oman)':'الشباب العماني','Al Duhail':'الدحيل','Shaab Hadramaut':'الشعب حضرموت','Al Nasr (UAE)':'النصر الإماراتي','Al Riffa':'الرفاع','Qatar SC':'قطر','Al Zawraa':'الزوراء','Ajman':'عجمان','Kazma':'كاظمة','Al Ain':'العين','Al Sadd':'السد','Al Wasl':'الوصل','Al-Gharafa':'الغرافة','Al-Quwa Al-Jawiya':'القوة الجوية','Al-Shamal':'الشمال','Shabab Al Ahli':'شباب الأهلي','Esteghlal FC':'الاستقلال','Tractor':'تراكتور','Neftchi Fergana':'نفتشي فرغانة','Pakhtakor':'باختاكور','Beijing Guoan':'بكين غوان','Buriram United':'بوريرام يونايتد','Cong An Ha Noi':'كونغ آن هانوي','Daejeon Hana Citizen FC':'دايجون هانا سيتيزن','Gamba Osaka':'غامبا أوساكا','Jeonbuk Hyundai Motors':'تشونبوك هيونداي موتورز','Johor Darul Ta\'zim':'جوهور دار التعظيم','Kashima Antlers':'كاشيما أنتلرز','Kashiwa Reysol':'كاشيوا ريسول','Kyoto Sanga':'كيوتو سانغا','Machida Zelvia':'ماتشيدا زيلفيا','Newcastle Jets':'نيوكاسل جيتس','Pohang Steelers':'بوهانغ ستيلرز','Port FC':'بورت','Ratchaburi FC':'راتشابوري','Shanghai Port FC':'شنغهاي بورت','Vissel Kobe':'فيسيل كوبي','Adelaide United FC':'أديلايد يونايتد','Al Jazira Club':'الجزيرة','Al Wahda FC':'الوحدة الإماراتي','Al-Faisaly SC':'الفيصلي الأردني','Al-Hussein SC':'الحسين إربد','Al-Khaldiya SC':'الخالدية','Al-Muharraq SC':'المحرق','Al-Nahda Club':'النهضة العماني','Al-Rayyan SC':'الريان','Al-Seeb Club':'السيب','Al-Shorta SC':'الشرطة العراقي','Arkadag FK':'أركاداغ','BG Pathum United':'بي جي باثوم يونايتد','East Bengal FC':'إيست بنغال','FC Nasaf':'ناساف','FC Seoul':'إف سي سيول','Gangwon FC':'غانغوون','Gol Gohar Sirjan FC':'غل غهر سيرجان','Kitchee SC':'كيتشي','Kuching City':'كوتشينغ سيتي','Kuwait SC':'الكويت','Lion City Sailors FC':'لايون سيتي سيلورز','Melbourne Victory':'ملبورن فيكتوري','Persib Bandung':'بيرسيب باندونغ','Phnom Penh Crown FC':'بنوم بنه كراون','PKR Svay Rieng':'برياه خان ريتش سفاي رينغ','Shanghai Shenhua FC':'شنغهاي شينهوا','Tai Po FC':'تاي بو','Tampines Rovers FC':'تامبينز روفرز','The Cong-Viettel FC':'ذا كونغ فيتيل'};
@@ -88,27 +87,10 @@ function applyTheme(mode,team){
   r.setProperty('--accent-light',th.light);
   r.setProperty('--accent-text',th.text);
   r.setProperty('--accent-soft',th.soft);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',document.documentElement.classList.contains('amoled')?'#000000':th.themeColor);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',th.themeColor);
   localStorage.setItem('clubAccentTheme',JSON.stringify({mode:themeMode,team:team||null,...th}));
   paintThemePicker(team);
 }
-
-// ---------- وضع الأسود الفاحم AMOLED ----------
-function paintAmoled(){
-  const on=document.documentElement.classList.contains('amoled');
-  const btn=$('#amoledToggle');
-  if(btn){ btn.classList.toggle('on',on); btn.setAttribute('aria-checked',on); }
-}
-$('#amoledToggle')&&($('#amoledToggle').onclick=()=>{
-  const on=!document.documentElement.classList.contains('amoled');
-  document.documentElement.classList.toggle('amoled',on);
-  localStorage.setItem('amoledTheme',on?'1':'0');
-  const th=themeMode==='club'&&profile?.favorite_team?clubTheme(profile.favorite_team):OFFICIAL_THEME;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',on?'#000000':th.themeColor);
-  paintAmoled(); triggerHaptic('light');
-  $('#themeMsg').textContent=on?'انفعّل وضع الأسود الفاحم 🖤':'رجع المظهر الأخضر الغامق ✅';
-});
-paintAmoled();
 function paintThemePicker(team){
   const official=$('#themeOfficial'), club=$('#themeClub');
   if(!official||!club) return;
@@ -132,7 +114,7 @@ function avatarHTML(type,team,cls=''){
     ?`repeating-linear-gradient(90deg,${kit.shirt} 0 9px,${kit.trim} 9px 18px)`
     :kit.shirt;
   const crest=team&&logoFor(team)
-    ?`<img class="avatar-crest" src="${esc(logoFor(team))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:'';
+    ?`<img class="avatar-crest" src="${esc(logoFor(team))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
   const label=AVATAR_TYPES.find(([t])=>t===type)?.[1]||'';
   return `<span class="avatar ${cls}" style="background:${bg};border-color:${kit.trim}" role="img" aria-label="إيموجي ${label}${team?' وناديه '+esc(teamName(team)):''}"><span class="avatar-emoji" aria-hidden="true">${AVATAR_EMOJI[type]}</span>${crest}</span>`;
 }
@@ -157,6 +139,7 @@ const isTaawounTeam = n => ['al taawoun','al taawoun fc','التعاون'].inclu
 // بطاقات خاطئة قديمة بقاعدة البيانات قبل تنظيف المزامنة.
 const visibleMatch = m => m.competition==='acl_elite' ? (isSaudiTeam(m.home_team)||isSaudiTeam(m.away_team))
   : m.competition==='acl2' ? (isTaawounTeam(m.home_team)||isTaawounTeam(m.away_team)) : true;
+const $ = s => document.querySelector(s);
 const cfg = window.SITE_CONFIG || {};
 const demo = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
 const sb = demo ? null : window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
@@ -230,7 +213,7 @@ function closesIn(m){ let sec=Math.max(0,Math.floor((closesAt(m)-Date.now())/100
   const d=Math.floor(sec/86400); sec%=86400;
   const h=Math.floor(sec/3600), mi=Math.floor(sec%3600/60), ss=sec%60;
   const parts=[d?d+' يوم':'',h?h+' س':'',mi?mi+' د':'',(!d&&!h)?ss+' ث':''].filter(Boolean);
-  return '⏳ بقي '+(parts.join(' ')||'0 ث')+' على الإغلاق · يقفل التوقع قبل بداية المباراة بدقيقة'; }
+  return '⏳ يغلق بعد '+(parts.join(' ')||'0 ث'); }
 // مباريات خروج المغلوب: السوبر وكأس الملك كلها، وأدوار خروج المغلوب
 // بآسيا النخبة وآسيا 2 (لا مرحلة الدوري/المجموعات/الجولات). الدوري والخليج لا.
 const KNOCKOUT_RE=/(دور الـ|ربع النهائي|نصف النهائي|النهائي|الذهاب|الإياب|round of|quarter|semi|final|leg|playoff|knockout)/i;
@@ -354,7 +337,7 @@ function renderAvatarPicker(){
        <span class="fav-none">—</span><span>بدون نادي</span></button>`+
     FAV_TEAMS.map(([k])=>
     `<button type="button" class="fav-team ${k===selFav?'on':''}" data-fav-team="${esc(k)}">
-       <img src="${esc(logoFor(k))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+       <img src="${esc(logoFor(k))}" alt="" loading="lazy" referrerpolicy="no-referrer">
        <span>${esc(teamName(k))}</span></button>`).join('');
   document.querySelectorAll('[data-fav-team]').forEach(b=>b.onclick=()=>{
     selFav=b.dataset.favTeam||null; renderAvatarPicker();
@@ -621,243 +604,6 @@ document.addEventListener('touchend',()=>{
   const go=ptrPull>=60; ptrStartY=null;
   if(go) ptrRefresh(); else { ptrPull=0; ptrPaint(); }
 });
-
-
-
-// ---------- لعبة تحدي الكرة الطائرة (للمتعة فقط، منفصلة عن النقاط) ----------
-const game={on:false,paused:false,sound:localStorage.getItem('gameSound')!=='0',
-  score:0,bestToday:0,raf:0,last:0,started:false,dead:false,
-  ball:{y:0,v:0},pipes:[],spawn:0,trail:[]};
-const gcv=$('#gameCanvas'), gctx=gcv.getContext('2d');
-function gameDay(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(new Date()); }
-async function gameLoadBest(){
-  game.bestToday=+localStorage.getItem('gameBest:'+gameDay())||0;
-  try{ if(!demo){ const {data}=await sb.from('mini_game_scores')
-      .select('score,profiles(display_name)').eq('day',gameDay())
-      .order('score',{ascending:false}).limit(5);
-    game.board=data||[];
-    if(game.board.length) $('#gameBest').textContent=
-      `أعلى رقم اليوم: ${game.board[0].score} - ${game.board[0].profiles?.display_name||''}`;
-    return; } }catch(e){}
-  game.board=[];
-  $('#gameBest').textContent=game.bestToday?`أعلى رقم لك اليوم: ${game.bestToday}`:'أعلى رقم اليوم: —';
-}
-async function gameSave(score){
-  if(score<=game.bestToday) return;
-  game.bestToday=score;
-  localStorage.setItem('gameBest:'+gameDay(),String(score));
-  try{ if(!demo&&user) await sb.from('mini_game_scores')
-    .upsert({user_id:user.id,day:gameDay(),score},{onConflict:'user_id,day'}); }catch(e){}
-}
-function gameResize(){ const r=gcv.parentElement.getBoundingClientRect();
-  gcv.width=r.width*devicePixelRatio; gcv.height=(r.height-110)*devicePixelRatio;
-  gcv.style.width=r.width+'px'; gcv.style.height=(r.height-110)+'px'; }
-function gameReset(){ game.score=0; game.started=false; game.dead=false; game.paused=false;
-  game.ball={y:gcv.height/2,v:0}; game.pipes=[]; game.spawn=0; game.trail=[];
-  $('#gameOver').hidden=true; $('#gamePause').textContent='⏸'; }
-function gameBeep(f,d=.08){ if(!game.sound) return;
-  try{ const ac=game.ac||(game.ac=new (window.AudioContext||window.webkitAudioContext)());
-    const o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=f; o.type='sine';
-    g.gain.setValueAtTime(.12,ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+d); }catch(e){} }
-function gameStep(ts){
-  if(!game.on) return;
-  const dt=Math.min((ts-game.last)/1000,.033)||0; game.last=ts;
-  const W=gcv.width,H=gcv.height,dpr=devicePixelRatio;
-  if(game.started&&!game.paused&&!game.dead){
-    game.ball.v+=1500*dpr*dt; game.ball.y+=game.ball.v*dt;
-    game.spawn-=dt;
-    if(game.spawn<=0){ game.spawn=1.55;
-      const gap=170*dpr, moving=game.score>=5&&Math.random()<Math.min(.25+(game.score-5)*.05,.8);
-      game.pipes.push({x:W+60*dpr,gapY:gap/2+40*dpr+Math.random()*(H-gap-80*dpr),
-        gap,moving,phase:Math.random()*6.28,passed:false}); }
-    const speed=(190+Math.min(game.score*4,90))*dpr;
-    for(const p of game.pipes){ p.x-=speed*dt;
-      if(p.moving) p.gapY+=Math.sin(ts/600+p.phase)*(0.5+game.score*.03)*dpr; }
-    game.pipes=game.pipes.filter(p=>p.x>-80*dpr);
-    const bx=W*.28,br=17*dpr;
-    for(const p of game.pipes){
-      if(!p.passed&&p.x+54*dpr<bx){ p.passed=true; game.score++;
-        triggerHaptic('light'); gameBeep(880); }
-      if(bx+br>p.x&&bx-br<p.x+54*dpr&&
-        (game.ball.y-br<p.gapY-p.gap/2||game.ball.y+br>p.gapY+p.gap/2)) gameDie();
-    }
-    if(game.ball.y+br>H||game.ball.y-br<0) gameDie();
-    game.trail.push({x:bx,y:game.ball.y}); if(game.trail.length>14) game.trail.shift();
-  }
-  // الرسم: ملعب ليلي
-  const grd=gctx.createLinearGradient(0,0,0,H);
-  grd.addColorStop(0,'#04170f'); grd.addColorStop(1,'#0a3d24');
-  gctx.fillStyle=grd; gctx.fillRect(0,0,W,H);
-  gctx.strokeStyle='rgba(255,255,255,.14)'; gctx.lineWidth=2*dpr;
-  gctx.beginPath(); gctx.arc(W/2,H/2,70*dpr,0,6.29); gctx.stroke();
-  gctx.beginPath(); gctx.moveTo(0,H/2); gctx.lineTo(W,H/2); gctx.stroke();
-  for(const p of game.pipes){ gctx.fillStyle='#c9a227';
-    gctx.fillRect(p.x,0,54*dpr,p.gapY-p.gap/2);
-    gctx.fillRect(p.x,p.gapY+p.gap/2,54*dpr,H-(p.gapY+p.gap/2));
-    gctx.fillStyle='#f5c542';
-    gctx.fillRect(p.x-4*dpr,p.gapY-p.gap/2-14*dpr,62*dpr,14*dpr);
-    gctx.fillRect(p.x-4*dpr,p.gapY+p.gap/2,62*dpr,14*dpr); }
-  game.trail.forEach((t,i)=>{ gctx.fillStyle=`rgba(245,197,66,${i/60})`;
-    gctx.beginPath(); gctx.arc(t.x-(14-i)*7*dpr,t.y,(4+i)*dpr*.7,0,6.29); gctx.fill(); });
-  const bx=W*.28,br=17*dpr;
-  gctx.font=`${34*dpr}px serif`; gctx.textAlign='center'; gctx.textBaseline='middle';
-  gctx.shadowColor='rgba(245,197,66,.8)'; gctx.shadowBlur=18*dpr;
-  gctx.fillText('⚽',bx,game.ball.y); gctx.shadowBlur=0;
-  gctx.fillStyle='#f5c542'; gctx.font=`900 ${52*dpr}px system-ui`;
-  gctx.fillText(game.score,W/2,54*dpr);
-  if(!game.started&&!game.dead){ gctx.fillStyle='#fff';
-    gctx.font=`700 ${20*dpr}px system-ui`;
-    gctx.fillText('انقر لتطير الكرة!',W/2,H/2+70*dpr); }
-  if(game.paused){ gctx.fillStyle='rgba(0,0,0,.45)'; gctx.fillRect(0,0,W,H);
-    gctx.fillStyle='#fff'; gctx.font=`900 ${34*dpr}px system-ui`;
-    gctx.fillText('إيقاف مؤقت ⏸',W/2,H/2); }
-  game.raf=requestAnimationFrame(gameStep);
-}
-async function gameDie(){ if(game.dead) return; game.dead=true;
-  triggerHaptic('warning'); gameBeep(160,.25);
-  await gameSave(game.score); await gameLoadBest();
-  $('#gameResult').textContent=`نتيجتك: ${game.score} · أفضل رقم لك اليوم: ${game.bestToday}`;
-  const board=game.board||[];
-  $('#gameBoard').innerHTML='<h4>🏆 لوحة شرف العائلة اليوم</h4>'+(board.length?
-    board.map((r,i)=>`<p class="${r.profiles?.display_name===profile?.display_name?'me':''}">${i+1}. ${esc(r.profiles?.display_name||'')} — ${r.score}</p>`).join('')
-    :'<p>لسا ما فيه أرقام اليوم، كن أول واحد!</p>');
-  const top=board[0]?.score||0;
-  $('#gameMotivate').textContent=game.score>=top&&top>0?'أنت المتصدر اليوم 🔥'
-    :top?`باقي لك ${top-game.score+1} نقاط وتكسر رقم المتصدر!`:'العب مرة ثانية واكسر رقمك!';
-  $('#gameOver').hidden=false;
-}
-function gameOpen(){ $('#gameOverlay').hidden=false; game.on=true;
-  $('#gameSound').textContent=game.sound?'🔊':'🔇';
-  gameResize(); gameReset(); gameLoadBest();
-  game.last=performance.now(); cancelAnimationFrame(game.raf);
-  game.raf=requestAnimationFrame(gameStep); }
-function gameClose(){ game.on=false; cancelAnimationFrame(game.raf);
-  $('#gameOverlay').hidden=true; }
-$('#gameBtn')&&($('#gameBtn').onclick=gameOpen);
-$('#gameBack')&&($('#gameBack').onclick=gameClose);
-$('#gameExit')&&($('#gameExit').onclick=gameClose);
-$('#gameRetry')&&($('#gameRetry').onclick=()=>{ gameReset(); });
-$('#gamePause')&&($('#gamePause').onclick=()=>{ game.paused=!game.paused;
-  $('#gamePause').textContent=game.paused?'▶️':'⏸'; });
-$('#gameSound')&&($('#gameSound').onclick=()=>{ game.sound=!game.sound;
-  localStorage.setItem('gameSound',game.sound?'1':'0');
-  $('#gameSound').textContent=game.sound?'🔊':'🔇'; });
-gcv.addEventListener('pointerdown',e=>{ e.preventDefault();
-  if(game.paused||game.dead) return;
-  game.started=true; game.ball.v=-460*devicePixelRatio; },{passive:false});
-// ---------- إحساس التطبيق الأصلي: سبلاش + توست + سحب النوافذ ----------
-(function(){
-  const sp=$('#splash');
-  if(sp){ if(sessionStorage.getItem('splashShown')) sp.remove();
-    else { sessionStorage.setItem('splashShown','1');
-      setTimeout(()=>{ sp.classList.add('hide');
-        setTimeout(()=>sp.remove(),250); },0); } }
-})();
-let toastTimer=null;
-function showToast(msg){
-  const t=$('#toast'); if(!t) return;
-  t.textContent=msg; t.hidden=false;
-  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>{ t.classList.remove('show');
-    setTimeout(()=>t.hidden=true,300); },2000);
-}
-(function(){
-  const t=$('#toast'); let y0=null;
-  t.addEventListener('touchstart',e=>y0=e.touches[0].clientY,{passive:true});
-  t.addEventListener('touchend',e=>{ if(y0!=null&&y0-e.changedTouches[0].clientY>30){
-    t.classList.remove('show'); setTimeout(()=>t.hidden=true,250); } y0=null; },{passive:true});
-  // سحب النوافذ المنزلقة لأسفل للإغلاق (من أعلى البطاقة فقط)
-  document.querySelectorAll('.modal-overlay').forEach(ov=>{
-    const card=ov.querySelector('.modal-card'); if(!card) return;
-    let sy=null,dy=0;
-    card.addEventListener('touchstart',e=>{
-      const r=card.getBoundingClientRect();
-      sy=(e.touches[0].clientY-r.top<70&&card.scrollTop<=0)?e.touches[0].clientY:null; dy=0;
-    },{passive:true});
-    card.addEventListener('touchmove',e=>{ if(sy==null) return;
-      dy=Math.max(0,e.touches[0].clientY-sy);
-      card.style.transition='none';
-      card.style.transform=`translate3d(0,${dy}px,0)`; },{passive:true});
-    card.addEventListener('touchend',()=>{ if(sy==null) return; sy=null;
-      card.style.transition='transform .3s cubic-bezier(.22,1,.36,1)';
-      if(dy>90){ card.style.transform='translate3d(0,110%,0)';
-        setTimeout(()=>{ ov.hidden=true; card.style.transform=''; },280); }
-      else card.style.transform='';
-      dy=0; },{passive:true});
-  });
-})();
-// ---------- التنقل بالسحب بين الجولات: تتبع حي 1:1 + فيزياء نابض ----------
-let swipe=null;
-function paintSwipeHint(){
-  const el=$('#swipeHint'); if(!el) return;
-  el.hidden=localStorage.getItem('swipeHintDone')==='1';
-}
-$('#swipeHintClose')&&($('#swipeHintClose').onclick=()=>{ localStorage.setItem('swipeHintDone','1'); paintSwipeHint(); });
-paintSwipeHint();
-const matchesEl=$('#matches');
-function navBtn(dir){ return document.querySelector(`[data-round-nav="${dir}"]`); }
-function springBack(){
-  matchesEl.style.transition='transform .3s cubic-bezier(.22,1,.36,1),opacity .3s ease';
-  matchesEl.style.transform='translate3d(0,0,0)'; matchesEl.style.opacity='1';
-  setTimeout(()=>{ matchesEl.style.transition=''; matchesEl.style.transform='';
-    matchesEl.style.opacity=''; matchesEl.style.willChange=''; },320);
-}
-matchesEl.addEventListener('touchstart',e=>{
-  if(e.target.closest('[data-no-swipe],button,input,select,a')){ swipe=null; return; }
-  const t=e.touches[0];
-  swipe={x:t.clientX,y:t.clientY,axis:null,lastX:t.clientX,lastT:performance.now(),vel:0};
-},{passive:true});
-matchesEl.addEventListener('touchmove',e=>{
-  if(!swipe) return;
-  const t=e.touches[0], dx=t.clientX-swipe.x, dy=t.clientY-swipe.y;
-  if(!swipe.axis){
-    if(Math.max(Math.abs(dx),Math.abs(dy))<10) return;
-    swipe.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
-    if(swipe.axis==='x') matchesEl.style.willChange='transform';
-  }
-  if(swipe.axis!=='x') return;
-  const now=performance.now(), dt=Math.max(now-swipe.lastT,1);
-  swipe.vel=(t.clientX-swipe.lastX)/dt; swipe.lastX=t.clientX; swipe.lastT=now;
-  const dir=dx>0?1:-1, btn=navBtn(dir);
-  const atEdge=!btn||btn.disabled;
-  const move=atEdge?dx*0.25:dx; // مقاومة مطاطية عند أول/آخر جولة
-  matchesEl.style.transition='none';
-  matchesEl.style.transform=`translate3d(${move}px,0,0)`;
-  matchesEl.style.opacity=String(1-Math.min(Math.abs(move)/600,.35));
-},{passive:true});
-matchesEl.addEventListener('touchend',e=>{
-  if(!swipe) return;
-  const dx=e.changedTouches[0].clientX-swipe.x;
-  const axis=swipe.axis, vel=swipe.vel; swipe=null;
-  if(axis!=='x') return;
-  localStorage.setItem('swipeHintDone','1'); paintSwipeHint();
-  const dir=dx>0?1:-1, btn=navBtn(dir);
-  const flick=Math.abs(vel)>0.45&&Math.sign(vel)===Math.sign(dx);
-  if(!btn||btn.disabled||(Math.abs(dx)<55&&!flick)){ springBack(); return; }
-  triggerHaptic('light');
-  matchesEl.style.transition='transform .22s cubic-bezier(.22,1,.36,1),opacity .22s ease';
-  matchesEl.style.transform=`translate3d(${dir*70}px,0,0)`; matchesEl.style.opacity='0';
-  setTimeout(()=>{
-    btn.click(); window.scrollTo({top:0,behavior:'smooth'});
-    matchesEl.style.transition='none';
-    matchesEl.style.transform=`translate3d(${-dir*50}px,0,0)`; matchesEl.style.opacity='0';
-    requestAnimationFrame(()=>{ matchesEl.style.transition=
-      'transform .28s cubic-bezier(.22,1,.36,1),opacity .28s ease';
-      matchesEl.style.transform='translate3d(0,0,0)'; matchesEl.style.opacity='1';
-      setTimeout(()=>{ matchesEl.style.transition=''; matchesEl.style.transform='';
-        matchesEl.style.opacity=''; matchesEl.style.willChange=''; },300); });
-  },220);
-},{passive:true});
-matchesEl.addEventListener('touchcancel',()=>{ swipe=null; springBack(); },{passive:true});
-// تحميل مسبق لشعارات الجولتين المجاورتين
-function preloadRoundLogos(groups,idx){
-  [idx-1,idx+1].forEach(i=>{ const g=groups[i]; if(!g) return;
-    g.ms.forEach(m=>{[m.home_team,m.away_team].forEach(n=>{
-      const src=logoFor(n); if(src){ const im=new Image(); im.referrerPolicy='no-referrer'; im.src=src; } });}); });
-}
 document.querySelectorAll('#bottom button').forEach(b=>{
     if(IS_IOS&&!b.querySelector('.haptic-overlay'))
       b.insertAdjacentHTML('beforeend',HAPTIC_OVERLAY);
@@ -893,7 +639,7 @@ function buildChips(){
     `<button class="chip ${k===comp?'on':''}" data-comp="${k}">${v}${HAPTIC_OVERLAY}${cnt(k)?`<span class="count">${cnt(k)}</span>`:''}</button>`).join('');
   $('#standFilter').innerHTML=Object.entries(COMPS).filter(([k])=>k!=='all').map(([k,v])=>
     `<button class="chip ${k===standComp?'on':''}" data-scomp="${k}">${v}${HAPTIC_OVERLAY}</button>`).join('');
-  $('#upCount').textContent=up.length||'';
+  $('#upCount').textContent='';
   // عدّاد الشريط السفلي: المباريات المفتوحة للتوقع الآن ولم يتوقعها بعد فقط
   const openNoPred=matches.filter(m=>visibleMatch(m)&&!myPreds[m.id]&&predState(m)==='open').length;
   const nb=$('#navCount'); nb.hidden=!openNoPred; nb.textContent=openNoPred;
@@ -998,13 +744,8 @@ function renderMatches(){
     if(g2.comp==='acl2'&&(g2.round==='الذهاب'||g2.round==='الإياب')) return 'آسيا 2 '+g2.round.slice(2);
     if(num) return short+' '+num;
     return g2.round&&g2.round!=='نصف النهائي'?short+' · '+g2.round:short; };
-  let html=`<div class="round-nav">
-    <button type="button" class="round-arrow" data-round-nav="-1" ${idx===0?'disabled':''} aria-label="الجولة السابقة" title="الجولة السابقة">›</button>
-    <h3 class="round-title">${esc(title)}</h3>
-    <button type="button" class="round-arrow" data-round-nav="1" ${idx===groups.length-1?'disabled':''} aria-label="الجولة التالية" title="الجولة التالية">‹</button></div>
-    <div class="round-progress"><span style="width:${groups.length>1?Math.round(idx/(groups.length-1)*100):100}%"></span></div>
-    <p class="round-sub"><b>${g.ms.length===1?'مباراة واحدة':g.ms.length===2?'مباراتان':g.ms.length+' مباريات'}</b> · ${esc(dateTxt)}${matchTab==='upcoming'&&noPred?` · ${noPred} بدون توقع`:''}</p>
-    <div class="round-pills" data-no-swipe>${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}${HAPTIC_OVERLAY}</button>`).join('')}</div>`;
+  let html=`    <p class="round-sub"><b>${g.ms.length===1?'مباراة واحدة':g.ms.length===2?'مباراتان':g.ms.length+' مباريات'}</b> · ${esc(dateTxt)}${matchTab==='upcoming'&&noPred?` · ${noPred} بدون توقع`:''}</p>
+    <div class="round-pills">${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}${HAPTIC_OVERLAY}</button>`).join('')}</div>`;
   const days={}; g.ms.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
   html+=Object.values(days).map(ms=>`<h3 class="day">${esc(dayLabel(ms[0].kickoff))}</h3>`+ms.map(matchCard).join('')).join('');
   // التحديث الدوري كل 30 ثانية لا يمسح أرقام توقع كتبها المستخدم ولم يحفظها
@@ -1032,7 +773,6 @@ function renderMatches(){
     const box=document.querySelector('.round-pills'), on=box&&box.querySelector('.round-pill.on');
     if(box&&on) requestAnimationFrame(()=>{ const b=box.getBoundingClientRect(), p=on.getBoundingClientRect();
       box.scrollBy({left:(p.left+p.width/2)-(b.left+b.width/2),behavior:'smooth'}); }); }
-  preloadRoundLogos(groups,idx);
   document.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{triggerHaptic('light');selRound=b.dataset.round;renderMatches();});
   document.querySelectorAll('[data-round-nav]').forEach(b=>b.onclick=()=>{const n=idx+ +b.dataset.roundNav;
     if(groups[n]){selRound=groups[n].key;renderMatches();}});
@@ -1156,14 +896,14 @@ function venueChannelLine(m){
     ||HOME_VENUES[m.home_team]||null;
   const channel=m.channel||COMP_CHANNEL[m.competition]||null;
   const parts=[];
-  if(venue) parts.push(`<span class="vc-item">${STADIUM_SVG}<span class="vc-text">${esc(venue)}</span></span>`);
+  if(venue) parts.push(`<span class="vc-item">📍<span class="vc-text">${esc(venue)}</span></span>`);
   if(channel) parts.push(`<span class="vc-item">${TV_SVG}<span class="vc-text">${esc(channel)}</span></span>`);
   return parts.length?`<div class="venue-channel">${parts.join('<span class="vc-dot">•</span>')}</div>`:'';
 }
 function matchCard(m){
   const p=myPreds[m.id], st=predState(m), pts=points(p,m), lpts=livePoints(p,m);
   const live=m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:'';
-  const logo=(url,name)=>{const src=logoFor(name)||url;return src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;};
+  const logo=(url,name)=>{const src=logoFor(name)||url;return src?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="no-logo">${esc(teamName(name).slice(0,1))}</span>`;};
   let center='', below='';
   if(st==='open'){
     center=`<div class="boxes steppers">
@@ -1197,7 +937,7 @@ function matchCard(m){
   return `<div class="match ${st==='open'&&p?'saved':''}" data-match-card="${m.id}">
     <div class="match-top"><span class="match-when">${fmtDate(m.kickoff)}</span>
     <span class="comp-badge">${esc(COMP_FULL[m.competition]||m.competition)}${m.round_label?' · '+esc(roundName(m.round_label)):''}</span></div>
-    <div class="match-meta"><span class="mine">توقعي</span>${predCountBadge(m)}</div>
+    <div class="match-meta"><span class="mine">${m.status==='live'?'🔴 مباشر':m.status==='finished'?'✅ انتهت':st==='open'?'🟢 مفتوح':st==='notyet'?'🔒 لم يفتح':'🔒 مقفل'}</span>${predCountBadge(m)}</div>
     <div class="teams">
       <div class="team">${logo(m.home_logo,m.home_team)}<div>${esc(teamName(m.home_team))}</div></div>
       ${center}
@@ -1269,7 +1009,7 @@ async function savePred(id){
     myPreds[id]=row;
     if(firstSave&&predTotal){ predCounts[id]=(predCounts[id]||0)+1; paintPredCount(id); }
     if(firstSave) triggerHaptic('success');
-    setSaveStatus(id,'saved','✅ تم الحفظ'); showToast('✓ تم حفظ توقعك');
+    setSaveStatus(id,'saved','✅ تم الحفظ');
     buildChips(); renderAccount(); renderSmartBanner();
   }catch(e){
     const msg=/جوكر/.test(e.message||'')?e.message:'تعذّر الحفظ، اضغط لإعادة المحاولة';
@@ -1297,9 +1037,9 @@ function renderStandings(){
   if(['super','king'].includes(standComp)){
     const ms=matches.filter(m=>m.competition===standComp).sort((a,b)=>+new Date(a.kickoff)-+new Date(b.kickoff));
     $('#standings').innerHTML=ms.length?ms.map((m,i)=>`${i===0||ms[i-1].round_label!==m.round_label?`<h3 class="round">${esc(COMP_FULL[standComp])} · ${esc(roundName(m.round_label))}</h3>`:''}<div class="match"><div class="when">${esc(roundName(m.round_label))}</div>
-      <div class="teams"><div class="team ${isFavTeamRow(m.home_team)?'fav-team-card':''}">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}${esc(teamName(m.home_team))}</div>
+      <div class="teams"><div class="team ${isFavTeamRow(m.home_team)?'fav-team-card':''}">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.home_team))}</div>
       <div class="score">${m.status==='scheduled'?'ضد':`${m.home_score??0} - ${m.away_score??0}`}${m.status==='live'?`<div class="live">${esc(liveLabel(m))}</div>`:''}</div>
-      <div class="team ${isFavTeamRow(m.away_team)?'fav-team-card':''}">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
+      <div class="team ${isFavTeamRow(m.away_team)?'fav-team-card':''}">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(m.away_team))}</div></div><div class="when">${fmtDate(m.kickoff)}</div></div>`).join('')
       :'<p class="empty">مسار البطولة يظهر أول ما تنشر مبارياتها من المصدر.</p>';
     return;
   }
@@ -1312,7 +1052,7 @@ function renderStandings(){
     ${sorted.map(r=>{ const fav=isFavTeamRow(r.team);
       const zone=standComp==='league'?leagueZone(r.position,sorted.length):'';
       return `<tr class="${isSaudiTeam(r.team)?'saudi':''} ${fav?'fav-row':''}"><td class="pos ${zone}"><span>${r.position}</span></td>
-      <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}${fav?' <span class="fav-badge">⭐ ناديك</span>':''}</td>
+      <td class="teamcell">${(logoFor(r.team)||r.logo)?`<img src="${esc(logoFor(r.team)||r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(teamName(r.team))}${fav?' <span class="fav-badge">⭐ ناديك</span>':''}</td>
       <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gf}</td><td>${r.ga}</td>
       <td>${r.gf-r.ga}</td><td><b>${r.points}</b></td></tr>`; }).join('')}</table></div>
     ${standComp==='league'?`<div class="zone-legend" aria-label="دليل ألوان المراكز">
@@ -1542,9 +1282,9 @@ let lastStarRows=[], lastStarTitle='';
 const starBadges=r=>{
   const exact=+r.exact_predictions||0, streak=+r.streak||0;
   return `<span class="star-badges">
-    ${r.joker_used?'<span class="micro-chip joker-chip" title="فعّل جوكر الشهر">🃏 1</span>':''}
-    <span class="micro-chip" title="توقعات دقيقة بالنتيجة بالضبط">🎯 ${exact}</span>
-    ${streak>=3?`<span class="micro-chip" title="سلسلة توقعات صحيحة متتالية">🔥 ${streak}</span>`:''}
+    ${r.joker_used?'<span class="micro-chip joker-chip" data-tip title="فعّل جوكر الشهر">🃏 1</span>':''}
+    <span class="micro-chip" data-tip title="توقعات دقيقة بالنتيجة بالضبط">🎯 ${exact}</span>
+    ${streak>=3?`<span class="micro-chip" data-tip title="سلسلة توقعات صحيحة متتالية">🔥 ${streak}</span>`:''}
   </span>`;
 };
 const starBadgesText=r=>{
@@ -1554,12 +1294,12 @@ const starBadgesText=r=>{
 const rankMovement=r=>{
   if(r.rank_change==null) return '';
   const change=+r.rank_change;
-  if(!change) return '<span class="rank-move same" title="نفس المركز قبل آخر يوم مباريات" aria-label="نفس المركز">—</span>';
+  if(!change) return '<span class="rank-move same" data-tip title="نفس المركز قبل آخر يوم مباريات" aria-label="نفس المركز">—</span>';
   const up=change>0, n=Math.abs(change);
   const arrow=up
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l7 10H5z"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19L5 9h14z"/></svg>';
-  return `<span class="rank-move ${up?'up':'down'}" title="${up?'صعد':'نزل'} ${n} ${n===1?'مركز':'مراكز'} عن قبل آخر يوم مباريات" aria-label="${up?'صعد':'نزل'} ${n}">${arrow}<b>${n}</b></span>`;
+  return `<span class="rank-move ${up?'up':'down'}" data-tip title="${up?'صعد':'نزل'} ${n} ${n===1?'مركز':'مراكز'} عن قبل آخر يوم مباريات" aria-label="${up?'صعد':'نزل'} ${n}">${arrow}<b>${n}</b></span>`;
 };
 function podiumHTML(rows){
   const medals=['🥇','🥈','🥉'], cls=['gold','silver','bronze'];
@@ -1572,8 +1312,9 @@ function podiumHTML(rows){
     return `<div class="podium-slot podium-${cls[i]} ${me?'me':''}">
       <div class="podium-medal" aria-hidden="true">${medals[i]}</div>
       ${avatarOf(r,'avatar-podium')}
-      <div class="podium-name"><span class="podium-nm">${esc(r.display_name)}</span>${me?'<span class="me-badge">أنت</span>':''}</div>
-      <div class="podium-points"><b class="${liveStars?'live-pts':''}">${r.points} ${r.points===1?'نقطة':r.points===2?'نقطتان':'نقاط'}</b>${rankMovement(r)}</div>
+      <div class="podium-name"><span class="podium-nm">${esc(r.display_name)}</span></div>
+      <div class="podium-points"><b class="${liveStars?'live-pts':''}">${r.points===1?'نقطة واحدة':r.points===2?'نقطتان':r.points+' نقاط'}</b>${rankMovement(r)}</div>
+      ${me?'<div><span class="me-badge">أنت</span></div>':''}
       ${starBadges(r)}
       <div class="podium-block"><span>${i+1}</span></div>
     </div>`; }).join('')}</div>`;
@@ -1652,8 +1393,8 @@ async function renderStars(){
   $('#stars').innerHTML=podiumHTML(rows)+(rest.length?`<div class="table-wrap"><table class="stars-table">
     <tr><th>المركز</th><th>المشترك</th><th>🎯 دقيقة</th><th>النقاط</th><th>توقعات</th></tr>
     ${rest.map((r,j)=>{ const i=j+3, me=profile&&r.display_name===profile.display_name;
-      const extra=[+r.streak>=3?`<span class="micro-chip" title="سلسلة توقعات صحيحة متتالية">🔥 ${r.streak}</span>`:'',
-        r.joker_used?'<span class="micro-chip joker-chip" title="فعّل جوكر الشهر">🃏 1</span>':''].join('');
+      const extra=[+r.streak>=3?`<span class="micro-chip" data-tip title="سلسلة توقعات صحيحة متتالية">🔥 ${r.streak}</span>`:'',
+        r.joker_used?'<span class="micro-chip joker-chip" data-tip title="فعّل جوكر الشهر">🃏 1</span>':''].join('');
       return `<tr class="${me?'me-row':''}"><td><span class="rank-cell"><b>${i+1}</b>${rankMovement(r)}</span></td>
       <td class="teamcell"><span class="star-name">${avatarOf(r)}<span>${esc(r.display_name)}${me?' <span class="me-badge">أنت</span>':''}</span>${extra}</span></td>
       <td><span class="micro-chip">🎯 ${+r.exact_predictions||0}</span></td>
@@ -2011,9 +1752,9 @@ function checkExactCelebration(){
   $('#exactList').innerHTML=wins.map(m=>{
     const joker=!!myPreds[m.id]?.is_joker;
     return `<div class="exact-match">
-      <div class="exact-team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.home_team))}</span></div>
+      <div class="exact-team">${(logoFor(m.home_team)||m.home_logo)?`<img src="${esc(logoFor(m.home_team)||m.home_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.home_team))}</span></div>
       <div class="exact-score" dir="ltr">${m.home_score} - ${m.away_score}</div>
-      <div class="exact-team">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.away_team))}</span></div>
+      <div class="exact-team">${(logoFor(m.away_team)||m.away_logo)?`<img src="${esc(logoFor(m.away_team)||m.away_logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(teamName(m.away_team))}</span></div>
       <div class="exact-points">+${joker?6:3} نقاط${joker?' · ضاعفتها بالجوكر 🃏':''}</div>
     </div>`;
   }).join('');
@@ -2415,3 +2156,13 @@ $('#summaryShare').onclick=async()=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape') $('#summaryModal').hidden=true;
 });
+
+// تلميح سريع عند الضغط على الشارات الصغيرة
+const tipEl=document.createElement('div'); tipEl.className='tap-tip'; tipEl.hidden=true; document.body.appendChild(tipEl);
+let tipTimer=null;
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-tip]'); if(!t) return;
+  tipEl.textContent=t.title; tipEl.hidden=false;
+  const r=t.getBoundingClientRect();
+  tipEl.style.left=Math.max(8,Math.min(innerWidth-tipEl.offsetWidth-8,r.left+r.width/2-tipEl.offsetWidth/2))+'px';
+  tipEl.style.top=Math.max(8,r.top-tipEl.offsetHeight-8)+'px';
+  clearTimeout(tipTimer); tipTimer=setTimeout(()=>tipEl.hidden=true,2200); });
