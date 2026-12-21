@@ -61,13 +61,17 @@ var mm=document.querySelector('meta[name="theme-color"]');if(mm)mm.setAttribute(
 
   <section id="page-matches" class="page" hidden>
     <div id="smartBanner" class="smart-banner" hidden></div>
-    <div id="compFilter" class="chips chips-scroll"></div>
+    <div id="compFilter" class="chips chips-scroll" data-no-swipe></div>
     <div class="seg" role="tablist">
       <button id="tabUpcoming" class="seg-btn on">القادمة <span id="upCount" class="count"></span></button>
       <button id="tabResults" class="seg-btn">النتائج</button>
     </div>
     <p id="syncInfo" class="updated"></p>
     <div id="jokerBanner" class="joker-banner" hidden></div>
+    <div id="swipeHint" class="swipe-hint" hidden>
+      <span>‹ اسحب يمين أو يسار للتنقل بين الجولات ›</span>
+      <button type="button" id="swipeHintClose" aria-label="إغلاق التلميح">✕</button>
+    </div>
     <div id="matches"></div>
   </section>
 

@@ -622,6 +622,40 @@ document.addEventListener('touchend',()=>{
   const go=ptrPull>=60; ptrStartY=null;
   if(go) ptrRefresh(); else { ptrPull=0; ptrPaint(); }
 });
+
+// ---------- التنقل بالسحب بين الجولات ----------
+let swipeX=null, swipeY=null;
+function paintSwipeHint(){
+  const el=$('#swipeHint'); if(!el) return;
+  el.hidden=localStorage.getItem('swipeHintDone')==='1';
+}
+$('#swipeHintClose').onclick=()=>{ localStorage.setItem('swipeHintDone','1'); paintSwipeHint(); };
+paintSwipeHint();
+const matchesEl=$('#matches');
+matchesEl.addEventListener('touchstart',e=>{
+  if(e.target.closest('[data-no-swipe],button,input,select,a')){ swipeX=null; return; }
+  swipeX=e.touches[0].clientX; swipeY=e.touches[0].clientY;
+},{passive:true});
+matchesEl.addEventListener('touchend',e=>{
+  if(swipeX==null) return;
+  const dx=e.changedTouches[0].clientX-swipeX;
+  const dy=e.changedTouches[0].clientY-swipeY;
+  swipeX=null;
+  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.5) return;
+  // RTL: السحب يمينًا للجولة التالية، ويسارًا للسابقة
+  const dir=dx>0?1:-1;
+  const btn=document.querySelector(`[data-round-nav="${dir}"]`);
+  localStorage.setItem('swipeHintDone','1'); paintSwipeHint();
+  if(!btn||btn.disabled){
+    matchesEl.classList.remove('swipe-bounce'); void matchesEl.offsetWidth;
+    matchesEl.classList.add('swipe-bounce');
+    triggerHaptic('warning'); return;
+  }
+  triggerHaptic('light');
+  matchesEl.classList.remove('swipe-in-r','swipe-in-l'); void matchesEl.offsetWidth;
+  btn.click();
+  matchesEl.classList.add(dir>0?'swipe-in-r':'swipe-in-l');
+},{passive:true});
 document.querySelectorAll('#bottom button').forEach(b=>{
     if(IS_IOS&&!b.querySelector('.haptic-overlay'))
       b.insertAdjacentHTML('beforeend',HAPTIC_OVERLAY);
@@ -766,8 +800,9 @@ function renderMatches(){
     <button type="button" class="round-arrow" data-round-nav="-1" ${idx===0?'disabled':''} aria-label="الجولة السابقة" title="الجولة السابقة">›</button>
     <h3 class="round-title">${esc(title)}</h3>
     <button type="button" class="round-arrow" data-round-nav="1" ${idx===groups.length-1?'disabled':''} aria-label="الجولة التالية" title="الجولة التالية">‹</button></div>
+    <div class="round-progress"><span style="width:${groups.length>1?Math.round(idx/(groups.length-1)*100):100}%"></span></div>
     <p class="round-sub"><b>${g.ms.length===1?'مباراة واحدة':g.ms.length===2?'مباراتان':g.ms.length+' مباريات'}</b> · ${esc(dateTxt)}${matchTab==='upcoming'&&noPred?` · ${noPred} بدون توقع`:''}</p>
-    <div class="round-pills">${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}${HAPTIC_OVERLAY}</button>`).join('')}</div>`;
+    <div class="round-pills" data-no-swipe>${groups.map((g2,i)=>`<button class="round-pill ${i===idx?'on':''}" data-round="${esc(g2.key)}">${esc(pill(g2))}${HAPTIC_OVERLAY}</button>`).join('')}</div>`;
   const days={}; g.ms.forEach(m=>{(days[dayKey(m.kickoff)]=days[dayKey(m.kickoff)]||[]).push(m)});
   html+=Object.values(days).map(ms=>`<h3 class="day">${esc(dayLabel(ms[0].kickoff))}</h3>`+ms.map(matchCard).join('')).join('');
   // التحديث الدوري كل 30 ثانية لا يمسح أرقام توقع كتبها المستخدم ولم يحفظها
