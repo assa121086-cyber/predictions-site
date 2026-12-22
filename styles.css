@@ -867,3 +867,16 @@ body{min-height:100dvh}
 .stand-table tr.live-row td{background:#060f0b!important;box-shadow:none!important}
 .stand-table tr:nth-child(even).live-row td{background:#0a1410!important}
 .stand-table tr.fav-row td{background:#0e1f17!important}
+
+/* هوية داكنة فخمة موحدة */
+:root{--bg:#040a07;--card:#08130e;--card2:#0a1711}
+body{background:#040a07!important;color:#fff}
+.match,.card,.modal-card,.auth-card,.prize,.my-stats,.hall-card,.smart-banner{background:#08130e!important;border:1px solid rgba(255,255,255,.08)!important}
+header,#bottom{background:rgba(5,12,9,.92)!important;backdrop-filter:blur(10px);border-color:rgba(255,255,255,.08)!important}
+.round-pager{align-items:flex-start}
+.round-page{height:auto}
+#gameBtn{margin-top:24px}
+.joker-banner{padding:6px 12px;font-size:12px}
+.chips,.seg,.round-pills{margin-top:4px;margin-bottom:4px}
+.change-btn{display:block;width:100%;margin:8px 0;padding:11px;border-radius:12px;background:#0a1711;border:1px solid rgba(212,175,55,.35);color:#f5d061;font-weight:900;cursor:pointer}
+.stand-head p{display:none}
