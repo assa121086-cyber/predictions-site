@@ -903,3 +903,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #changeRow .change-btn{width:100%;margin:0}
 .avatar-box h3{display:none}
 #gameHeaderBtn{display:flex;align-items:center;justify-content:center;padding:0}
+
+#gameOverlay,#gameCanvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#gameOverlay{height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
