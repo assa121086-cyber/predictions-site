@@ -945,3 +945,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .podium-badges,.badges{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .hall-candidates{display:flex;flex-wrap:wrap;gap:8px}
 .hall-draw-check{display:flex;align-items:center;gap:8px}
+
+.chips [data-star]{display:none}
+#starMonth{background:#f5c542;color:#1d1400;font-weight:800;border:none;border-radius:999px;padding:10px 18px;direction:ltr;unicode-bidi:isolate}
+.stars-seg{pointer-events:auto}
