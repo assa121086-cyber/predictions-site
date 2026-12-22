@@ -937,3 +937,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 #gameBoard{left:0!important;right:0!important;top:0!important;transform:none!important;display:flex;flex-direction:column;align-items:center;gap:16px}
 #gameBoard:empty{display:none}
+
+.stars-seg{display:flex;background:#07100c;border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px;gap:4px}
+.stars-seg .seg-btn{flex:1;border-radius:999px;color:#cbd5cf;background:transparent;border:none;padding:10px 4px;font-weight:700}
+.stars-seg .seg-btn.on{background:#133326;color:#f5c542;font-weight:800}
