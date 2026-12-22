@@ -927,3 +927,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 #gameOver{left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;transform:none!important;z-index:9999;text-align:center}
 #gameOver>*{margin-inline:auto}
+
+#gameOver{padding-top:calc(env(safe-area-inset-top) + 2.5rem);padding-bottom:calc(env(safe-area-inset-bottom) + 1.5rem);gap:14px}
+.game-result{font-size:32px;font-weight:900}
+.game-fall{margin-top:auto}
