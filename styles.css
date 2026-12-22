@@ -906,3 +906,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 #gameOverlay,#gameCanvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #gameOverlay{height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+
+.game-again{background:#f5c842!important;color:#040a07!important;font-weight:800}
+.game-link{color:rgba(255,255,255,.85)!important}
