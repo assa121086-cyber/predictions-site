@@ -898,3 +898,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .skel-card,.skel-row{background:#08130e!important;border:1px solid rgba(255,255,255,.06)}
 .skel-line,.skel-circle{background:rgba(255,255,255,.05)!important}
 @media (prefers-reduced-motion:reduce){.skel-card *,.skel-row *{animation:none!important}}
+
+#changeRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:12px}
+#changeRow .change-btn{width:100%;margin:0}
+.avatar-box h3{display:none}
+#gameHeaderBtn{display:flex;align-items:center;justify-content:center;padding:0}
