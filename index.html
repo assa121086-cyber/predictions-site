@@ -21,7 +21,7 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=47">
+<link rel="stylesheet" href="styles.css?v=48">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 </head>
@@ -80,7 +80,7 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
       <div class="prize"><span class="prize-ico">🏆</span><div><b>جائزة نجم الشهر</b><span class="prize-amt">١٠٠ ريال سعودي</span></div></div>
       <div class="prize"><span class="prize-ico">👑</span><div><b>جائزة نجم الموسم</b><span class="prize-amt">٥٠٠ ريال سعودي</span></div></div>
     </div>
-    <div class="seg stars-seg"><button class="seg-btn on" type="button">نجوم الشهر</button><button class="seg-btn" type="button">نجوم الموسم</button><button id="hallToggle" class="seg-btn" type="button">قاعة المشاهير</button></div>
+    <div class="seg stars-seg"><button class="seg-btn on" data-star="month" type="button">نجوم الشهر</button><button class="seg-btn" data-star="season" type="button">نجوم الموسم</button><button id="hallToggle" class="seg-btn" type="button">قاعة المشاهير</button></div>
     <section id="hallSection" hidden>
       <div id="hallSeason"></div>
       <h3 class="round">🌟 أبطال الشهور</h3>
@@ -333,5 +333,5 @@ if(m&&t.themeColor)m.setAttribute('content',t.themeColor);}}catch(e){}
     </ul>
   </div>
 </div>
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 </body></html>
