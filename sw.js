@@ -1,6 +1,6 @@
 // Service Worker خفيف: يسرّع فتح التطبيق ويتيح تثبيته،
 // دون تخزين بيانات الحساب أو التوقعات أو نتائج المباريات.
-const CACHE = 'roshn-predictions-v39';
+const CACHE = 'roshn-predictions-v40';
 const LOGO_CACHE = 'roshn-logos-v1';
 const APP_SHELL = [
   '/',
