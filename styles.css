@@ -934,3 +934,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 #gameBoard{position:fixed;inset:0;width:100vw;height:100dvh;z-index:10000;background:linear-gradient(#0a1f17e6,#06140ff2);backdrop-filter:blur(8px);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 48px) 20px 32px;text-align:center}
 #gameBoard[hidden]{display:none}
+
+#gameBoard{left:0!important;right:0!important;top:0!important;transform:none!important;display:flex;flex-direction:column;align-items:center;gap:16px}
+#gameBoard:empty{display:none}
