@@ -931,3 +931,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #gameOver{padding-top:calc(env(safe-area-inset-top) + 2.5rem);padding-bottom:calc(env(safe-area-inset-bottom) + 1.5rem);gap:14px}
 .game-result{font-size:32px;font-weight:900}
 .game-fall{margin-top:auto}
+
+#gameBoard{position:fixed;inset:0;width:100vw;height:100dvh;z-index:10000;background:linear-gradient(#0a1f17e6,#06140ff2);backdrop-filter:blur(8px);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 48px) 20px 32px;text-align:center}
+#gameBoard[hidden]{display:none}
