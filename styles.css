@@ -880,3 +880,7 @@ header,#bottom{background:rgba(5,12,9,.92)!important;backdrop-filter:blur(10px);
 .chips,.seg,.round-pills{margin-top:4px;margin-bottom:4px}
 .change-btn{display:block;width:100%;margin:8px 0;padding:11px;border-radius:12px;background:#0a1711;border:1px solid rgba(212,175,55,.35);color:#f5d061;font-weight:900;cursor:pointer}
 .stand-head p{display:none}
+
+.round-pager{overflow:visible!important;height:auto!important;touch-action:pan-y}
+.round-page{flex:0 0 100%}
+.ptr{top:calc(env(safe-area-inset-top,0px) + 64px)}
