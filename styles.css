@@ -913,3 +913,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .game-top{background:transparent!important;border:none!important;backdrop-filter:none}
 
 .game-end-card{background:rgba(0,0,0,.4)!important;border:none!important;backdrop-filter:blur(4px)}
+
+.game-bar{background:transparent!important;border:none!important;position:absolute;top:env(safe-area-inset-top);left:0;right:0;z-index:5}
+.game-fall{font-size:26px;letter-spacing:4px;animation:gameFall 1.2s ease-out}
+@keyframes gameFall{from{transform:translateY(-60px);opacity:0}to{transform:none;opacity:1}}
+.game-panel.game-end{background:rgba(0,0,0,.45)!important;border:none!important;backdrop-filter:blur(6px)}
