@@ -909,3 +909,5 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 .game-again{background:#f5c842!important;color:#040a07!important;font-weight:800}
 .game-link{color:rgba(255,255,255,.85)!important}
+
+.game-top{background:transparent!important;border:none!important;backdrop-filter:none}
