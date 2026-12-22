@@ -911,3 +911,5 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .game-link{color:rgba(255,255,255,.85)!important}
 
 .game-top{background:transparent!important;border:none!important;backdrop-filter:none}
+
+.game-end-card{background:rgba(0,0,0,.4)!important;border:none!important;backdrop-filter:blur(4px)}
