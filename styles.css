@@ -990,3 +990,31 @@ body.story-open{overflow:hidden}
 .story-copy{background:var(--gold2);color:#241a00;font-weight:1000;font-size:19px;border-radius:999px;padding:15px 34px}
 .story-copied{color:#8ff5b7;font-weight:900;font-size:17px}
 @media (prefers-reduced-motion:reduce){.story-slide,.story-star-badge,.hero-live,.hero-countdown.urgent{animation:none}}
+
+/* ===== IBM Plex Sans Arabic + قمة مدمجة + أزرار جولات مزدوجة (v52) ===== */
+body,button,input,select,textarea,.story-modal,.modal{font-family:'IBM Plex Sans Arabic',sans-serif}
+body{font-weight:400;line-height:1.6}
+h1,h2,h3,.team div,.hero-title,.pill-title{font-weight:700}
+.match-when,.round-sub,.pill-sub,.hero-time,.hero-foot,.when{font-weight:500;line-height:1.5}
+*{font-variant-numeric:tabular-nums}
+.hero{margin:2px 0 8px}
+.hero-head{display:flex;align-items:center;gap:8px;margin:0 2px 5px;flex-wrap:nowrap}
+.hero-title{font-size:15px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-countdown{margin-inline-start:auto;font-size:12.5px;padding:3px 10px;white-space:nowrap}
+.hero .match.hero-match{padding:12px}
+.hero .team img,.hero .team .no-logo{width:46px;height:46px}
+.hero .team div{font-size:15px}
+.hero-center{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hero-time{font-size:12.5px;color:var(--muted)}
+.hero-foot{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
+.story-row{padding:0 2px}
+.story-icon{gap:2px;padding:2px}
+.round-sub{margin:0 8px 3px;font-size:13px;color:var(--muted)}
+.round-pills{gap:8px;padding:2px 2px 6px;scrollbar-width:none}
+.round-pills::-webkit-scrollbar{display:none}
+.round-pill{display:flex;flex-direction:column;align-items:center;gap:0;background:rgba(255,255,255,.03);color:#c9d4cc;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:7px 16px;line-height:1.35}
+.pill-title{font-size:15px;color:#d7ded9}
+.pill-sub{font-size:11.5px;color:#8fa398;font-variant-numeric:tabular-nums}
+.pill-sub.full{color:#7ee2a0}
+.round-pill.on{background:rgba(212,175,55,.14);border:1.5px solid #d4af37;color:var(--gold2)}
+.round-pill.on .pill-title{color:var(--gold2);font-weight:700}
