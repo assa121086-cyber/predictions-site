@@ -1137,3 +1137,23 @@ h1,h2,h3,.team div,.hero-title,.pill-title{font-weight:700}
 .goal-pin-btns button{border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;border:1px solid rgba(212,175,55,.4);background:transparent;color:#f5c542}
 .goal-pin-btns .goal-pin-save{background:linear-gradient(135deg,#f5c542,#d4af37);color:#241a00;border-color:transparent}
 .goal-pin-btns .goal-pin-del{color:#fca5a5;border-color:rgba(252,165,165,.45)}
+
+/* v62: أزرار أهداف SVG */
+.goal-score{display:flex;align-items:center;gap:5px}
+.goal-row.away .goal-score{justify-content:flex-end}
+.goal-ball{width:15px;height:15px;flex:none}
+.goal-actions{align-items:center;max-width:100%}
+.goal-watch{display:inline-flex;align-items:center;gap:6px;background:rgba(8,19,14,.92);color:#fff;border:1px solid rgba(212,175,55,.35);font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px 4px 8px;text-decoration:none;transition:background .15s,transform .15s}
+.goal-watch:active{background:rgba(212,175,55,.22);transform:scale(.97)}
+.goal-watch.has-video{box-shadow:0 0 10px rgba(212,175,55,.28)}
+.gw-play{width:20px;height:20px;flex:none}
+.gw-x{width:12px;height:12px;flex:none;color:#e7e9ea}
+.gw-sep{width:1px;height:14px;background:rgba(212,175,55,.35)}
+.gw-dot{width:7px;height:7px;border-radius:50%;background:#34d399;flex:none}
+.goal-general{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;color:#9db3a8;border:1px solid rgba(212,175,55,.25);border-radius:50%;text-decoration:none;flex:none}
+.gw-search{width:14px;height:14px}
+.goal-pin{display:inline-flex;align-items:center;gap:5px}
+.gw-link{width:14px;height:14px;flex:none}
+.gw-check{width:12px;height:12px;flex:none}
+.goal-pin.linked{color:#34d399;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.45)}
+.goal-card{overflow:hidden;box-sizing:border-box}
