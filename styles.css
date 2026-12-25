@@ -1124,3 +1124,5 @@ h1,h2,h3,.team div,.hero-title,.pill-title{font-weight:700}
 .goal-watch{background:linear-gradient(135deg,#f5c542,#d4af37);color:#241a00;font-weight:800;font-size:13px;border-radius:999px;padding:5px 14px;text-decoration:none}
 .goal-general{color:#f5c542;border:1px solid rgba(212,175,55,.4);font-size:11.5px;border-radius:999px;padding:5px 10px;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.goals-sheet{animation:none}}
+
+.goal-pin{background:transparent;border:1px solid rgba(212,175,55,.35);border-radius:999px;padding:4px 8px;font-size:12px;cursor:pointer}
