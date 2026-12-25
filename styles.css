@@ -1126,3 +1126,14 @@ h1,h2,h3,.team div,.hero-title,.pill-title{font-weight:700}
 @media (prefers-reduced-motion:reduce){.goals-sheet{animation:none}}
 
 .goal-pin{background:transparent;border:1px solid rgba(212,175,55,.35);border-radius:999px;padding:4px 8px;font-size:12px;cursor:pointer}
+
+/* v61: حالات زر رابط الهدف وخانة الإدخال للمشرف */
+.goal-pin{color:#9db3a8;font-family:inherit;font-weight:700}
+.goal-pin.linked{color:#0b1f14;background:linear-gradient(135deg,#34d399,#d4af37);border-color:transparent}
+.goal-pin-editor{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.goal-pin-editor[hidden]{display:none}
+.goal-pin-editor input{width:100%;box-sizing:border-box;background:#08130e;border:1px solid rgba(212,175,55,.4);border-radius:10px;color:#fff;padding:8px 10px;font-size:12.5px;font-family:inherit}
+.goal-pin-btns{display:flex;gap:6px;flex-wrap:wrap}
+.goal-pin-btns button{border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;border:1px solid rgba(212,175,55,.4);background:transparent;color:#f5c542}
+.goal-pin-btns .goal-pin-save{background:linear-gradient(135deg,#f5c542,#d4af37);color:#241a00;border-color:transparent}
+.goal-pin-btns .goal-pin-del{color:#fca5a5;border-color:rgba(252,165,165,.45)}
