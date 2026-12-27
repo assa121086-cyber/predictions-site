@@ -1157,3 +1157,15 @@ h1,h2,h3,.team div,.hero-title,.pill-title{font-weight:700}
 .gw-check{width:12px;height:12px;flex:none}
 .goal-pin.linked{color:#34d399;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.45)}
 .goal-card{overflow:hidden;box-sizing:border-box}
+
+/* دخول فوري: جلسة صالحة ترسم المباريات والشريط السفلي من أول إطار */
+html.boot-session #auth{display:none!important}
+html.boot-session #page-matches{display:block!important}
+html.boot-session #bottom{display:flex!important}
+/* أثناء أول جلب طازج: الكاش ظاهر لكن أزرار التوقع مقفلة حتى تصل
+   توقعات المستخدم نفسه، فلا يُكتب فوق توقع محفوظ بالغلط */
+body.data-loading #matches .step-btn,body.data-loading #matches .joker,
+body.data-loading #matches [data-winner],body.data-loading #matches input{pointer-events:none}
+body.data-loading #smartBanner,body.data-loading .radar,body.data-loading .pill-sub,
+body.data-loading .pred-count{visibility:hidden}
+body.data-loading #navCount{display:none!important}
