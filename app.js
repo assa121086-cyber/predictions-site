@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=71',woman:'/avatar-woman.webp?v=71',boy:'/avatar-boy.webp?v=71',girl:'/avatar-girl.webp?v=71',kid:'/avatar-kid.webp?v=71'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=72',woman:'/avatar-woman.webp?v=72',boy:'/avatar-boy.webp?v=72',girl:'/avatar-girl.webp?v=72',kid:'/avatar-kid.webp?v=72'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
@@ -521,8 +521,8 @@ $('#pushToggle').onclick=async()=>{
       const out=await r.json().catch(()=>null);
       paintPush(true,out?.sent
         ?'الإشعارات مفعّلة ✅ أرسلنا لك إشعارًا تجريبيًا الحين، شيّك جوالك 🔔'
-        :'الإشعارات مفعّلة ✅ بيوصلك تذكير قبل المباراة بساعة إذا ما توقّعت.');
-    }catch{ paintPush(true,'الإشعارات مفعّلة ✅ بيوصلك تذكير قبل المباراة بساعة إذا ما توقّعت.'); }
+        :'الإشعارات مفعّلة ✅ بيوصلك تذكير قبل كل مباراة بساعة.');
+    }catch{ paintPush(true,'الإشعارات مفعّلة ✅ بيوصلك تذكير قبل كل مباراة بساعة.'); }
   }catch(e){
     paintPush(false,'ما قدرنا نفعّل الإشعارات، جرّب مرة ثانية.');
   }finally{ btn.disabled=false; }
