@@ -106,7 +106,22 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const normAvatarType=t=>AVATAR_EMOJI[t]?t:'boy';
+const AVATAR_IMG={man:'/avatar-man.webp?v=70',woman:'/avatar-woman.webp?v=70',boy:'/avatar-boy.webp?v=70',girl:'/avatar-girl.webp?v=70',kid:'/avatar-kid.webp?v=70'};
+const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
+const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
+const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
+const avatarImgCache={};
+function loadAvatarImage(t){ t=normAvatarType(t);
+  if(!avatarImgCache[t]) avatarImgCache[t]=new Promise(resolve=>{
+    const img=new Image(); const timer=setTimeout(()=>resolve(null),3500);
+    img.onload=()=>{clearTimeout(timer);resolve(img);};
+    img.onerror=()=>{clearTimeout(timer);resolve(null);};
+    img.src=avatarImgSrc(t); });
+  return avatarImgCache[t]; }
+function drawAvatarCircle(ctx,img,cx,cy,r){
+  if(!img) return false;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
+  ctx.drawImage(img,cx-r,cy-r,r*2,r*2); ctx.restore(); return true; }
 const normFavTeam=t=>FAV_MAP[t]?t:null;
 // الإيموجي داخل دائرة بلون النادي المفضل، وشعار النادي بادج صغير أسفل
 // الدائرة حتى يبين نادي المتسابق. بدون نادي: دائرة خضراء بلا بادج.
@@ -120,7 +135,7 @@ function avatarHTML(type,team,cls=''){
   const crest=team&&logoFor(team)
     ?`<img class="avatar-crest" src="${esc(logoFor(team))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
   const label=AVATAR_TYPES.find(([t])=>t===type)?.[1]||'';
-  return `<span class="avatar ${cls}" style="background:${bg};border-color:${kit.trim}" role="img" aria-label="إيموجي ${label}${team?' وناديه '+esc(teamName(team)):''}"><span class="avatar-emoji" aria-hidden="true">${AVATAR_EMOJI[type]}</span>${crest}</span>`;
+  return `<span class="avatar ${cls}" style="background:${bg};border-color:${kit.trim}" role="img" aria-label="شخصية ${label}${team?' وناديه '+esc(teamName(team)):''}">${avatarImgTag(type)}${crest}</span>`;
 }
 const avatarOf=(r,cls='')=>avatarHTML(r?.avatar_type,r?.favorite_team,cls);
 const teamName = n => TEAM_AR[n] || arabize(n);
@@ -520,7 +535,7 @@ $('#saveAvatar').onclick=async()=>{
   if(demo){
     const d=demoDB.get(); d.users[user.id].avatar_type=selAvatar;
     d.users[user.id].favorite_team=selFav; demoDB.set(d);
-    msg.textContent='انحفظ إيموجيك وناديك ✅'; return;
+    msg.textContent='انحفظت شخصيتك وناديك ✅'; return;
   }
   localStorage.setItem('avatarPref',JSON.stringify({avatar_type:selAvatar,favorite_team:selFav}));
   const {error}=await sb.from('profiles')
@@ -528,9 +543,9 @@ $('#saveAvatar').onclick=async()=>{
   avatarCache=null; // عشان يظهر الإيموجي الجديد بالنجوم والمشتركين فورًا
   if(error){
     // الأعمدة غير موجودة بعد: الاختيار محفوظ على الجهاز ولا ينكسر الموقع
-    msg.textContent='انحفظ إيموجيك على جهازك ✅ وبتثبت بحسابك بعد تحديث بسيط، جرّب الحفظ بعد شوي';
+    msg.textContent='انحفظت شخصيتك على جهازك ✅ وبتثبت بحسابك بعد تحديث بسيط، جرّب الحفظ بعد شوي';
   }else{
-    msg.textContent='انحفظ إيموجيك وناديك بحسابك ✅';
+    msg.textContent='انحفظت شخصيتك وناديك بحسابك ✅';
   }
 };
 // أسماء المشتركين وصورهم فقط، دون توقعات أو بريد. لو أعمدة الصورة
@@ -1645,6 +1660,7 @@ async function shareStarsImage(){
     try{ await Promise.all([document.fonts.load('700 40px "IBM Plex Sans Arabic"'),
       document.fonts.load('400 30px "IBM Plex Sans Arabic"'),document.fonts.ready]); }catch{}
     const rows=lastStarRows;
+    const rowAvatars=await Promise.all(rows.map(r=>loadAvatarImage(r.avatar_type)));
     const W=1080,H=1350,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
     const ctx=cv.getContext('2d'); ctx.direction='rtl';
     const F=(w,px)=>`${w} ${px}px "IBM Plex Sans Arabic", Tahoma, sans-serif`;
@@ -1686,8 +1702,13 @@ async function shareStarsImage(){
       const cy=y+rowH/2+11;
       ctx.font=F(700,32); ctx.fillStyle=i<3?medalC[i]:'#e8e4d8';
       ctx.fillText(i<3?medals[i]+' '+(i+1):String(i+1),tx+tw-70,cy);
+      const avR=Math.min(24,rowH/2-5), avCx=tx+tw-132, avCy=y+rowH/2;
+      if(!drawAvatarCircle(ctx,rowAvatars[i],avCx,avCy,avR)){
+        ctx.font='30px sans-serif'; ctx.fillText(AVATAR_EMOJI[normAvatarType(r.avatar_type)],avCx,cy); }
+      ctx.strokeStyle='rgba(245,197,66,.75)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(avCx,avCy,avR,0,Math.PI*2); ctx.stroke();
       ctx.textAlign='right'; ctx.fillStyle='#f7f5ec'; ctx.font=F(600,32);
-      ctx.fillText(fitText(ctx,`${AVATAR_EMOJI[normAvatarType(r.avatar_type)]} ${r.display_name}`,360),tx+tw-150,cy);
+      ctx.fillText(fitText(ctx,r.display_name,330),tx+tw-168,cy);
       ctx.textAlign='center'; ctx.fillStyle='#b9c9bf'; ctx.font=F(500,30);
       ctx.fillText(String(+r.exact_predictions||0),tx+330,cy);
       ctx.fillText(part(r),tx+205,cy);
@@ -2289,6 +2310,7 @@ async function drawSummaryCard(group,data){
   // نجم الجولة
   section(252,300,'🏆 نجم الجولة');
   const shownStars=stars.slice(0,4);
+  const starAvatars=await Promise.all(shownStars.map(s=>loadAvatarImage(s.avatar_type)));
   const starW=Math.min(220,(W-220)/Math.max(1,shownStars.length));
   const startX=W/2+(shownStars.length-1)*starW/2;
   shownStars.forEach((s,i)=>{
@@ -2297,8 +2319,11 @@ async function drawSummaryCard(group,data){
     ctx.beginPath();ctx.arc(cx,cy,58,0,Math.PI*2);
     ctx.fillStyle=team?FAV_MAP[team].shirt:'#0a7a42';ctx.fill();
     ctx.lineWidth=5;ctx.strokeStyle='#f5c542';ctx.stroke();
-    ctx.font='66px system-ui, sans-serif';
-    ctx.fillText(AVATAR_EMOJI[normAvatarType(s.avatar_type)],cx,cy+24);
+    if(!drawAvatarCircle(ctx,starAvatars[i],cx,cy,55)){
+      ctx.font='66px system-ui, sans-serif';
+      ctx.fillText(AVATAR_EMOJI[normAvatarType(s.avatar_type)],cx,cy+24); }
+    ctx.lineWidth=5;ctx.strokeStyle='#f5c542';
+    ctx.beginPath();ctx.arc(cx,cy,58,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='#f7f5ec';ctx.font='900 31px system-ui, Tahoma, sans-serif';
     ctx.fillText(fitText(ctx,s.display_name,starW-14),cx,cy+104);
   });
@@ -2637,12 +2662,17 @@ function gameStep(ts){ if(!game.on||game.paused) return;
   gctx.beginPath(); gctx.arc(0,0,br,0,Math.PI*2);
   gctx.fillStyle='#0f2e22'; gctx.fill();
   gctx.lineWidth=3.2*dpr; gctx.strokeStyle='#f5c542'; gctx.stroke();
-  // رسم إيموجي اللاعب بالمنتصف
+  // رسم شخصية اللاعب بالمنتصف
   gctx.shadowColor='transparent'; gctx.shadowBlur=0;
-  const playerEmoji=AVATAR_EMOJI[normAvatarType(profile?.avatar_type)]||'👦';
-  gctx.font=`${Math.round(br*1.25)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-  gctx.textAlign='center'; gctx.textBaseline='middle';
-  gctx.fillText(playerEmoji,0,1.5*dpr);
+  if(game.avatarImg&&game.avatarImg.complete&&game.avatarImg.naturalWidth){
+    drawAvatarCircle(gctx,game.avatarImg,0,0,br-2*dpr);
+    gctx.lineWidth=3.2*dpr; gctx.strokeStyle='#f5c542';
+    gctx.beginPath(); gctx.arc(0,0,br,0,Math.PI*2); gctx.stroke();
+  }else{
+    const playerEmoji=AVATAR_EMOJI[normAvatarType(profile?.avatar_type)]||'👦';
+    gctx.font=`${Math.round(br*1.25)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+    gctx.textAlign='center'; gctx.textBaseline='middle';
+    gctx.fillText(playerEmoji,0,1.5*dpr); }
   gctx.restore();
   gctx.textBaseline='alphabetic';
 
@@ -2669,12 +2699,12 @@ async function gameDie(){ if(game.dead) return; game.dead=true; cancelAnimationF
   document.getElementById('gameResult').textContent=`سجّلت ${game.score} نقطة! ⚽`;
   const lead=game.board[0];
   document.getElementById('gameLeaderName').textContent=lead?(lead.profiles?.display_name||'المتصدر')+' · '+lead.score:'لسا ما فيه متصدر';
-  const emoMap={man:'👨',woman:'👩',boy:'👦',girl:'👧',kid:'🧒'};
-  document.getElementById('gameLeaderEmoji').textContent=emoMap[lead?.profiles?.avatar_type]||'👑';
-  document.getElementById('gameMyEmoji').textContent='🪽'+(emoMap[profile?.avatar_type]||'⚽')+'🪽';
+  document.getElementById('gameLeaderEmoji').innerHTML=lead?avatarImgTag(lead.profiles?.avatar_type,'game-ava-img'):'👑';
+  document.getElementById('gameMyEmoji').innerHTML=avatarImgTag(profile?.avatar_type,'game-ava-img');
   const at=document.getElementById('gameAllTimeList'); if(at){ at.hidden=true; at.style.display='none'; }
   document.getElementById('gameOver').hidden=false; }
 function gameOpen(){ document.getElementById('gameOverlay').hidden=false; game.on=true;
+  loadAvatarImage(profile?.avatar_type).then(img=>{ game.avatarImg=img; });
   document.getElementById('gameSound').textContent=game.sound?'🔊':'🔇';
   gameResize(); gameReset(); gameLoadBoard();
   game.last=performance.now(); cancelAnimationFrame(game.raf);
@@ -2750,11 +2780,10 @@ document.getElementById('gameAllTime')?.addEventListener('click',async()=>{
       }
     }
     const list=[...bestByPlayer.values()].sort((a,b)=>b.score-a.score);
-    const emoMap={man:'👨',woman:'👩',boy:'👦',girl:'👧',kid:'🧒'};
     const myIdx=list.findIndex(r=>(user?.id&&r.user_id===user.id)||(profile?.display_name&&r.name===profile.display_name));
     const myRank=myIdx>=0?myIdx+1:null;
     const myBest=myIdx>=0?list[myIdx].score:game.score;
-    const myEmo=emoMap[profile?.avatar_type]||'👦';
+    const myEmo=avatarImgTag(profile?.avatar_type,'game-hero-img');
     hero.innerHTML=`
       <div style="position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
         <span style="font-size:32px;margin-left:-8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));">🪽</span>
@@ -2772,7 +2801,7 @@ document.getElementById('gameAllTime')?.addEventListener('click',async()=>{
     card.innerHTML=list.map((r,i)=>{
       const rank=i+1;
       const isMe=(user?.id&&r.user_id===user.id)||(profile?.display_name&&r.name===profile.display_name);
-      const emo=emoMap[r.avatar_type]||'👦';
+      const emo=avatarImgTag(r.avatar_type,'game-row-img');
       return `<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:6px;border-radius:18px;${isMe?'background:rgba(245,197,66,.18);border:1px solid rgba(245,197,66,.4);':'background:rgba(255,255,255,.04);border:1px solid transparent;'}">
         <div style="width:26px;text-align:center;font-size:18px;font-weight:900;color:${rank===1?'#f5c542':'rgba(255,255,255,.78)'};">${rank}</div>
         <div style="position:relative;width:42px;height:42px;border-radius:50%;background:#0f2e22;border:2px solid ${rank===1?'#f5c542':'rgba(255,255,255,.25)'};display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;">
@@ -2794,9 +2823,8 @@ const onlineLabel=n=>n===1?'متصل واحد':n===2?'متصلان الآن':n<=
 function paintOnlineBadge(){ const el=document.getElementById('onlineBadge'); if(!el) return;
   el.hidden=!onlineUsers.length; el.innerHTML='<svg class="online-status-dot" viewBox="0 0 8 8" width="7" height="7" aria-hidden="true"><circle cx="4" cy="4" r="3.4" fill="#10b981"/></svg><span>'+onlineLabel(onlineUsers.length)+'</span>'; }
 function renderOnlineList(){ const el=document.getElementById('onlineList'); if(!el) return;
-  const emo={man:'👨',woman:'👩',boy:'👦',girl:'👧',kid:'🧒'};
   el.innerHTML=onlineUsers.map(u=>{ const logo=u.favorite_club?logoFor(u.favorite_club):null;
-    return `<div class="online-row"><span class="online-dot"></span><span class="online-emo">${emo[u.emoji]||'👤'}</span>${logo?`<img src="${esc(logo)}" alt="" referrerpolicy="no-referrer">`:''}<b>${esc(u.name||'')}</b></div>`; }).join('')||'<p class="empty">لا أحد متصل حاليًا</p>'; }
+    return `<div class="online-row"><span class="online-dot"></span>${avatarImgTag(u.emoji,'online-ava')}${logo?`<img class="online-crest" src="${esc(logo)}" alt="" referrerpolicy="no-referrer">`:''}<b>${esc(u.name||'')}</b></div>`; }).join('')||'<p class="empty">لا أحد متصل حاليًا</p>'; }
 function startPresence(){ if(demo||!user||!profile||onlineChannel) return;
   try{ onlineChannel=sb.channel('online-users',{config:{presence:{key:user.id}}});
     onlineChannel.on('presence',{event:'sync'},()=>{
@@ -2831,7 +2859,7 @@ showSkeleton('matches');
 ['avatarTypes','favTeams'].forEach(id=>{ const el=document.getElementById(id); if(!el) return;
   el.hidden=true;
   const btn=document.createElement('button'); btn.type='button'; btn.className='change-btn';
-  btn.textContent=id==='avatarTypes'?'تغيير الإيموجي':'تغيير النادي المفضل';
+  btn.textContent=id==='avatarTypes'?'تغيير الشخصية':'تغيير النادي المفضل';
   btn.onclick=()=>{ el.hidden=!el.hidden; };
   let row=document.getElementById('changeRow');
   if(!row){ row=document.createElement('div'); row.id='changeRow';

@@ -1,6 +1,6 @@
 // Service Worker خفيف: يسرّع فتح التطبيق ويتيح تثبيته،
 // دون تخزين بيانات الحساب أو التوقعات أو نتائج المباريات.
-const CACHE = 'roshn-predictions-v69';
+const CACHE = 'roshn-predictions-v70';
 const LOGO_CACHE = 'roshn-logos-v1';
 const APP_SHELL = [
   '/',
@@ -12,7 +12,16 @@ const APP_SHELL = [
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
-  '/favicon-32.png'
+  '/favicon-32.png',
+  '/avatar-man.webp?v=70',
+  '/avatar-woman.webp?v=70',
+  '/avatar-boy.webp?v=70',
+  '/avatar-girl.webp?v=70',
+  '/avatar-kid.webp?v=70',
+  '/nav-matches.webp?v=70',
+  '/nav-standings.webp?v=70',
+  '/nav-stars.webp?v=70',
+  '/nav-account.webp?v=70'
 ];
 
 self.addEventListener('install', event => {
