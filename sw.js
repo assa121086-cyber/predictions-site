@@ -1,6 +1,6 @@
 // Service Worker خفيف: يسرّع فتح التطبيق ويتيح تثبيته،
 // دون تخزين بيانات الحساب أو التوقعات أو نتائج المباريات.
-const CACHE = 'roshn-predictions-v70';
+const CACHE = 'roshn-predictions-v71';
 const LOGO_CACHE = 'roshn-logos-v1';
 const APP_SHELL = [
   '/',
@@ -9,19 +9,19 @@ const APP_SHELL = [
   '/app.js',
   '/config.js',
   '/manifest.webmanifest',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png',
-  '/favicon-32.png',
-  '/avatar-man.webp?v=70',
-  '/avatar-woman.webp?v=70',
-  '/avatar-boy.webp?v=70',
-  '/avatar-girl.webp?v=70',
-  '/avatar-kid.webp?v=70',
-  '/nav-matches.webp?v=70',
-  '/nav-standings.webp?v=70',
-  '/nav-stars.webp?v=70',
-  '/nav-account.webp?v=70'
+  '/icon-192.png?v=71',
+  '/icon-512.png?v=71',
+  '/apple-touch-icon.png?v=71',
+  '/favicon-32.png?v=71',
+  '/avatar-man.webp?v=71',
+  '/avatar-woman.webp?v=71',
+  '/avatar-boy.webp?v=71',
+  '/avatar-girl.webp?v=71',
+  '/avatar-kid.webp?v=71',
+  '/nav-matches.webp?v=71',
+  '/nav-standings.webp?v=71',
+  '/nav-stars.webp?v=71',
+  '/nav-account.webp?v=71'
 ];
 
 self.addEventListener('install', event => {
@@ -89,8 +89,8 @@ self.addEventListener('push', event => {
   const title = data.title || '⏰ باقي ساعة على المباراة!';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || 'لا تنسَ تسجّل توقعك قبل يقفل الوقت!',
-    icon: '/icon-192.png',
-    badge: '/favicon-32.png',
+    icon: '/icon-192.png?v=71',
+    badge: '/favicon-32.png?v=71',
     dir: 'rtl',
     lang: 'ar',
     data: { url: data.url || '/?page=matches' },
