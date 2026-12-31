@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=72',woman:'/avatar-woman.webp?v=72',boy:'/avatar-boy.webp?v=72',girl:'/avatar-girl.webp?v=72',kid:'/avatar-kid.webp?v=72'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=73',woman:'/avatar-woman.webp?v=73',boy:'/avatar-boy.webp?v=73',girl:'/avatar-girl.webp?v=73',kid:'/avatar-kid.webp?v=73'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
@@ -1361,7 +1361,7 @@ async function renderHall(){
 }
 function hallAutoFill(){
   const type=$('#hallType').value;
-  $('#hallPrize').value=type==='season'?'500 ريال':'100 ريال';
+  $('#hallPrize').value=type==='season'?'500 ريال':'100 ريال / بطاقة ستور';
   $('#hallTitle').value=type==='season'?'بطل موسم 2026/2027'
     :monthTitle($('#starMonth').value||riyadhYM(new Date().toISOString()));
   hallPointsFromWinner();
@@ -1381,7 +1381,7 @@ $('#hallSave').onclick=async()=>{
   const msg=$('#hallMsg');
   const row={type:$('#hallType').value,title:$('#hallTitle').value.trim(),
     winner_id:$('#hallWinner').value,points:+$('#hallPoints').value||0,
-    prize_text:$('#hallPrize').value.trim()||'100 ريال',
+    prize_text:$('#hallPrize').value.trim()||'100 ريال / بطاقة ستور',
     won_by_draw:$('#hallDrawn').checked};
   if(!row.title||!row.winner_id){ msg.textContent='عبّ عنوان اللقب واختر الفائز.'; return; }
   try{
@@ -1454,8 +1454,22 @@ $('#drawApprove').onclick=()=>{
 document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
   starMode=b.dataset.star;
   document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',x===b)); renderStars(); });
-$('#starMonth').value=riyadhYM(new Date().toISOString());
-$('#starMonth').onchange=renderStars;
+// الشهر الافتراضي بنجوم الشهر: الشهر الحالي، فإذا انتهت كل مبارياته
+// وفيه مباريات بالشهر اللي بعده ينتقل له مباشرة (يناير بعد حسم ديسمبر)
+// دون انتظار منتصف الليل. اختيار المستخدم اليدوي لا يُمس.
+let starMonthTouched=false;
+function defaultStarMonth(){
+  const cur=riyadhYM(new Date().toISOString());
+  const curMatches=matches.filter(m=>riyadhYM(m.kickoff)===cur);
+  if(curMatches.length&&curMatches.every(m=>m.status==='finished')){
+    const [y,mo]=cur.split('-').map(Number);
+    const next=mo===12?(y+1)+'-01':y+'-'+String(mo+1).padStart(2,'0');
+    if(matches.some(m=>riyadhYM(m.kickoff)===next)) return next;
+  }
+  return cur;
+}
+$('#starMonth').value=defaultStarMonth();
+$('#starMonth').onchange=()=>{ starMonthTouched=true; renderStars(); };
 // المشتركون: أسماء من سجّل بالموقع وعددها فقط، دون توقعات أو بريد أحد.
 // زر «طرد» يظهر لعبدالله وحده: إما ببريده المعروف بجلسته، أو لأنه أول
 // مشترك مسجل بالموقع (أقدم profiles.created_at)، ولا يظهر بجانب اسمه.
@@ -1572,6 +1586,7 @@ function setLiveStars(on){
 $('#liveTableToggle').onclick=()=>setLiveStars(!liveStars);
 $('#liveTableRefresh').onclick=()=>{ triggerHaptic('light'); renderStars(); };
 async function renderStars(){
+  if(!starMonthTouched) $('#starMonth').value=defaultStarMonth();
   syncLiveToggle();
   renderMembers();
   let rows=[];
