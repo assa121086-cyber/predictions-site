@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=74',woman:'/avatar-woman.webp?v=74',boy:'/avatar-boy.webp?v=74',girl:'/avatar-girl.webp?v=74',kid:'/avatar-kid.webp?v=74'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=75',woman:'/avatar-woman.webp?v=75',boy:'/avatar-boy.webp?v=75',girl:'/avatar-girl.webp?v=75',kid:'/avatar-kid.webp?v=75'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
@@ -1602,7 +1602,7 @@ async function renderPastMonths(){
       pastMonthsCache[ym]=error?[]:(data||[]);
     }
     const rows=pastMonthsCache[ym];
-    if(!rows.length) return '';
+    if(!rows.length||!(+rows[0].points>0)) return ''; // شهر بلا نقاط محسوبة لا يظهر
     const title=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',
       {timeZone:'Asia/Riyadh',month:'long',year:'numeric'})
       .format(new Date(ym+'-15T12:00:00+03:00'));
