@@ -1200,3 +1200,9 @@ body.data-loading #navCount{display:none!important}
 .past-month-head b{color:#f5c542;font-size:1.05rem}
 .past-month-head span{color:#b9c9bf;font-size:.9rem}
 .past-month-table td,.past-month-table th{padding:7px 8px}
+
+/* الشهور جنب بعض */
+.month-chips{justify-content:center;padding:12px 2px 4px}
+.month-chips .month-chip{flex:0 0 auto;border-radius:999px;padding:10px 20px;
+  font-weight:800;background:#0d3a28;color:#eef6f0;border:1px solid #2a6b48}
+.month-chips .month-chip.on{background:#f5c542;color:#1d1400;border-color:#f5c542}

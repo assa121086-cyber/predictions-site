@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=75',woman:'/avatar-woman.webp?v=75',boy:'/avatar-boy.webp?v=75',girl:'/avatar-girl.webp?v=75',kid:'/avatar-kid.webp?v=75'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=76',woman:'/avatar-woman.webp?v=76',boy:'/avatar-boy.webp?v=76',girl:'/avatar-girl.webp?v=76',kid:'/avatar-kid.webp?v=76'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
@@ -1622,8 +1622,35 @@ async function renderPastMonths(){
   if($('#pastMonths')===box) box.innerHTML=
     '<h3 class="round">🗓️ الشهور اللي راحت</h3>'+cards.join('');
 }
+// الشهور جنب بعض من ديسمبر 2026: الأحدث أولًا، والضغط يعرض ترتيب الشهر
+function renderMonthChips(){
+  const box=$('#monthChips'); if(!box) return;
+  box.hidden=starMode!=='month';
+  if(starMode!=='month') return;
+  const start='2026-12', end=defaultStarMonth();
+  const months=[]; let [y,mo]=start.split('-').map(Number);
+  while(true){
+    const ym=y+'-'+String(mo).padStart(2,'0');
+    months.push(ym);
+    if(ym>=end) break;
+    mo++; if(mo>12){ mo=1; y++; }
+  }
+  months.reverse();
+  const sel=$('#starMonth').value;
+  box.innerHTML=months.map(ym=>{
+    const label=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',
+      {timeZone:'Asia/Riyadh',month:'long',year:'numeric'})
+      .format(new Date(ym+'-15T12:00:00+03:00'));
+    return `<button type="button" class="chip month-chip ${ym===sel?'on':''}" data-month="${ym}">${esc(label)}</button>`;
+  }).join('');
+  box.querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>{
+    starMonthTouched=true; $('#starMonth').value=b.dataset.month;
+    triggerHaptic('light'); renderStars();
+  });
+}
 async function renderStars(){
   if(!starMonthTouched) $('#starMonth').value=defaultStarMonth();
+  renderMonthChips();
   syncLiveToggle();
   renderMembers();
   let rows=[];
@@ -1690,8 +1717,7 @@ async function renderStars(){
       <span class="legend-chip">▲▼ فارق المراكز</span>
     </div>
     <p class="stars-legend">${liveStars?'أسهم المركز مقارنة بالترتيب الرسمي قبل المباريات الجارية':'أسهم المركز مقارنة بقبل آخر يوم مباريات'}</p>
-    <div id="pastMonths"></div>`;
-  renderPastMonths();
+`;
 }
 
 // صورة مشاركة الترتيب: تُرسم مباشرة على Canvas بنفس الهوية الخضراء
