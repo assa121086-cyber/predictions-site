@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=73',woman:'/avatar-woman.webp?v=73',boy:'/avatar-boy.webp?v=73',girl:'/avatar-girl.webp?v=73',kid:'/avatar-kid.webp?v=73'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=74',woman:'/avatar-woman.webp?v=74',boy:'/avatar-boy.webp?v=74',girl:'/avatar-girl.webp?v=74',kid:'/avatar-kid.webp?v=74'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
@@ -1585,6 +1585,43 @@ function setLiveStars(on){
 }
 $('#liveTableToggle').onclick=()=>setLiveStars(!liveStars);
 $('#liveTableRefresh').onclick=()=>{ triggerHaptic('light'); renderStars(); };
+// الشهور اللي راحت مع ترتيبها الكامل تحت ترتيب الشهر الحالي
+const pastMonthsCache={};
+async function renderPastMonths(){
+  const box=$('#pastMonths'); if(!box||demo||starMode!=='month') return;
+  const sel=$('#starMonth').value;
+  const byMonth={};
+  matches.forEach(m=>{ const ym=riyadhYM(m.kickoff); (byMonth[ym]=byMonth[ym]||[]).push(m); });
+  const months=Object.keys(byMonth)
+    .filter(ym=>ym<sel&&byMonth[ym].every(m=>m.status==='finished'))
+    .sort().reverse().slice(0,12);
+  if(!months.length){ box.innerHTML=''; return; }
+  const cards=await Promise.all(months.map(async ym=>{
+    if(!pastMonthsCache[ym]){
+      const {data,error}=await sb.rpc('leaderboard',{p_month:ym});
+      pastMonthsCache[ym]=error?[]:(data||[]);
+    }
+    const rows=pastMonthsCache[ym];
+    if(!rows.length) return '';
+    const title=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',
+      {timeZone:'Asia/Riyadh',month:'long',year:'numeric'})
+      .format(new Date(ym+'-15T12:00:00+03:00'));
+    const medals=['🥇','🥈','🥉'];
+    return `<div class="past-month-card">
+      <div class="past-month-head"><b>🌟 ${esc(title)}</b>
+        <span>البطل: ${esc(rows[0].display_name)} 👑</span></div>
+      <div class="table-wrap"><table class="stars-table past-month-table">
+        <tr><th>المركز</th><th>المشترك</th><th>🎯 دقيقة</th><th>النقاط</th></tr>
+        ${rows.map((r,i)=>`<tr class="${profile&&r.display_name===profile.display_name?'me-row':''}">
+          <td><b>${medals[i]||(i+1)}</b></td>
+          <td class="teamcell">${esc(r.display_name)}</td>
+          <td>${+r.exact_predictions||0}</td>
+          <td><b>${r.points}</b></td></tr>`).join('')}
+      </table></div></div>`;
+  }));
+  if($('#pastMonths')===box) box.innerHTML=
+    '<h3 class="round">🗓️ الشهور اللي راحت</h3>'+cards.join('');
+}
 async function renderStars(){
   if(!starMonthTouched) $('#starMonth').value=defaultStarMonth();
   syncLiveToggle();
@@ -1652,7 +1689,9 @@ async function renderStars(){
       <span class="legend-chip">🔥 سلسلة +3</span>
       <span class="legend-chip">▲▼ فارق المراكز</span>
     </div>
-    <p class="stars-legend">${liveStars?'أسهم المركز مقارنة بالترتيب الرسمي قبل المباريات الجارية':'أسهم المركز مقارنة بقبل آخر يوم مباريات'}</p>`;
+    <p class="stars-legend">${liveStars?'أسهم المركز مقارنة بالترتيب الرسمي قبل المباريات الجارية':'أسهم المركز مقارنة بقبل آخر يوم مباريات'}</p>
+    <div id="pastMonths"></div>`;
+  renderPastMonths();
 }
 
 // صورة مشاركة الترتيب: تُرسم مباشرة على Canvas بنفس الهوية الخضراء
