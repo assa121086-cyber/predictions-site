@@ -81,7 +81,7 @@ module.exports = async (req, res) => {
     const iso = ms => new Date(ms).toISOString();
     const windows = [
       { kind: 'reminder',
-        q: `status=eq.scheduled&kickoff=gte.${iso(now + 45 * 60e3)}&kickoff=lte.${iso(now + 75 * 60e3)}` },
+        q: `status=eq.scheduled&kickoff=gte.${iso(now + 55 * 60e3)}&kickoff=lte.${iso(now + 65 * 60e3)}` },
       { kind: 'closing',
         q: `status=eq.scheduled&kickoff=gte.${iso(now + 3 * 60e3)}&kickoff=lte.${iso(now + 7 * 60e3)}` },
       { kind: 'started',
