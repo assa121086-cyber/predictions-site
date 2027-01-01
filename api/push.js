@@ -75,45 +75,75 @@ module.exports = async (req, res) => {
       process.env.VAPID_PUBLIC_KEY,
       process.env.VAPID_PRIVATE_KEY);
 
-    const from = new Date(Date.now() + 45 * 60e3).toISOString();
-    const to = new Date(Date.now() + 75 * 60e3).toISOString();
-    const matches = await sb('matches?select=id,home_team,away_team,kickoff'
-      + `&status=eq.scheduled&kickoff=gte.${from}&kickoff=lte.${to}`);
-    if (!matches.length) return res.json({ ok: true, matches: 0, sent: 0 });
+    // ثلاث تنبيهات فقط: قبل ساعة، باقي خمس دقايق ويقفل التوقع، وبدت المباراة.
+    // لا إشعارات أهداف أبدًا.
+    const now = Date.now();
+    const iso = ms => new Date(ms).toISOString();
+    const windows = [
+      { kind: 'reminder',
+        q: `status=eq.scheduled&kickoff=gte.${iso(now + 45 * 60e3)}&kickoff=lte.${iso(now + 75 * 60e3)}` },
+      { kind: 'closing',
+        q: `status=eq.scheduled&kickoff=gte.${iso(now + 3 * 60e3)}&kickoff=lte.${iso(now + 7 * 60e3)}` },
+      { kind: 'started',
+        q: `status=in.(scheduled,live)&kickoff=gte.${iso(now - 12 * 60e3)}&kickoff=lte.${iso(now)}` },
+    ];
+    const found = [];
+    for (const w of windows) {
+      const rows = await sb('matches?select=id,home_team,away_team,kickoff&' + w.q);
+      rows.forEach(m => found.push({ ...m, kind: w.kind }));
+    }
+    if (!found.length) return res.json({ ok: true, matches: 0, sent: 0 });
 
-    const ids = matches.map(m => `"${m.id}"`).join(',');
+    const ids = [...new Set(found.map(m => `"${m.id}"`))].join(',');
     const [subs, preds, sentRows] = await Promise.all([
       sb('push_subscriptions?select=id,user_id,endpoint,p256dh,auth'),
       sb(`predictions?select=user_id,match_id&match_id=in.(${ids})`),
-      sb(`sent_notifications?select=user_id,match_id&match_id=in.(${ids})`),
+      sb(`sent_notifications?select=user_id,match_id,kind&match_id=in.(${ids})`),
     ]);
     const predicted = new Set(preds.map(p => p.user_id + '|' + p.match_id));
-    const alreadySent = new Set(sentRows.map(p => p.user_id + '|' + p.match_id));
+    const alreadySent = new Set(sentRows.map(p => p.user_id + '|' + p.match_id + '|' + (p.kind || 'reminder')));
 
-    // تجميع مباريات كل مستخدم في إشعار واحد، للكل حتى لو توقّعوا
-    const byUser = new Map();
-    for (const sub of subs) {
-      const mine = matches.filter(m =>
-        !alreadySent.has(sub.user_id + '|' + m.id));
-      if (!mine.length) continue;
-      if (!byUser.has(sub.user_id)) byUser.set(sub.user_id, { subs: [], matches: mine });
-      byUser.get(sub.user_id).subs.push(sub);
-    }
-
-    let sent = 0, removed = 0;
-    for (const [userId, { subs: userSubs, matches: mine }] of byUser) {
+    const payloadFor = (kind, mine, userId) => {
       const missing = mine.filter(m => !predicted.has(userId + '|' + m.id)).length;
-      const payload = JSON.stringify(mine.length === 1
+      const names = mine.map(m => `${teamAr(m.home_team)} × ${teamAr(m.away_team)}`).join('، ');
+      if (kind === 'started') return JSON.stringify({
+        title: mine.length === 1 ? '⚽ بدت المباراة!' : '⚽ بدت المباريات!',
+        body: `تراها بدت: ${names}، بالتوفيق!`, url: '/?page=matches' });
+      if (kind === 'closing') return JSON.stringify({
+        title: '⏳ باقي خمس دقايق ويقفل التوقع!',
+        body: missing
+          ? `${names}، لحّق سجّل توقعك قبل يقفل الوقت!`
+          : `${names}، وتوقعك مسجل ✅ بالتوفيق!`,
+        url: '/?page=matches' });
+      return JSON.stringify(mine.length === 1
         ? { title: '⏰ باقي ساعة على المباراة!',
             body: missing
-              ? `مباراة ${teamAr(mine[0].home_team)} × ${teamAr(mine[0].away_team)} تبدأ بعد ساعة، لا تنسَ تسجّل توقعك قبل يقفل الوقت!`
-              : `مباراة ${teamAr(mine[0].home_team)} × ${teamAr(mine[0].away_team)} تبدأ بعد ساعة، وتوقعك مسجل ✅ بالتوفيق!`,
+              ? `مباراة ${names} تبدأ بعد ساعة، لا تنسَ تسجّل توقعك قبل يقفل الوقت!`
+              : `مباراة ${names} تبدأ بعد ساعة، وتوقعك مسجل ✅ بالتوفيق!`,
             url: '/?page=matches' }
         : { title: '⏰ باقي ساعة على المباريات!',
             body: missing
               ? `باقي ساعة على ${mine.length} مباريات، وعندك ${missing} ما توقّعتها بعد، لحّق قبل يقفل الوقت!`
               : `باقي ساعة على ${mine.length} مباريات، وتوقعاتك مسجلة ✅ بالتوفيق!`,
             url: '/?page=matches' });
+    };
+
+    // تجميع لكل مستخدم ولكل نوع تنبيه، للكل حتى لو توقّعوا
+    const byUserKind = new Map();
+    for (const sub of subs) {
+      for (const kind of ['reminder', 'closing', 'started']) {
+        const mine = found.filter(m => m.kind === kind
+          && !alreadySent.has(sub.user_id + '|' + m.id + '|' + kind));
+        if (!mine.length) continue;
+        const key = sub.user_id + '|' + kind;
+        if (!byUserKind.has(key)) byUserKind.set(key, { userId: sub.user_id, kind, subs: [], matches: mine });
+        byUserKind.get(key).subs.push(sub);
+      }
+    }
+
+    let sent = 0, removed = 0;
+    for (const { userId, kind, subs: userSubs, matches: mine } of byUserKind.values()) {
+      const payload = payloadFor(kind, mine, userId);
       let delivered = false;
       for (const sub of userSubs) {
         try {
@@ -133,11 +163,11 @@ module.exports = async (req, res) => {
         await sb('sent_notifications', {
           method: 'POST',
           headers: { Prefer: 'resolution=ignore-duplicates' },
-          body: JSON.stringify(mine.map(m => ({ user_id: userId, match_id: m.id }))),
+          body: JSON.stringify(mine.map(m => ({ user_id: userId, match_id: m.id, kind }))),
         });
       }
     }
-    return res.json({ ok: true, matches: matches.length, sent, removed });
+    return res.json({ ok: true, matches: found.length, sent, removed });
   } catch (e) {
     return res.status(500).json({ ok: false, error: String(e.message || e) });
   }
