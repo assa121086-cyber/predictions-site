@@ -36,23 +36,30 @@ module.exports = async (req, res) => {
       });
       if (!userRes.ok) return res.status(401).json({ ok: false, error: 'unauthorized' });
       const user = await userRes.json();
-      const subs = await sb(`push_subscriptions?select=id,endpoint,p256dh,auth&user_id=eq.${user.id}`);
+      let subs = await sb(`push_subscriptions?select=id,endpoint,p256dh,auth&user_id=eq.${user.id}`);
+      // إذا أرسل الجهاز نقطة اشتراكه، التجريبي له وحده ونتيجته لحاله
+      if (req.body.endpoint) subs = subs.filter(x => x.endpoint === req.body.endpoint);
       let sent = 0;
+      const results = [];
       for (const sub of subs) {
+        const host = (() => { try { return new URL(sub.endpoint).hostname; } catch { return ''; } })();
         try {
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
             JSON.stringify({ title: '🔔 إشعار تجريبي',
               body: 'تمام! إشعارات التذكير شغالة، بيوصلك تنبيه قبل كل مباراة بساعة.',
-              url: '/?page=matches' }));
+              url: '/?page=matches' }),
+            { TTL: 3600, urgency: 'high' });
           sent++;
+          results.push({ host, ok: true, status: 201 });
         } catch (e) {
+          results.push({ host, ok: false, status: e.statusCode || 0 });
           if (e.statusCode === 404 || e.statusCode === 410) {
             await sb(`push_subscriptions?id=eq.${sub.id}`, { method: 'DELETE' });
           }
         }
       }
-      return res.json({ ok: true, test: true, sent });
+      return res.json({ ok: true, test: true, sent, results });
     } catch (e) {
       return res.status(500).json({ ok: false, error: String(e.message || e) });
     }
@@ -112,7 +119,7 @@ module.exports = async (req, res) => {
         try {
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            payload);
+            payload, { TTL: 3600, urgency: 'high' });
           delivered = true;
         } catch (e) {
           if (e.statusCode === 404 || e.statusCode === 410) {
