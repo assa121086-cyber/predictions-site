@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=77',woman:'/avatar-woman.webp?v=77',boy:'/avatar-boy.webp?v=77',girl:'/avatar-girl.webp?v=77',kid:'/avatar-kid.webp?v=77'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=78',woman:'/avatar-woman.webp?v=78',boy:'/avatar-boy.webp?v=78',girl:'/avatar-girl.webp?v=78',kid:'/avatar-kid.webp?v=78'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
