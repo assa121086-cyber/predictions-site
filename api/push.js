@@ -46,8 +46,8 @@ module.exports = async (req, res) => {
         try {
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            JSON.stringify({ title: '🔔 إشعار تجريبي',
-              body: 'تمام! إشعارات التذكير شغالة، بيوصلك تنبيه قبل كل مباراة بساعة.',
+            JSON.stringify({ title: '🔔 إشعاراتك شغالة',
+              body: 'بيوصلك تنبيه قبل المباراة بساعة، وقبل قفل التوقع بخمس دقايق، وأول ما تبدأ المباراة.',
               url: '/?page=matches' }),
             { TTL: 3600, urgency: 'high' });
           sent++;
@@ -107,24 +107,24 @@ module.exports = async (req, res) => {
       const missing = mine.filter(m => !predicted.has(userId + '|' + m.id)).length;
       const names = mine.map(m => `${teamAr(m.home_team)} × ${teamAr(m.away_team)}`).join('، ');
       if (kind === 'started') return JSON.stringify({
-        title: mine.length === 1 ? '⚽ بدت المباراة!' : '⚽ بدت المباريات!',
-        body: `تراها بدت: ${names}، بالتوفيق!`, url: '/?page=matches' });
+        title: mine.length === 1 ? '⚽ بدت المباراة' : '⚽ بدت المباريات',
+        body: `${names}، بالتوفيق!`, url: '/?page=matches' });
       if (kind === 'closing') return JSON.stringify({
-        title: '⏳ باقي خمس دقايق ويقفل التوقع!',
+        title: '⏳ باقي خمس دقايق ويقفل التوقع',
         body: missing
-          ? `${names}، لحّق سجّل توقعك قبل يقفل الوقت!`
-          : `${names}، وتوقعك مسجل ✅ بالتوفيق!`,
+          ? `${names}، لحّق سجّل توقعك!`
+          : `${names}، وتوقعك مسجل ✅`,
         url: '/?page=matches' });
       return JSON.stringify(mine.length === 1
-        ? { title: '⏰ باقي ساعة على المباراة!',
+        ? { title: '⏰ باقي ساعة على المباراة',
             body: missing
-              ? `مباراة ${names} تبدأ بعد ساعة، لا تنسَ تسجّل توقعك قبل يقفل الوقت!`
-              : `مباراة ${names} تبدأ بعد ساعة، وتوقعك مسجل ✅ بالتوفيق!`,
+              ? `${names} تبدأ بعد ساعة، لا تنسَ تسجّل توقعك!`
+              : `${names} تبدأ بعد ساعة، وتوقعك مسجل ✅`,
             url: '/?page=matches' }
-        : { title: '⏰ باقي ساعة على المباريات!',
+        : { title: '⏰ باقي ساعة على المباريات',
             body: missing
-              ? `باقي ساعة على ${mine.length} مباريات، وعندك ${missing} ما توقّعتها بعد، لحّق قبل يقفل الوقت!`
-              : `باقي ساعة على ${mine.length} مباريات، وتوقعاتك مسجلة ✅ بالتوفيق!`,
+              ? `${mine.length} مباريات بعد ساعة، وعندك ${missing} ما توقّعتها بعد!`
+              : `${mine.length} مباريات بعد ساعة، وتوقعاتك مسجلة ✅`,
             url: '/?page=matches' });
     };
 
