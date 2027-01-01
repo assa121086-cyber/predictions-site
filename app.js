@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=76',woman:'/avatar-woman.webp?v=76',boy:'/avatar-boy.webp?v=76',girl:'/avatar-girl.webp?v=76',kid:'/avatar-kid.webp?v=76'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=77',woman:'/avatar-woman.webp?v=77',boy:'/avatar-boy.webp?v=77',girl:'/avatar-girl.webp?v=77',kid:'/avatar-kid.webp?v=77'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
@@ -456,7 +456,46 @@ const pushSupported='serviceWorker' in navigator&&'PushManager' in window&&'Noti
 function paintPush(on,msg){
   const t=$('#pushToggle'); if(!t) return;
   t.classList.toggle('on',!!on); t.setAttribute('aria-checked',on?'true':'false');
+  const tb=$('#pushTest'); if(tb) tb.hidden=!on;
   if(msg!=null) $('#pushMsg').textContent=msg;
+}
+// زر تجريبي مستقل: يجدد اشتراك هذا الجهاز ثم يرسل له وحده، ولا يطفي الإشعارات
+async function sendPushTest(){
+  const btn=$('#pushTest'); if(btn) btn.disabled=true;
+  try{
+    if(!pushSupported){ paintPush(false,'الإشعارات غير مدعومة على هذا المتصفح.'); return; }
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted'){
+      paintPush(false,'ما انعطى إذن الإشعارات، فعّله من إعدادات الجهاز ثم جرّب مرة ثانية.'); return;
+    }
+    paintPush(true,'جاري تجديد اشتراك هذا الجهاز وإرسال إشعار تجريبي…');
+    const reg=await navigator.serviceWorker.ready;
+    const old=await reg.pushManager.getSubscription();
+    if(old){
+      await sb.from('push_subscriptions').delete().eq('endpoint',old.endpoint);
+      await old.unsubscribe().catch(()=>{});
+    }
+    const sub=await reg.pushManager.subscribe({
+      userVisibleOnly:true, applicationServerKey:vapidKeyBytes()});
+    const json=sub.toJSON();
+    const {error}=await sb.from('push_subscriptions').upsert({
+      user_id:user.id, endpoint:json.endpoint,
+      p256dh:json.keys.p256dh, auth:json.keys.auth,
+    },{onConflict:'endpoint'});
+    if(error) throw error;
+    const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch('/api/push',{method:'POST',
+      headers:{'Content-Type':'application/json',
+        Authorization:'Bearer '+(session?.access_token||'')},
+      body:JSON.stringify({test:true,endpoint:json.endpoint})});
+    const out=await r.json().catch(()=>null);
+    const mine=(out?.results||[])[0];
+    paintPush(true, mine?.ok
+      ?'أرسلنا إشعارًا تجريبيًا لهذا الجهاز الحين، شيّك جوالك 🔔'
+      :'ما قدرنا نوصل الإشعار لهذا الجهاز'+(mine?.status?' (رمز '+mine.status+')':'')+'، علّمنا بهالرسالة.');
+  }catch(e){
+    paintPush(true,'ما قدرنا نرسل التجريبي، جرّب مرة ثانية وعلّمنا وش طلع لك.');
+  }finally{ if(btn) btn.disabled=false; }
 }
 async function currentPushSub(){
   if(!pushSupported) return null;
@@ -527,6 +566,7 @@ $('#pushToggle').onclick=async()=>{
     paintPush(false,'ما قدرنا نفعّل الإشعارات، جرّب مرة ثانية.');
   }finally{ btn.disabled=false; }
 };
+const pushTestBtn=$('#pushTest'); if(pushTestBtn) pushTestBtn.onclick=sendPushTest;
 $('#saveAvatar').onclick=async()=>{
   const msg=$('#avatarMsg'); msg.textContent='';
   profile.avatar_type=selAvatar; profile.favorite_team=selFav;
