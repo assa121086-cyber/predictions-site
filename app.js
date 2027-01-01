@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=78',woman:'/avatar-woman.webp?v=78',boy:'/avatar-boy.webp?v=78',girl:'/avatar-girl.webp?v=78',kid:'/avatar-kid.webp?v=78'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=80',woman:'/avatar-woman.webp?v=80',boy:'/avatar-boy.webp?v=80',girl:'/avatar-girl.webp?v=80',kid:'/avatar-kid.webp?v=80'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
@@ -271,7 +271,9 @@ function normalizeLeagueRounds(){
 }
 function opensAt(m){ const same=matches.filter(x=>visibleMatch(x)&&x.competition===m.competition&&x.round_label===m.round_label);
   const first=Math.min(...same.map(x=>+new Date(x.kickoff)));
-  return (first<Date.now()-86400e3 ? +new Date(m.kickoff) : first) - 86400e3; }
+  // الجولة إذا فتحت تبقى مبارياتها مفتوحة؛ المؤجلة بعيدًا عن جولتها تفتح قبل موعدها هي بيوم
+  const farFromRound=+new Date(m.kickoff)-first>7*86400e3;
+  return (farFromRound ? +new Date(m.kickoff) : first) - 86400e3; }
 // ينتهي تسجيل التوقع قبل بداية المباراة بدقيقة، في كل البطولات نفس الشيء.
 const closesAt = m => +new Date(m.kickoff) - 60e3;
 function predState(m){ const now=Date.now();
