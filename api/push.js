@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
       { kind: 'closing',
         q: `status=eq.scheduled&kickoff=gte.${iso(now + 3 * 60e3)}&kickoff=lte.${iso(now + 7 * 60e3)}` },
       { kind: 'started',
-        q: `status=in.(scheduled,live)&kickoff=gte.${iso(now - 12 * 60e3)}&kickoff=lte.${iso(now)}` },
+        q: `status=eq.live&kickoff=gte.${iso(now - 15 * 60e3)}&kickoff=lte.${iso(now + 5 * 60e3)}` },
     ];
     const found = [];
     for (const w of windows) {

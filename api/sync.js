@@ -99,7 +99,8 @@ function espnMatch(comp, ev){
   const home = c.competitors?.find(x=>x.homeAway==='home') || {};
   const away = c.competitors?.find(x=>x.homeAway==='away') || {};
   const st = ev.status?.type || {};
-  const status = st.completed ? 'finished' : (st.state==='in' ? 'live' : 'scheduled');
+  const postponed = /postpon|cancel|suspend/i.test((st.name||'')+' '+(st.description||''));
+  const status = postponed ? 'postponed' : st.completed ? 'finished' : (st.state==='in' ? 'live' : 'scheduled');
   const note = (c.notes||[])[0]?.headline || '';
   const week = ev.week?.number;
   return {
@@ -503,6 +504,12 @@ export default async function handler(req, res){
           if(sameId&&!/league-stage|group-stage/i.test(sameId.round_label||'')){
             r.round_label=sameId.round_label; r.round_sort=sameId.round_sort;
           }
+          // مؤجلة عندنا والمصدر لسا مجدولة بنفس الموعد: تبقى مؤجلة لين يتغير موعدها
+          if(sameId&&sameId.status==='postponed'&&r.status==='scheduled'
+             &&+new Date(sameId.kickoff)===+new Date(r.kickoff)){
+            r.status='postponed'; r.minute=sameId.minute||'مؤجلة';
+            r.home_score=null; r.away_score=null;
+          }
           const hit=manual.map(x=>({x,hit:fixtureMatch(x,r,21*86400e3)}))
             .find(o=>o.hit&&!o.hit.swapped);
           if(hit){
@@ -511,7 +518,7 @@ export default async function handler(req, res){
               home_team:x.home_team,away_team:x.away_team,
               home_logo:x.home_logo||r.home_logo,away_logo:x.away_logo||r.away_logo,
               venue:r.venue||x.venue,channel:r.channel||x.channel});
-            if((x.status==='live'||x.status==='finished')&&r.status==='scheduled')
+            if(((x.status==='live'||x.status==='finished')||(x.status==='postponed'&&x.kickoff===r.kickoff))&&r.status==='scheduled')
               Object.assign(r,{status:x.status,home_score:x.home_score,
                 away_score:x.away_score,minute:x.minute,kickoff:x.kickoff});
           }
