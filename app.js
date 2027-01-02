@@ -106,7 +106,7 @@ function paintThemePicker(team){
 }
 const AVATAR_TYPES=[['man','رجل','👨'],['woman','امرأة','👩'],['boy','ولد','👦'],['girl','بنت','👧'],['kid','ولد صغير','🧒']];
 const AVATAR_EMOJI=Object.fromEntries(AVATAR_TYPES.map(([t,,e])=>[t,e]));
-const AVATAR_IMG={man:'/avatar-man.webp?v=80',woman:'/avatar-woman.webp?v=80',boy:'/avatar-boy.webp?v=80',girl:'/avatar-girl.webp?v=80',kid:'/avatar-kid.webp?v=80'};
+const AVATAR_IMG={man:'/avatar-man.webp?v=82',woman:'/avatar-woman.webp?v=82',boy:'/avatar-boy.webp?v=82',girl:'/avatar-girl.webp?v=82',kid:'/avatar-kid.webp?v=82'};
 const normAvatarType=t=>AVATAR_IMG[t]?t:'boy';
 const avatarImgSrc=t=>AVATAR_IMG[normAvatarType(t)];
 const avatarImgTag=(t,cls='avatar-img')=>`<img class="${cls}" src="${avatarImgSrc(t)}" alt="" loading="lazy" decoding="async">`;
@@ -1167,6 +1167,10 @@ function matchCard(m,hero=false){
       <button class="joker ${p?.is_joker?'on':''}" data-joker="${m.id}">${p?.is_joker?'🃏 الجوكر مفعّل':'🃏 جوكر الشهر'}${HAPTIC_OVERLAY}</button>
       <button type="button" class="save-status ${p?'saved':''}" id="save-status-${m.id}"
         data-save-status="${m.id}" ${p?'':'hidden'}>${p?'✅ تم الحفظ':''}</button></div>`;
+  }else if(m.status==='postponed'){
+    center=`<div class="boxes static-boxes" aria-label="مباراة مؤجلة">
+      <span class="static-score">${p?p.home_goals:'—'}</span><span class="dash">-</span><span class="static-score">${p?p.away_goals:'—'}</span></div>`;
+    below=p?`<p class="when">توقعك محفوظ: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏 جوكر':''}، ويرجع يفتح للتعديل إذا تحدد الموعد الجديد</p>`:'';
   }else if(st==='notyet'){
     center=`<div class="boxes static-boxes" aria-label="التوقع لم يفتح بعد">
       <span class="static-score">—</span><span class="dash">-</span><span class="static-score">—</span></div>`;
@@ -1181,7 +1185,7 @@ function matchCard(m,hero=false){
     const pens=/ركلات الترجيح\s*\d+\s*-\s*\d+/.exec(m.minute||'');
     below=`<p class="when">${p?`توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}${p.winner_pick?` · المتأهل عندي: ${esc(teamName(p.winner_pick==='home'?m.home_team:m.away_team))}`:''}`:'ما توقعت هذي المباراة'}${pts!=null?` • نقاطك: <b>${pts}</b>`:lpts!=null?` • نقاطك الحالية: <b>${lpts}</b>`:''}${m.status==='finished'&&pens?` • ${esc(pens[0])}`:''}</p>`;
   }
-  const stateTxt=m.status==='live'?liveLabel(m):m.status==='finished'?'✅ انتهت'
+  const stateTxt=m.status==='postponed'?'⏸️ مؤجلة، بانتظار الموعد الجديد':m.status==='live'?liveLabel(m):m.status==='finished'?'✅ انتهت'
     :st==='open'?'🟢 توقّع الآن':st==='notyet'?opensLabel(m)
     :`🔒 مقفل${p?` • توقعك: ${p.home_goals} - ${p.away_goals}${p.is_joker?' 🃏':''}${p.winner_pick?` • المتأهل عندي: ${esc(teamName(p.winner_pick==='home'?m.home_team:m.away_team))}`:''}`:' • ما توقعت هذي المباراة'}`;
   const goalsBtn=(m.status==='live'||m.status==='finished')?`<button type="button" class="goals-link" data-goals="${m.id}">⚽ الأهداف والأحداث</button>`:'';
